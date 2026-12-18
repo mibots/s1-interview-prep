@@ -1,0 +1,3687 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>升中面試全科溫習室 | S1 Admission Interview Prep</title>
+  <meta name="description" content="香港升中面試自學溫習網頁：涵蓋中文面試、英文面試、小六至中二中英雙語數學題目、小學至初中化學與生物科學題目，附詳細作答示範與模擬面試計時。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #EFF6FF;
+      --surface: #FFFFFF;
+      --surface-alt: #E0F2FE;
+      --ink: #0C192C;
+      --ink-muted: #334155;
+      --ink-light: #64748B;
+      --border: #BAE6FD;
+      --border-strong: #7DD3FC;
+      --hero-bg: linear-gradient(135deg, #0369A1 0%, #0F766E 100%);
+      --hero-ink: #FFFFFF;
+
+      --accent-home: #0369A1;
+      --accent-chi: #E11D48;
+      --accent-chi-bg: #FFF1F2;
+      --accent-eng: #2563EB;
+      --accent-eng-bg: #EFF6FF;
+      --accent-math: #059669;
+      --accent-math-bg: #ECFDF5;
+      --accent-sci: #0284C7;
+      --accent-sci-bg: #F0F9FF;
+      --accent-mock: #D97706;
+      --accent-mock-bg: #FFFBEB;
+
+      --success: #16A34A;
+      --success-bg: #DCFCE7;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 2px 6px rgba(3, 105, 161, 0.06);
+      --shadow-md: 0 12px 28px -6px rgba(3, 105, 161, 0.14);
+      --transition: 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header & Navigation */
+    .site-header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0F172A 0%, #334155 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    .brand-text h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--ink-light);
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      background: var(--surface-alt);
+      padding: 0.28rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--ink);
+    }
+
+    .nav-btn.active {
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.15);
+    }
+    .nav-btn.active[data-page="home"] { background: var(--ink); color: #fff; }
+    .nav-btn.active[data-page="chinese"] { background: var(--accent-chi); color: #fff; }
+    .nav-btn.active[data-page="english"] { background: var(--accent-eng); color: #fff; }
+    .nav-btn.active[data-page="math"] { background: var(--accent-math); color: #fff; }
+    .nav-btn.active[data-page="science"] { background: var(--accent-sci); color: #fff; }
+    .nav-btn.active[data-page="mock"] { background: var(--accent-mock); color: #fff; }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 4.5rem;
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeIn 0.24s ease-out;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Page Hero Banner */
+    .page-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.65rem 1.85rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .page-banner-info h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    .page-banner-info p {
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+      max-width: 680px;
+    }
+
+    .progress-pill-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1.1rem;
+      min-width: 210px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Home Grid */
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .subject-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .subject-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .subject-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+      width: fit-content;
+    }
+
+    .tag-chi { background: var(--accent-chi-bg); color: var(--accent-chi); }
+    .tag-eng { background: var(--accent-eng-bg); color: var(--accent-eng); }
+    .tag-math { background: var(--accent-math-bg); color: var(--accent-math); }
+    .tag-sci { background: var(--accent-sci-bg); color: var(--accent-sci); }
+
+    .subject-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .subject-card p {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-bottom: 1rem;
+    }
+
+    .subject-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-light);
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Framework Tips Grid */
+    .tips-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tips-panel h3 {
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+    }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .tips-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .tips-grid { grid-template-columns: 1fr; }
+    }
+
+    .tip-item {
+      background: var(--surface-alt);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+    }
+
+    .tip-item h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
+
+    .tip-item p {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    /* Controls Bar (Filters, Search, Language Toggle) */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .filter-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .right-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .search-input {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: var(--ink);
+      min-width: 200px;
+    }
+
+    .search-input:focus {
+      outline: 2px solid #94A3B8;
+      outline-offset: 1px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0.42rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .action-btn-sm {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.42rem 0.75rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .action-btn-sm:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    /* Question Cards */
+    .questions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--transition);
+    }
+
+    .q-card.practiced {
+      border-left: 4px solid var(--success);
+    }
+
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .q-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+    }
+
+    .badge-level-p6 { background: #ECFDF5; color: #047857; }
+    .badge-level-s1 { background: #EFF6FF; color: #1D4ED8; }
+    .badge-level-s2 { background: #FEF3C7; color: #B45309; }
+    .badge-chem { background: #F0F9FF; color: #0369A1; }
+    .badge-bio { background: #F0FDF4; color: #15803D; }
+    .badge-phy { background: #FEF3C7; color: #B45309; }
+    .badge-sci { background: #F8FAFC; color: #334155; border: 1px solid var(--border); }
+
+    .q-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tts-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .timer-btn, .tts-btn, .stop-btn, .check-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.32rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all var(--transition);
+    }
+
+    .stop-btn {
+      color: #B91C1C;
+      border-color: #FECACA;
+      background: #FEF2F2;
+    }
+
+    .stop-btn:hover {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    .timer-btn:hover, .tts-btn:hover, .check-btn:hover {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .math-level-header {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      padding: 0.5rem 0.25rem 0.25rem;
+      margin-top: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .timer-btn.running {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border-color: #FECACA;
+    }
+
+    .check-btn.done {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: #BBF7D0;
+    }
+
+    .q-prompt-zh {
+      font-size: 1.06rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.35rem;
+    }
+
+    .q-prompt-en {
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #1E293B;
+      margin-bottom: 0.35rem;
+    }
+
+    .q-subhint {
+      font-size: 0.85rem;
+      color: var(--ink-light);
+      margin-bottom: 0.75rem;
+    }
+
+    /* Bilingual visibility helpers */
+    .lang-mode-en .bilingual-zh { display: none; }
+    .lang-mode-zh .bilingual-en { display: none; }
+
+    /* Vocab Chips */
+    .vocab-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0.75rem 0;
+    }
+
+    .vocab-chip {
+      font-size: 0.78rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      color: var(--ink-muted);
+    }
+
+    .vocab-chip strong {
+      color: var(--ink);
+    }
+
+    /* Toggle Answer Button & Drawer */
+    .toggle-answer-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.48rem 0.95rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      margin-top: 0.35rem;
+      transition: all var(--transition);
+    }
+
+    .toggle-answer-btn:hover {
+      background: #E2E8F0;
+    }
+
+    .answer-box {
+      display: none;
+      margin-top: 1rem;
+      padding: 1.1rem 1.25rem;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .answer-box.open {
+      display: block;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .answer-section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-light);
+      margin-bottom: 0.35rem;
+    }
+
+    .answer-text {
+      font-size: 0.94rem;
+      color: var(--ink);
+      margin-bottom: 0.85rem;
+      white-space: pre-line;
+    }
+
+    .diagram-box { margin-top: 1rem; padding: 0.8rem; background: #fff; border: 1px solid #bae6fd; border-radius: 12px; text-align: center; }
+    .diagram-box svg { display: block; margin: 0 auto; }
+    .diagram-title { font-weight: 700; font-size: 0.85rem; color: #0369a1; text-align: left; margin-bottom: 0.4rem; }
+    .diagram-cap { font-size: 0.85rem; color: #475569; margin-top: 0.4rem; }
+    .answer-tip {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      background: #FFFFFF;
+      border-left: 3px solid #64748B;
+      padding: 0.6rem 0.85rem;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Mock Interview Page */
+    .mock-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mock-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.7rem 1.4rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: opacity var(--transition);
+    }
+
+    .primary-btn:hover {
+      opacity: 0.9;
+    }
+
+    .mock-stage {
+      text-align: left;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--ink-light);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    /* Home Hero Banner */
+    .hero-home {
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.62) 52%, rgba(255, 255, 255, 0.08) 100%),
+        url('./assets/school_watercolor.jpg') center / cover no-repeat;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2.25rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+      min-height: 240px;
+    }
+
+    .hero-home h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+      color: #0C192C;
+      text-shadow: 0 1px 8px rgba(255, 255, 255, 0.9);
+    }
+
+    .hero-home p {
+      color: #1E293B;
+      font-weight: 500;
+      font-size: 0.96rem;
+      max-width: 600px;
+      text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
+    }
+
+    .cover-story-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      margin: 0.5rem 0 1.75rem;
+      padding: 0.5rem 0.25rem;
+    }
+
+    .cover-story-cta {
+      flex: 1;
+      min-width: 260px;
+      text-align: center;
+    }
+
+    .cover-story-cta h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+      color: var(--ink);
+    }
+
+    .cover-story-cta p {
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+    }
+
+    .watercolor-char {
+      width: 195px;
+      max-width: 42vw;
+      height: auto;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .hero-home .progress-pill-box {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-home .progress-label {
+      color: var(--ink);
+    }
+
+    .hero-home .progress-track {
+      background: #E2E8F0;
+    }
+
+    /* Header Right Tools (Theme & Account) */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .theme-select {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.4rem 0.65rem;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .account-pill {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.4rem 0.8rem;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all var(--transition);
+    }
+
+    .account-pill:hover {
+      background: var(--surface-alt);
+    }
+
+    .account-pill.logged-in {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: #BBF7D0;
+    }
+
+    /* Auth Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .auth-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .auth-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: var(--surface-alt);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--surface-alt);
+      padding: 0.25rem;
+      border-radius: 10px;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .auth-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 0.5rem;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-field {
+      margin-bottom: 0.9rem;
+    }
+
+    .auth-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .auth-field input {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .auth-msg {
+      font-size: 0.82rem;
+      margin-bottom: 0.75rem;
+      min-height: 1.2rem;
+      color: #B91C1C;
+    }
+
+    .auth-msg.ok {
+      color: var(--success);
+    }
+
+    @media (max-width: 640px) {
+      .header-inner { padding: 0.75rem 1rem; }
+      .nav-btn { font-size: 0.8rem; padding: 0.4rem 0.65rem; }
+      .page-banner, .hero-home { padding: 1.25rem; }
+      .q-card { padding: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" onclick="switchPage('home')" href="javascript:void(0)">
+        <div class="brand-mark">S1</div>
+        <div class="brand-text">
+          <h1>升中面試全科溫習室</h1>
+          <span>HK S1 Admission Interview Prep</span>
+        </div>
+      </a>
+      <nav class="nav-tabs" aria-label="題目分類導覽">
+        <button class="nav-btn active" data-page="home" onclick="switchPage('home')">總覽指南</button>
+        <button class="nav-btn" data-page="chinese" onclick="switchPage('chinese')">中文面試</button>
+        <button class="nav-btn" data-page="english" onclick="switchPage('english')">英文面試</button>
+        <button class="nav-btn" data-page="math" onclick="switchPage('math')">數學 (小六至中二)</button>
+        <button class="nav-btn" data-page="science" onclick="switchPage('science')">科學 (物理・化學・生物)</button>
+        <button class="nav-btn" data-page="mock" onclick="switchPage('mock')">隨機模擬面試</button>
+      </nav>
+      <div class="header-right">
+        <button class="account-pill" id="account-pill" onclick="openAuthModal()">🔐 學生登入 / 註冊</button>
+        <button class="account-pill" id="header-logout-btn" onclick="logoutAccount()" style="display:none;color:#B91C1C;border-color:#FECACA;background:#FEF2F2;">🚪 登出</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== AUTH MODAL ==================== -->
+  <div class="modal-backdrop" id="auth-modal-backdrop" onclick="if(event.target===this) closeAuthModal()">
+    <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <button class="auth-close" onclick="closeAuthModal()" aria-label="關閉">✕</button>
+      <h3 id="auth-modal-title" style="font-size:1.2rem;margin-bottom:0.25rem;">學生個人進度帳戶</h3>
+      <p style="font-size:0.84rem;color:var(--ink-muted);">登入你的帳號與密碼，每次開啟都能接續自己的溫習進度。（進度儲存於本機瀏覽器）</p>
+
+      <div id="logged-in-view" style="display:none;margin-top:1.25rem;">
+        <div style="background:var(--surface-alt);padding:1rem;border-radius:10px;margin-bottom:1rem;">
+          <div style="font-size:0.82rem;color:var(--ink-light);">目前已登入帳戶</div>
+          <div style="font-size:1.15rem;font-weight:700;margin-top:0.2rem;" id="current-user-display"></div>
+        </div>
+        <button id="open-teacher-btn" class="primary-btn" style="width:100%;margin-bottom:0.6rem;display:none;" onclick="closeAuthModal();switchPage('teacher');renderTeacherDashboard();">👩‍🏫 進入老師後台查看全班進度</button>
+        <button id="export-progress-btn" class="action-btn-sm" style="width:100%;margin-bottom:0.6rem;padding:0.6rem;" onclick="exportStudentProgress()">📤 複製我的進度碼（傳送給老師）</button>
+        <div id="export-msg" style="font-size:0.8rem;color:var(--success);margin-bottom:0.6rem;text-align:center;"></div>
+        <button class="primary-btn" style="width:100%;background:#B91C1C;" onclick="logoutAccount()">🚪 登出帳戶 (Logout)</button>
+      </div>
+
+      <div id="auth-forms-view">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">登入帳戶</button>
+          <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">註冊新帳戶</button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+          <div class="auth-field">
+            <label for="auth-username">帳號名稱 (Username)</label>
+            <input type="text" id="auth-username" placeholder="請輸入帳號" required autocomplete="username" />
+          </div>
+          <div class="auth-field">
+            <label for="auth-password">密碼 (Password)</label>
+            <input type="password" id="auth-password" placeholder="請輸入密碼" required autocomplete="current-password" />
+          </div>
+          <div class="auth-msg" id="auth-msg"></div>
+          <button type="submit" class="primary-btn" id="auth-submit-btn" style="width:100%;">立即登入</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <main class="main-container">
+    <!-- ==================== HOME PAGE ==================== -->
+    <section id="page-home" class="page-section active">
+      <div class="hero-home">
+        <div class="page-banner-info">
+          <h2>歡迎來到升中面試自學溫習平台</h2>
+          <p>參考香港直資及官津中學最新升中面試趨勢，分頁整理四大核心題型：中文、英文、中英雙語數學（小六至中二程度）及中英雙語科學（物理、化學、生物及探究知識），每題均附作答示範與口述技巧。</p>
+          <div id="home-login-cta" style="margin-top:1rem;display:none;">
+            <button class="primary-btn" style="background:#0369A1;color:#FFFFFF;" onclick="openAuthModal()">🔐 立即登入帳戶查看所有題目</button>
+          </div>
+        </div>
+        <div class="progress-pill-box">
+          <div class="progress-label">
+            <span>總溫習進度</span>
+            <span id="home-progress-text">0 / 0 題</span>
+          </div>
+          <div class="progress-track">
+            <div id="home-progress-fill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subject-grid">
+        <div class="subject-card" onclick="switchPage('chinese')">
+          <div>
+            <span class="subject-tag tag-chi">中文面試</span>
+            <h3>中文口試及思維題<br /><span style="font-size:0.82em;font-weight:600;color:var(--ink-muted);">(Chinese Interview)</span></h3>
+            <p>涵蓋自我介紹、校園生活、熱門時事（如 AI 學習、環保）、處境應對及閱讀文化題，附「答案＋原因＋例子」作答示範。</p>
+          </div>
+          <div class="subject-card-footer">
+            <span id="stat-chinese">0 題已溫習</span>
+            <span>進入練習 →</span>
+          </div>
+        </div>
+
+        <div class="subject-card" onclick="switchPage('english')">
+          <div>
+            <span class="subject-tag tag-eng">英文面試</span>
+            <h3>English Interview<br /><span style="font-size:0.82em;font-weight:600;color:var(--ink-muted);">(英文口語及問答)</span></h3>
+            <p>Self-introduction, school life, reading, situational questions &amp; follow-up prompts. Includes TTS audio playback &amp; natural model answers.</p>
+          </div>
+          <div class="subject-card-footer">
+            <span id="stat-english">0 題已溫習</span>
+            <span>Enter Practice →</span>
+          </div>
+        </div>
+
+        <div class="subject-card" onclick="switchPage('math')">
+          <div>
+            <span class="subject-tag tag-math">雙語數學</span>
+            <h3>數理：數學題<br /><span style="font-size:0.82em;font-weight:600;color:var(--ink-muted);">(小六・中一・中二)</span></h3>
+            <p>中英雙語對照，涵蓋小六百分數/速率、中一代數/有向數/幾何角、中二畢氏定理/聯立方程，訓練「口述解題邏輯」。</p>
+          </div>
+          <div class="subject-card-footer">
+            <span id="stat-math">0 題已溫習</span>
+            <span>進入練習 →</span>
+          </div>
+        </div>
+
+        <div class="subject-card" onclick="switchPage('science')">
+          <div>
+            <span class="subject-tag tag-sci">雙語科學</span>
+            <h3>數理：初中科學<br /><span style="font-size:0.82em;font-weight:600;color:var(--ink-muted);">(物理・化學・生物・科學探究)</span></h3>
+            <p>中英雙語對照，結合小學常識與初中科學銜接知識（浮力光學、電路熱傳導、酸鹼燃燒、光合作用、人體系統、公平測試）。</p>
+          </div>
+          <div class="subject-card-footer">
+            <span id="stat-science">0 題已溫習</span>
+            <span>進入練習 →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blended P6 Graduation Group (Left) + CTA (Center) + S1 Studying Group (Right) -->
+      <div class="cover-story-strip">
+        <img src="./assets/p6_grad_group.jpg" alt="小六男女畢業生水彩公仔" class="watercolor-char" />
+        <div class="cover-story-cta">
+          <h3>🎓 準備好迎接小六畢業與升中挑戰嗎？</h3>
+          <p>每天抽 15 分鐘練習中英雙語表達與數理邏輯，或者試試「隨機模擬面試」挑戰 60 秒即場作答！</p>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.65rem;">
+            <button class="primary-btn" onclick="switchPage('mock')">🎲 開始隨機模擬面試</button>
+            <button class="action-btn-sm" style="padding:0.65rem 1.1rem;font-size:0.9rem;" onclick="switchPage('english')">🔊 練習英文口語</button>
+          </div>
+        </div>
+        <img src="./assets/s1_study_group.jpg" alt="中學生男女讀書水彩公仔" class="watercolor-char" />
+      </div>
+
+      <!-- 4 Golden Rules side-by-side in one horizontal row -->
+      <div class="tips-panel">
+        <h3>升中面試四大高分黃金法則</h3>
+        <div class="tips-grid">
+          <div class="tip-item">
+            <h4>1. 答案＋原因＋具體例子</h4>
+            <p>切忌只答「是/不是」或「我喜歡」。先表態，再說一個理由，最後用一件小學真實經歷或生活例子作結，令答案立體自然。</p>
+          </div>
+          <div class="tip-item">
+            <h4>2. 數學重「口述思路」非死算</h4>
+            <p>名校面試數學題常考逆向思維與邏輯表達。答題時要說出「第一步設什麼、為什麼這樣算」，即使心算快也要交代步驟。</p>
+          </div>
+          <div class="tip-item">
+            <h4>3. 科學題用「現象 → 原理 → 結論」</h4>
+            <p>近年科學題多問生活現象（如為何冰塊浮於水面、為何鐵會生鏽）。先描述觀察，再帶出關鍵科學名詞（如密度、氧化），最後總結。</p>
+          </div>
+          <div class="tip-item">
+            <h4>4. 遇到不懂保持冷靜爭取時間</h4>
+            <p>可禮貌說：「老師，請問我可以思考幾秒嗎？」或英文 “May I have a moment to think?”，切忌沉默低頭或不懂裝懂。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CHINESE PAGE ==================== -->
+    <section id="page-chinese" class="page-section">
+      <div class="page-banner">
+        <div class="page-banner-info">
+          <h2>中文面試題庫<br /><span style="font-size:0.82em;font-weight:600;color:var(--ink-muted);">(Chinese Interview)</span></h2>
+          <p>建議練習時使用「60 秒計時器」大聲朗讀作答，避免逐字背誦，嘗試用自己的語氣加入個人經歷。</p>
+        </div>
+        <div class="progress-pill-box">
+          <div class="progress-label">
+            <span>中文科進度</span>
+            <span id="progress-text-chinese">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill-chinese" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="filter-group" id="filters-chinese"></div>
+        <div class="right-controls">
+          <input type="text" class="search-input" placeholder="搜尋中文題目關鍵字..." oninput="handleSearch('chinese', this.value)" />
+          <button class="action-btn-sm" onclick="toggleAllAnswers('chinese', true)">全部展開示範</button>
+          <button class="action-btn-sm" onclick="toggleAllAnswers('chinese', false)">全部收起</button>
+        </div>
+      </div>
+
+      <div class="questions-list" id="list-chinese"></div>
+    </section>
+
+    <!-- ==================== ENGLISH PAGE ==================== -->
+    <section id="page-english" class="page-section">
+      <div class="page-banner">
+        <div class="page-banner-info">
+          <h2>English Interview Practice<br /><span style="font-size:0.82em;font-weight:600;color:var(--ink-muted);">(英文面試)</span></h2>
+          <p>Click "🔊 Listen" to hear the question spoken aloud. Focus on clear pronunciation, simple connectors (because, for example, however), and natural eye contact.</p>
+        </div>
+        <div class="progress-pill-box">
+          <div class="progress-label">
+            <span>English Progress</span>
+            <span id="progress-text-english">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill-english" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="filter-group" id="filters-english"></div>
+        <div class="right-controls">
+          <div class="lang-switch" role="group" aria-label="語音朗讀速度">
+            <button class="lang-btn" onclick="setTtsRate(0.60, this)">0.6x 超慢</button>
+            <button class="lang-btn active" onclick="setTtsRate(0.72, this)">0.72x 慢速</button>
+            <button class="lang-btn" onclick="setTtsRate(0.85, this)">0.85x 適中</button>
+          </div>
+          <input type="text" class="search-input" placeholder="Search English questions..." oninput="handleSearch('english', this.value)" />
+          <button class="action-btn-sm" onclick="toggleAllAnswers('english', true)">Show All Answers</button>
+          <button class="action-btn-sm" onclick="toggleAllAnswers('english', false)">Hide All</button>
+        </div>
+      </div>
+
+      <div class="questions-list" id="list-english"></div>
+    </section>
+
+    <!-- ==================== MATH PAGE ==================== -->
+    <section id="page-math" class="page-section">
+      <div class="page-banner">
+        <div class="page-banner-info">
+          <h2>數學面試題庫：小六・中一・中二<br /><span style="font-size:0.82em;font-weight:600;color:var(--ink-muted);">(Mathematics Interview: P6, S1 &amp; S2)</span></h2>
+          <p>中英雙語設計，涵蓋小六鞏固及中一、中二銜接課題。可使用右方語言切換功能，模擬「英文中學 (EMI)」純英文讀題或「雙語對照」溫習。</p>
+        </div>
+        <div class="progress-pill-box">
+          <div class="progress-label">
+            <span>數學科進度</span>
+            <span id="progress-text-math">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill-math" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="filter-group" id="filters-math"></div>
+        <div class="right-controls">
+          <div class="lang-switch" role="group" aria-label="語言顯示模式">
+            <button class="lang-btn active" onclick="setBilingualMode('math', 'both', this)">中英雙語</button>
+            <button class="lang-btn" onclick="setBilingualMode('math', 'en', this)">English</button>
+            <button class="lang-btn" onclick="setBilingualMode('math', 'zh', this)">純中文</button>
+          </div>
+          <input type="text" class="search-input" placeholder="搜尋課題或關鍵字..." oninput="handleSearch('math', this.value)" />
+        </div>
+      </div>
+
+      <div class="questions-list" id="list-math"></div>
+    </section>
+
+    <!-- ==================== SCIENCE PAGE ==================== -->
+    <section id="page-science" class="page-section">
+      <div class="page-banner">
+        <div class="page-banner-info">
+          <h2>科學面試題庫：物理・化學・生物・科學探究<br /><span style="font-size:0.82em;font-weight:600;color:var(--ink-muted);">(Science Interview: Physics, Chemistry, Biology &amp; Scientific Inquiry)</span></h2>
+          <p>結合小學常識與初中綜合科學 (Integrated Science) 核心概念，訓練同學用中英雙語解釋日常科學現象與實驗設計。</p>
+        </div>
+        <div class="progress-pill-box">
+          <div class="progress-label">
+            <span>科學科進度</span>
+            <span id="progress-text-science">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill-science" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="filter-group" id="filters-science"></div>
+        <div class="right-controls">
+          <div class="lang-switch" role="group" aria-label="語言顯示模式">
+            <button class="lang-btn active" onclick="setBilingualMode('science', 'both', this)">中英雙語</button>
+            <button class="lang-btn" onclick="setBilingualMode('science', 'en', this)">English</button>
+            <button class="lang-btn" onclick="setBilingualMode('science', 'zh', this)">純中文</button>
+          </div>
+          <input type="text" class="search-input" placeholder="搜尋科學題目..." oninput="handleSearch('science', this.value)" />
+        </div>
+      </div>
+
+      <div class="questions-list" id="list-science"></div>
+    </section>
+
+    <!-- ==================== MOCK INTERVIEW PAGE ==================== -->
+    <section id="page-mock" class="page-section">
+      <div class="mock-container">
+        <h2>隨機模擬面試 (Mock Interview Roulette)</h2>
+        <p style="color: var(--ink-muted); max-width: 600px; margin: 0.5rem auto 0;">
+          點擊下方按鈕隨機抽取一條面試題目，利用 60 秒計時器模擬真實面試臨場應對，完成後再核對作答示範。
+        </p>
+        <div class="mock-controls">
+          <button class="primary-btn" onclick="drawMockQuestion('all')">全科隨機抽題</button>
+          <button class="action-btn-sm" onclick="drawMockQuestion('chinese')">只抽中文題</button>
+          <button class="action-btn-sm" onclick="drawMockQuestion('english')">Only English</button>
+          <button class="action-btn-sm" onclick="drawMockQuestion('math')">只抽數學題</button>
+          <button class="action-btn-sm" onclick="drawMockQuestion('science')">只抽科學題</button>
+        </div>
+        <div class="mock-stage" id="mock-stage">
+          <div class="empty-state">請選擇上方抽題模式，開始你的模擬面試練習！</div>
+        </div>
+      </div>
+    </section>
+    <!-- ==================== TEACHER DASHBOARD PAGE ==================== -->
+    <section id="page-teacher" class="page-section">
+      <div class="page-banner">
+        <div class="page-banner-info">
+          <h2>👩‍🏫 6D 班老師管理後台 (Teacher Dashboard)</h2>
+          <p>檢視 6D01 至 6D35 共 35 位同學的溫習進度與預設密碼。注意：因網頁託管於靜態 GitHub Pages，本機瀏覽器會直接記錄同機登入學生的進度；若同學在家中裝置溫習，可請同學在帳戶視窗複製「進度碼」並貼到下方匯入。</p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="action-btn-sm" onclick="toggleTeacherPasswords()" id="toggle-pw-btn">👁 顯示預設密碼</button>
+          <button class="action-btn-sm" onclick="window.print()">🖨️ 列印進度／密碼表</button>
+        </div>
+      </div>
+
+      <div class="tips-panel" style="margin-bottom:1.25rem;">
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
+          <div style="flex:1;min-width:240px;">
+            <strong style="font-size:0.92rem;">📥 匯入學生進度碼（跨裝置同步）</strong>
+            <div style="font-size:0.8rem;color:var(--ink-muted);">貼上學生傳來的 S1P:... 進度碼，即可更新該同學在本後台的進度紀錄。</div>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;flex:1.2;min-width:260px;">
+            <input type="text" id="import-code-input" class="search-input" style="flex:1;" placeholder="貼上 S1P:... 進度碼" />
+            <button class="primary-btn" style="padding:0.45rem 1rem;font-size:0.86rem;" onclick="importStudentProgress()">匯入更新</button>
+          </div>
+        </div>
+        <div id="import-msg" style="font-size:0.82rem;margin-top:0.5rem;color:var(--success);"></div>
+      </div>
+
+      <div class="tips-panel" style="overflow-x:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
+          <h3 style="margin:0;">全班 35 人進度一覽 (6D01 – 6D35)</h3>
+          <span id="teacher-summary-stat" style="font-size:0.86rem;font-weight:600;color:var(--ink-muted);"></span>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:0.88rem;text-align:left;">
+          <thead>
+            <tr style="border-bottom:2px solid var(--border);color:var(--ink-muted);">
+              <th style="padding:0.6rem 0.5rem;">帳號</th>
+              <th style="padding:0.6rem 0.5rem;">密碼</th>
+              <th style="padding:0.6rem 0.5rem;">中文</th>
+              <th style="padding:0.6rem 0.5rem;">英文</th>
+              <th style="padding:0.6rem 0.5rem;">數學</th>
+              <th style="padding:0.6rem 0.5rem;">科學</th>
+              <th style="padding:0.6rem 0.5rem;min-width:160px;">總進度</th>
+            </tr>
+          </thead>
+          <tbody id="teacher-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==================== DATA BANK ====================
+    const DATA = {
+      chinese: [
+        {
+          id: "chi-1",
+          category: "自我介紹與個人",
+          qZh: "請用一分鐘介紹你自己，並用三個詞語形容自己的性格。",
+          hint: "高頻必考題｜建議結構：姓名學校 → 三個性格詞語＋生活小例子 → 興趣與升中目標",
+          answer: "各位老師好，我叫陳樂希，現就讀於〇〇小學六年級。我會用「有責任感」、「樂於助人」和「好奇心強」來形容自己。\n\n在學校裡，我擔任圖書館管理員，每週都會準時整理書架和協助低年級同學借書，這培養了我的責任感；平日我也喜歡閱讀科普書籍和參加朗誦比賽，讓我更敢於表達想法。我希望升上中學後能繼續保持這份好奇心，積極參與校內的服務團隊和學術活動，謝謝老師。",
+          tip: "考官想聽的不是「完美學生」，而是真實感。舉出一個具體的校園崗位（如班長、風紀、圖書館管理員）會比空談性格更有說服力。"
+        },
+        {
+          id: "chi-2",
+          category: "自我介紹與個人",
+          qZh: "你認為自己有什麼缺點？你平日是怎樣改善這個缺點的？",
+          hint: "反思能力題｜切忌答「我沒有缺點」或說出嚴重品格問題（如「我經常遲到、不交功課」）",
+          answer: "我覺得自己有時做事會比較心急，例如做數學題或作文時，想快點完成而忽略了細節。\n\n為了改善這個缺點，我現在會養成「完成後檢查」的習慣：每次做完功課或測驗，都會用五分鐘重讀題目和單位，並把容易出錯的地方記在筆記本上提醒自己。這學期我的粗心失分已經比以前減少了很多。",
+          tip: "高分公式：「承認輕微可控的不足 ＋ 具體改善行動 ＋ 進步成果」。"
+        },
+        {
+          id: "chi-3",
+          category: "校園與學習",
+          qZh: "如果你升上中學後，發現功課比小學多很多，甚至某次測驗成績不理想，你會怎樣面對？",
+          hint: "適應能力與抗逆力題",
+          answer: "首先我會保持冷靜，不會因為一次失利就氣餒。如果功課變多，我會先用時間表規劃每天放學後的溫習次序，優先處理較難或快要截止的功課。\n\n至於測驗成績不理想，我會先找出失分的原因，看看是不理解概念還是時間分配不好，然後主動向老師或同學請教，把錯題重新做一次，確保下次不再犯同樣的錯誤。",
+          tip: "中學老師非常看重學生是否具備「時間管理」與「主動求問」的習慣。"
+        },
+        {
+          id: "chi-4",
+          category: "時事與社會",
+          qZh: "現在很多同學都會使用人工智能（AI）協助做功課或溫習，你認為這是好是壞？",
+          hint: "熱門時事題｜建議採取「多角度思考」（好處＋風險＋正確使用原則）",
+          answer: "我認為使用 AI 學習有利也有弊，關鍵在於我們怎樣使用它。\n\n好處是當我們溫習遇到不明白的概念時，AI 可以即時提供解釋和額外練習題，就像一位隨時在旁的補習老師；但壞處是如果同學過度依賴，直接抄襲 AI 的答案，就會失去自己思考和解決問題的能力。\n\n因此，我認為應該把 AI 當作輔助工具：自己先思考和完成功課，再用它來檢查或補充靈感。",
+          tip: "避免「非黑即白」的答案。先肯定科技帶來的便利，再指出依賴的風險，最後提出負責任的使用態度。"
+        },
+        {
+          id: "chi-5",
+          category: "處境應對",
+          qZh: "在進行小組專題研習時，有組員完全不肯幫忙，而且時間已經很緊迫，你會怎樣處理？",
+          hint: "人際溝通與領導能力題｜不要一開頭就說「馬上告訴老師」",
+          answer: "我會先私下心平氣和地找那位同學溝通，了解他不參與的原因——究竟是覺得題目太難不懂做，還是對分工有意見。\n\n如果他是不懂得如何入手，我會建議把工作拆分成較簡單的小部分，例如請他負責搜尋幾張圖片或整理資料，並一起完成。但如果溝通後他仍然拒絕合作，為了不影響整組的進度，我會和其餘組員先分擔核心工作，並在適當時候向老師反映情況，尋求協助。",
+          tip: "考官想看到你懂得「同理心溝通 → 靈活分工 → 最後才求助師長」的成熟處理步驟。"
+        },
+        {
+          id: "chi-6",
+          category: "閱讀與文化",
+          qZh: "請分享一本你最近看過的中文書，並說說書中最令你深刻的情節或道理。",
+          hint: "閱讀素養題｜準備一本自己真正讀過的書，避免只背書名",
+          answer: "我最近看過《草房子》（或同學自己讀過的書籍，如《西遊記》青少年版）。書中最令我深刻的是主人公桑桑在面對困難和病痛時，依然沒有放棄學習和關心身邊的朋友。\n\n這本書令我明白，成長過程中總會遇到不如意的事，但只要保持善良和堅持，就能跨越難關。閱讀也讓我學會從不同人物的角度去感受世界。",
+          tip: "如果學校追問書中細節，必須確保是你真的看過的書，講出一個具體人物或情節即可。"
+        },
+        {
+          id: "chi-7",
+          category: "時事與社會",
+          qZh: "香港近年積極推動減廢和環保（例如走塑），你認為學校和學生在日常生活中可以怎樣實踐？",
+          hint: "生活觀察與公民意識題",
+          answer: "我覺得環保可以從每天的小習慣做起。作為學生，我們可以自備水樽和環保餐具，減少使用即棄塑膠；在課室裡，離開時記得關燈和關冷氣，並善用雙面影印紙。\n\n至於學校方面，可以舉辦「無膠星期五」或環保回收積分比賽，鼓勵同學把廢紙和膠樽分類回收，讓環保成為校園文化的一部分。",
+          tip: "「由個人做起 → 推展至校園」的雙層回答結構最穩陣。"
+        },
+        {
+          id: "chi-8",
+          category: "自我介紹與個人",
+          qZh: "小學六年裡，最令你難忘的一件事是什麼？這件事教曉了你什麼？",
+          hint: "個人成長反思題｜選一件有起伏或體會的事（如比賽失利後重新振作、籌辦義工活動）",
+          answer: "最令我難忘的是五年級參加校際朗誦比賽的經歷。初時我因為太緊張而在綵排時忘詞，一度想過放棄。\n\n幸好老師鼓勵我把文章分段理解，而不是死記硬背，我每天放學回家對著鏡子練習十分鐘。最後雖然沒有拿到冠軍，但我獲得了「優良獎」。這件事教曉我，遇到挫折時不要輕易退縮，只要調整方法並堅持練習，就一定會看到進步。",
+          tip: "不必只講「拿冠軍」的事；講一次「克服困難」的經歷往往更能打動老師。"
+        },
+        {
+          id: "chi-9",
+          category: "自我介紹與個人",
+          qZh: "在你的生命中，誰是你的榜樣（Role Model）？為什麼？",
+          hint: "人物描寫與價值觀題｜可以是父母、師長或歷史/科學人物",
+          answer: "我的榜樣是我的媽媽。她雖然每天工作很忙，但依然非常有耐性，從不敷衍了事。有一次我在家做科學模型失敗了好幾次，媽媽沒有直接幫我做，而是陪我一起檢查哪一步出錯，並鼓勵我再試一次。\n\n她讓我明白「身教」和「堅持」的重要，我也希望自己將來成為一個有耐性、肯承擔責任的人。",
+          tip: "重點不在於榜樣有多偉大，而在於你從他／她身上學到了什麼具體品質。"
+        },
+        {
+          id: "chi-10",
+          category: "校園與學習",
+          qZh: "你為什麼想入讀本校？你對本校有什麼認識？",
+          hint: "必考選校題｜事前必須瀏覽心儀中學網頁，記下校訓、特色課程或課外活動",
+          answer: "我非常欣賞貴校「全人發展」的教育理念，以及重視中英雙語和 STEM 教育的課程安排。我在貴校網站看到學校設有機械人學會和辯論隊，這正是我最感興趣的領域。\n\n我希望升中後能在貴校優良的學習氛圍下繼續探索科學知識，同時透過參與團隊活動結交志同道合的朋友，為學校爭光。",
+          tip: "切忌只答「因為學校出名」或「因為離家近」。必須講出至少一至兩個學校的真實特色。"
+        },
+        {
+          id: "chi-11",
+          category: "校園與學習",
+          qZh: "你最喜歡哪一個科目？如果升上中學後要全英文學習這一科，你有信心嗎？",
+          hint: "EMI 銜接信心題",
+          answer: "我最喜歡數學科，因為解開難題的過程很有成功感。如果升上中學後要用英文學習數學，我雖然預期起初會遇到不少新的英文專有名詞，但我有信心克服。\n\n我會預先在暑假整理中英對照的數學詞彙表，上課時專心聆聽老師的示範，有不明白的地方就主動舉手發問，逐步適應全英語的學習環境。",
+          tip: "展現「有心理準備＋有具體銜接方法」的積極學習態度。"
+        },
+        {
+          id: "chi-12",
+          category: "處境應對",
+          qZh: "如果你發現好朋友在測驗時作弊，你會怎樣做？",
+          hint: "誠信與友誼兩難題",
+          answer: "誠實是非常重要的品格，所以我不能縱容作弊行為。測驗結束後，我會先私下找這位朋友，關心他是否因為最近遇到困難或太擔心成績才這樣做。\n\n接著我會勸他主動向老師承認錯誤，因為如果現在不糾正，將來可能會養成依賴作弊的壞習慣；如果他害怕面對，我願意陪他一起去見老師。這樣做才是真正為朋友好。",
+          tip: "兼顧「原則（不縱容作弊）」與「同理心（關心朋友並陪伴改過）」最為得體。"
+        },
+        {
+          id: "chi-13",
+          category: "處境應對",
+          qZh: "假如老師在課堂上誤會了你，當眾責備你沒有交功課（但其實你已經交了），你會怎樣回應？",
+          hint: "情緒管理與禮貌溝通題",
+          answer: "我當下會先保持冷靜和禮貌，不會在課堂上大聲反駁老師，以免影響其他同學上課。我會先舉手，輕聲並有禮地說：「老師，不好意思，我今早已經把功課放進收集箱，請問我可以下課後再向您核對嗎？」\n\n下課後，我會帶同書包或家課冊向老師清楚解釋，並感謝老師的提醒，以後也會檢查清楚有沒有寫好名字才交功課。",
+          tip: "展現尊重師長、顧全大局及情緒穩定的成熟度。"
+        },
+        {
+          id: "chi-14",
+          category: "時事與社會",
+          qZh: "你認為小學生每天花很多時間補習好嗎？學業與課外活動應該怎樣平衡？",
+          hint: "生活平衡與學習效率題",
+          answer: "我認為適量的補習可以鞏固較弱的科目，但如果每天把所有時間都用來補習，反而會令學生失去休息和探索興趣的空間。\n\n我覺得最重要的是「有效率地學習」：上課專心聽書，放學後先完成功課和溫習，餘下的時間就可以用來做運動、閱讀或發展音樂和美術興趣。身心健康和充足睡眠，反而能令學習表現更好。",
+          tip: "強調「效率」和「全人發展」，這是香港中學十分認同的價值觀。"
+        },
+        {
+          id: "chi-15",
+          category: "時事與社會",
+          qZh: "你最喜歡香港哪一個地方或文化特色？如果向外國朋友介紹香港，你會推介什麼？",
+          hint: "本地文化與社區認識題",
+          answer: "我最喜歡香港「中西薈萃」的文化特色和便捷的郊野公園。如果向外國朋友介紹，我會帶他乘搭山頂纜車或天星小輪欣賞維多利亞港的夜景，感受香港作為國際大都會的活力；同時我也會推介他去西貢或大澳，體驗香港傳統漁村文化和美麗的自然風光。\n\n另外，香港的點心和茶餐廳文化也非常有特色，能讓人感受到香港獨有的生活節奏。",
+          tip: "結合「現代都市」與「傳統／自然」兩個面向，能讓回答更豐富。"
+        },
+        {
+          id: "chi-16",
+          category: "閱讀與文化",
+          qZh: "成語「塞翁失馬，焉知非福」是什麼意思？你在生活中有沒有遇過類似的經歷？",
+          hint: "成語理解與生活應用題",
+          answer: "這句成語的意思是，表面上看起來是壞事或損失，但長遠來說未必是壞事，有時反而會帶來好結果，提醒我們要用正面的態度面對逆境。\n\n例如有一次我因為下雨天取消了期待已久的戶外旅行，起初很失望；但留在家中期間，我反而有時間和家人一起下棋和完成了一幅一直沒時間畫的水彩畫，讓我學會了隨遇而安。",
+          tip: "解釋成語後，一定要補上一個生活小例子才算完整。"
+        },
+        {
+          id: "chi-17",
+          category: "閱讀與文化",
+          qZh: "現在人人都有手機和短片平台，你認為「閱讀實體書」還有價值嗎？為什麼？",
+          hint: "數碼時代閱讀反思題",
+          answer: "我認為閱讀實體書依然非常有價值。雖然上網看短片很快、很方便，但短片的資訊往往比較零碎，容易令人分心。\n\n相反，閱讀實體書能訓練我們的專注力和想像力，讓我們靜下心來深入思考作者的觀點，而且書本沒有電子螢幕的藍光，對保護眼睛也更好。因此，我每晚睡前都會堅持看二十分鐘實體書。",
+          tip: "對比「碎片化短片」與「深度閱讀」，邏輯清晰有力。"
+        },
+        {
+          id: "chi-18",
+          category: "時事與社會",
+          qZh: "香港近年落成啟德體育園並舉辦多項大型國際體育及文藝盛事（Mega Events），你認為這對香港有什麼好處？",
+          hint: "香港盛事經濟與體育發展題",
+          answer: "我認為舉辦大型體育和文藝盛事對香港有很大幫助。\n\n首先，可以吸引來自世界各地的旅客，帶動酒店、餐飲和零售業，推動香港經濟發展；其次，大型比賽能讓香港青少年有機會近距離欣賞世界級運動員的表現，激發大家做運動的興趣，提升社區的正能量與凝聚力。",
+          tip: "從「經濟旅遊」和「青少年／社會正能量」兩方面回答最全面。"
+        },
+        {
+          id: "chi-19",
+          category: "時事與社會",
+          qZh: "香港的海洋公園迎來了大熊貓家族成員（如雙胞胎寶寶「家姐」和「細佬」），社會上掀起「熊貓熱潮」。你認為我們應該怎樣在推動旅遊的同時兼顧動物保育？",
+          hint: "香港熱話與保育意識題",
+          answer: "大熊貓十分受市民和旅客歡迎，能帶動本地旅遊業，但我們必須把動物的健康和福祉放在第一位。\n\n園區應該控制探訪人數和保持安靜的環境，避免閃光燈或嘈雜聲嚇到熊貓寶寶；同時透過介紹熊貓的生活習性，教育市民愛護大自然和保護瀕危物種，讓旅遊與保育雙贏。",
+          tip: "結合時事熱話，強調「保育教育」比單純打卡更重要。"
+        },
+        {
+          id: "chi-20",
+          category: "時事與社會",
+          qZh: "近年騙徒常利用「深偽技術 (Deepfake)」或假冒短訊進行網上詐騙。作為中學生，我們和家人應該怎樣防範？",
+          hint: "網絡安全與防騙意識題",
+          answer: "面對網上詐騙，最重要的原則是「不輕信、不轉帳、多核實」。\n\n如果收到聲稱來自親友借錢的視像通話或不明連結短訊，一定要先掛斷，再用平時熟悉的電話號碼直接致電對方確認；平日也不要隨便向陌生人透露個人資料、驗證碼或銀行密碼，並多提醒家中長輩留意最新的防騙資訊。",
+          tip: "能說出具體步驟（如「致電原本號碼核實」及「保護驗證碼」）會非常加分。"
+        },
+        {
+          id: "chi-21",
+          category: "時事與社會",
+          qZh: "現在香港很多長者不太懂得使用智能手機掃描二維碼或電子支付，造成生活不便。你認為社會和年輕人可以怎樣幫助他們？",
+          hint: "關愛長者與數碼共融題",
+          answer: "社會上應該保留部分現金或實體服務櫃檯，照顧不習慣電子支付的長者。\n\n作為年輕人，我們平日可以多點耐性教導家中的爺爺嫲嫲使用手機，例如幫他們把常用功能放大，或陪伴他們練習；學校也可以組織義工隊到社區中心舉辦「長者手機工作坊」，促進長幼共融。",
+          tip: "展現「同理心」與「實際社區行動」。"
+        },
+        {
+          id: "chi-22",
+          category: "時事與社會",
+          qZh: "近年香港夏季經常出現極端酷熱天氣及特大暴雨，你認為這與全球暖化有什麼關係？我們可以如何應對？",
+          hint: "氣候變化與防災常識題",
+          answer: "極端天氣頻繁是全球氣候變化的警號，主要與人類活動排放過多溫室氣體有關。\n\n面對這個問題，長遠來說我們要實踐低碳生活，例如節約用電、減少浪費食物和多乘搭公共交通工具；短期來說，大家要留意天文台的天氣警告，做好防災準備，在酷熱天氣多補充水分，並關心獨居長者。",
+          tip: "分「長遠減碳」與「即時防災關懷」兩層作答，非常有條理。"
+        }
+      ],
+
+      english: [
+        {
+          id: "eng-1",
+          category: "Self & Hobbies",
+          qEn: "Can you briefly introduce yourself and tell me what you like to do in your free time?",
+          qZh: "請用英文簡單介紹自己，並說說你課餘時間喜歡做什麼。",
+          vocab: [
+            { en: "cheerful", zh: "開朗的" },
+            { en: "responsible", zh: "有責任感的" },
+            { en: "broaden my horizons", zh: "擴闊視野" }
+          ],
+          answer: "Good morning, teachers. My name is Alex Chan, and I am a Primary Six student. I would describe myself as a cheerful and responsible person.\n\nIn my free time, I enjoy reading science magazines and playing basketball with my friends. Reading helps me learn new things and broaden my horizons, while playing basketball teaches me teamwork and keeps me healthy. Thank you.",
+          tip: "Keep sentences clear and natural. Aim for 30–45 seconds. Don't memorize overly difficult words that make you sound robotic."
+        },
+        {
+          id: "eng-2",
+          category: "School & Reading",
+          qEn: "What is your favourite subject at school, and why do you like it?",
+          qZh: "你在學校最喜歡哪一科？為什麼？",
+          vocab: [
+            { en: "curious", zh: "好奇的" },
+            { en: "solve problems", zh: "解決問題" },
+            { en: "hands-on experiments", zh: "動手做實驗" }
+          ],
+          answer: "My favourite subject is General Studies, especially the science topics. I enjoy it because I am curious about how things work in our daily lives.\n\nFor example, last month we did a small experiment on how plants grow under different amounts of sunlight. Doing hands-on experiments makes learning very exciting and helps me remember the knowledge better.",
+          tip: "Be ready for follow-up questions! If you mention an experiment or a book, the teacher might ask: 'What did you learn from that experiment?'"
+        },
+        {
+          id: "eng-3",
+          category: "School & Reading",
+          qEn: "Which subject do you find most challenging, and how do you improve in it?",
+          qZh: "你覺得哪一科最具挑戰性？你如何改善？",
+          vocab: [
+            { en: "challenging", zh: "有挑戰性的" },
+            { en: "make an outline", zh: "列寫大綱" },
+            { en: "seek advice", zh: "尋求建議" }
+          ],
+          answer: "To be honest, I sometimes find English writing challenging because I am not always sure how to organize my ideas.\n\nHowever, I try to improve by reading more English storybooks to learn useful phrases. Before writing, I also make a short outline first and ask my teacher for feedback. Step by step, I feel much more confident now.",
+          tip: "Use 'However' to pivot from a weakness to your positive action plan."
+        },
+        {
+          id: "eng-4",
+          category: "Situational",
+          qEn: "If you see a new classmate sitting alone during recess, what would you do?",
+          qZh: "如果你在小息時看到一位新同學獨自坐著，你會怎樣做？",
+          vocab: [
+            { en: "approach", zh: "走近/接觸" },
+            { en: "feel welcome", zh: "感到受歡迎" },
+            { en: "invite", zh: "邀請" }
+          ],
+          answer: "If I saw a new classmate sitting alone, I would walk up to him with a smile and introduce myself. I know it can be scary to start at a new school, so I would ask him about his interests and invite him to join my friends during recess.\n\nI believe a small act of kindness can make him feel welcome and help him adapt to school life faster.",
+          tip: "Shows empathy, friendliness, and readiness for secondary school community life."
+        },
+        {
+          id: "eng-5",
+          category: "Opinions & Tech",
+          qEn: "Do you think primary students should have their own smartphones? Why or why not?",
+          qZh: "你認為小學生應否擁有自己的智能電話？為什麼？",
+          vocab: [
+            { en: "keep in touch", zh: "保持聯絡" },
+            { en: "distracted", zh: "分心的" },
+            { en: "time limit", zh: "時間限制" }
+          ],
+          answer: "In my opinion, it is acceptable for Primary Six students to have a smartphone, as long as they use it properly. On the one hand, a phone helps us keep in touch with our parents for safety after school. On the other hand, playing too many games can make us distracted from studying.\n\nTherefore, I think students should set a strict time limit and only use their phones after finishing homework.",
+          tip: "Using 'On the one hand... On the other hand...' shows balanced thinking in English!"
+        },
+        {
+          id: "eng-6",
+          category: "School Selection",
+          qEn: "Why do you want to study in our secondary school?",
+          qZh: "你為什麼想入讀我們的中學？",
+          vocab: [
+            { en: "supportive environment", zh: "支持性的環境" },
+            { en: "extracurricular activities", zh: "課外活動" },
+            { en: "potential", zh: "潛能" }
+          ],
+          answer: "I would love to study in your school because I admire your supportive learning environment and rich extracurricular activities. I noticed on your school website that you have a great Science Club and Debate Team.\n\nI hope to join these clubs to develop my potential, make new friends, and contribute to the school community.",
+          tip: "Always mention 1–2 real features of the school you are interviewing for (e.g., a specific club, school motto, or STEM programme)."
+        },
+        {
+          id: "eng-7",
+          category: "Self & Hobbies",
+          qEn: "Tell me about your family. What do you enjoy doing together on weekends?",
+          qZh: "請介紹一下你的家人，你們週末喜歡一起做什麼？",
+          vocab: [
+            { en: "close-knit", zh: "關係親密的" },
+            { en: "country park", zh: "郊野公園" },
+            { en: "quality time", zh: "優質相處時間" }
+          ],
+          answer: "I live with my parents and my younger sister. We are a close-knit family. On weekends, we often go hiking in a country park or have dim sum together.\n\nI really enjoy this quality time because we can relax, chat about our week, and stay healthy together.",
+          tip: "Keep it warm and specific. Mentioning one regular weekend activity makes your answer sound natural."
+        },
+        {
+          id: "eng-8",
+          category: "School & Reading",
+          qEn: "What is the best book you have read recently, and why would you recommend it?",
+          qZh: "你最近讀過最好的一本書是什麼？為什麼會推介給別人？",
+          vocab: [
+            { en: "exciting plot", zh: "精彩情節" },
+            { en: "courage", zh: "勇氣" },
+            { en: "recommend", zh: "推介" }
+          ],
+          answer: "Recently, I read 'Wonder' by R.J. Palacio. It tells the story of a boy with a facial difference who goes to a mainstream school for the first time.\n\nI would recommend this book because it teaches us the importance of kindness and courage. The plot is very touching, and it reminded me never to judge people by their appearance.",
+          tip: "State the book title, a 1-sentence summary, and the main lesson you learned."
+        },
+        {
+          id: "eng-9",
+          category: "Self & Hobbies",
+          qEn: "Who is your role model, and what have you learned from this person?",
+          qZh: "誰是你的榜樣？你從他／她身上學到了什麼？",
+          vocab: [
+            { en: "role model", zh: "榜樣" },
+            { en: "perseverance", zh: "毅力" },
+            { en: "never give up", zh: "永不放棄" }
+          ],
+          answer: "My role model is the Hong Kong swimmer Siobhan Haughey. I admire her not only because she won Olympic medals, but also because of her perseverance.\n\nShe wakes up very early every day to train while balancing her studies. She taught me that if we manage our time well and never give up, we can achieve our goals.",
+          tip: "Choosing an athlete, scientist, or family member with a clear reason works great."
+        },
+        {
+          id: "eng-10",
+          category: "Situational",
+          qEn: "If you had a disagreement with your groupmate during a project, how would you solve it?",
+          qZh: "如果在專題研習中你和組員意見不合，你會怎樣解決？",
+          vocab: [
+            { en: "disagreement", zh: "意見分歧" },
+            { en: "listen patiently", zh: "耐心聆聽" },
+            { en: "compromise", zh: "妥協 / 折衷" }
+          ],
+          answer: "First, I would stay calm and listen patiently to my groupmate's reasons. Sometimes, a different idea can actually make our project better.\n\nThen, I would explain my point of view politely and suggest combining the best parts of both ideas. If we still cannot agree, we can ask the rest of the group to vote fairly.",
+          tip: "Keywords: calm, listen, combine ideas, fair vote."
+        },
+        {
+          id: "eng-11",
+          category: "Opinions & Tech",
+          qEn: "How can students use Artificial Intelligence (AI) safely and responsibly for learning?",
+          qZh: "學生可以如何安全及負責任地使用人工智能 (AI) 學習？",
+          vocab: [
+            { en: "learning tool", zh: "學習工具" },
+            { en: "copy directly", zh: "直接抄襲" },
+            { en: "verify", zh: "核實" }
+          ],
+          answer: "I think AI is a useful learning tool if we use it wisely. For example, we can ask AI to explain difficult science concepts or check our English grammar.\n\nHowever, we should never copy AI answers directly for our homework, because that stops us from thinking. Also, we should always verify the information with our textbooks or teachers.",
+          tip: "Show that you understand both the benefits and the rules of academic honesty."
+        },
+        {
+          id: "eng-12",
+          category: "Opinions & Tech",
+          qEn: "What can we do in our daily lives to help protect the environment in Hong Kong?",
+          qZh: "我們在日常生活中可以做什麼來保護香港的環境？",
+          vocab: [
+            { en: "reusable bottle", zh: "可重用水樽" },
+            { en: "reduce waste", zh: "減少浪費" },
+            { en: "public transport", zh: "公共交通" }
+          ],
+          answer: "We can start with simple habits every day. First, I always bring a reusable water bottle and avoid single-use plastic cutlery. Second, we should turn off lights and air-conditioners when leaving a room.\n\nTaking public transport like the MTR or buses instead of private cars also helps reduce air pollution in Hong Kong.",
+          tip: "Use 'First... Second...' to structure your points clearly."
+        },
+        {
+          id: "eng-13",
+          category: "School & Reading",
+          qEn: "How do you plan to adapt to the heavier workload in secondary school?",
+          qZh: "你計劃如何適應中學較繁重的功課量？",
+          vocab: [
+            { en: "timetable", zh: "時間表" },
+            { en: "prioritize", zh: "排出優先次序" },
+            { en: "review regularly", zh: "定期溫習" }
+          ],
+          answer: "I know secondary school has more subjects and homework, so I plan to make a weekly study timetable. After school, I will prioritize urgent homework first and finish it before playing.\n\nI will also review my notes regularly on weekends instead of waiting until the night before an exam.",
+          tip: "Mentioning a 'weekly study timetable' shows maturity and readiness."
+        },
+        {
+          id: "eng-14",
+          category: "Self & Hobbies",
+          qEn: "What is your dream job in the future, and what do you need to do to achieve it?",
+          qZh: "你將來的夢想職業是什麼？你需要做什麼去實現它？",
+          vocab: [
+            { en: "engineer / doctor / teacher", zh: "工程師 / 醫生 / 老師" },
+            { en: "invent", zh: "發明" },
+            { en: "work hard", zh: "努力學習" }
+          ],
+          answer: "My dream is to become an environmental engineer. I want to design green buildings and clean energy systems to fight climate change.\n\nTo achieve this goal, I need to build a strong foundation in Mathematics and Science in secondary school and stay curious about new technology.",
+          tip: "Link your dream job back to the subjects you will study in secondary school!"
+        },
+        {
+          id: "eng-15",
+          category: "Situational",
+          qEn: "If you could invite any famous person from history or today to dinner, who would you choose and why?",
+          qZh: "如果你可以邀請古今任何一位名人共進晚餐，你會選誰？為什麼？",
+          vocab: [
+            { en: "scientist", zh: "科學家" },
+            { en: "discoveries", zh: "發現" },
+            { en: "inspire", zh: "啟發" }
+          ],
+          answer: "I would invite Albert Einstein. He was one of the greatest scientists in history, and his discoveries changed how we understand space and time.\n\nDuring dinner, I would ask him how he kept his curiosity alive and what advice he has for young students who want to explore science.",
+          tip: "Creative thinking question! Keep your reason fun, respectful, and connected to your interests."
+        },
+        {
+          id: "eng-16",
+          category: "School Selection",
+          qEn: "What makes a good student in your opinion?",
+          qZh: "在你心目中，怎樣才算是一個好學生？",
+          vocab: [
+            { en: "diligent", zh: "勤奮的" },
+            { en: "respectful", zh: "尊重他人的" },
+            { en: "willing to help", zh: "樂於助人" }
+          ],
+          answer: "In my opinion, a good student is not just someone who gets high marks. More importantly, a good student should be diligent, respectful to teachers and classmates, and willing to help others.\n\nEven when facing mistakes, a good student learns from them and tries to improve every day.",
+          tip: "Highlight character and attitude, not just exam scores."
+        },
+        {
+          id: "eng-17",
+          category: "Current Affairs",
+          qEn: "Cashless payments like Octopus and QR codes are very popular in Hong Kong. What are the advantages and disadvantages of a cashless society?",
+          qZh: "電子支付（如八達通和二維碼）在香港非常普及，無現金社會有什麼好處和壞處？",
+          vocab: [
+            { en: "cashless payment", zh: "無現金支付" },
+            { en: "convenient", zh: "方便的" },
+            { en: "overspend", zh: "過度消費" }
+          ],
+          answer: "A cashless society is very convenient and fast because we do not need to carry heavy coins or wait for change.\n\nHowever, there are two disadvantages. First, elderly people who are not familiar with smartphones may find it difficult to use. Second, students might overspend easily because paying digitally feels less real than handing over cash. So we should still keep a budget.",
+          tip: "Balanced view: convenience vs elderly inclusion & budgeting."
+        },
+        {
+          id: "eng-18",
+          category: "Current Affairs",
+          qEn: "Many students feel stressed about exams and homework nowadays. How do you think teenagers should manage stress?",
+          qZh: "現今很多學生因考試和功課感到壓力，你認為青少年應該怎樣減壓？",
+          vocab: [
+            { en: "mental health", zh: "精神健康" },
+            { en: "take a break", zh: "休息一下" },
+            { en: "share feelings", zh: "分享感受" }
+          ],
+          answer: "I believe mental health is just as important as academic results. When students feel stressed, they should take a short break to do sports, listen to music, or get enough sleep.\n\nAlso, talking to parents, teachers, or trusted friends and sharing our feelings can help us feel supported and find solutions together.",
+          tip: "Great current topic! Mention exercise, sleep, and talking to trusted adults."
+        },
+        {
+          id: "eng-19",
+          category: "Current Affairs",
+          qEn: "Do you think e-learning with tablets is better than using traditional paper textbooks? Why or why not?",
+          qZh: "你認為用平板電腦進行電子學習比傳統紙本課本更好嗎？為什麼？",
+          vocab: [
+            { en: "interactive", zh: "互動的" },
+            { en: "eye strain", zh: "眼睛疲勞" },
+            { en: "combine both", zh: "結合兩者" }
+          ],
+          answer: "Both have their strengths. E-learning with tablets makes lessons more interactive with videos and quizzes, and it also makes our schoolbags lighter.\n\nHowever, staring at screens for too long can cause eye strain and distract us. Therefore, I think the best way is to combine both: use tablets for interactive activities and paper books for deep reading and writing.",
+          tip: "Avoid saying one is 100% better; suggesting 'combining both' sounds mature."
+        },
+        {
+          id: "eng-20",
+          category: "Current Affairs",
+          qEn: "With the High Speed Rail and new bridges, it is much easier to travel between Hong Kong and the Greater Bay Area. Where would you like to visit and why?",
+          qZh: "隨著高鐵和大橋通車，往來香港與大灣區更加方便，你想去哪裡參觀？為什麼？",
+          vocab: [
+            { en: "High Speed Rail", zh: "高鐵" },
+            { en: "innovation", zh: "創新科技" },
+            { en: "cultural heritage", zh: "文化遺產" }
+          ],
+          answer: "I would like to visit Shenzhen by the High Speed Rail. It only takes about 15 to 20 minutes from West Kowloon, which is super fast.\n\nI want to visit its science museums and technology companies to learn more about robotics and innovation, and also try different local foods with my family.",
+          tip: "Keep it personal and enthusiastic—mentioning a specific place and reason."
+        },
+        {
+          id: "eng-21",
+          category: "Current Affairs",
+          qEn: "Hong Kong has banned many single-use plastic items in restaurants. What else can we do to reduce plastic waste?",
+          qZh: "香港餐廳已推行「走塑」，減少使用即棄塑膠餐具。我們還可以做什麼來減少塑膠廢物？",
+          vocab: [
+            { en: "single-use plastic", zh: "即棄塑膠" },
+            { en: "eco-friendly", zh: "環保的" },
+            { en: "recycle", zh: "循環再造" }
+          ],
+          answer: "Besides using reusable cutlery, we can bring our own shopping bags to supermarkets and use refillable water bottles instead of buying bottled drinks.\n\nAt home, we should also wash and recycle clean plastic containers at Green@Community stations so they can be turned into useful materials again.",
+          tip: "Mentioning 'Green@Community (綠在區區)' shows great awareness of Hong Kong local life!"
+        }
+      ],
+
+      math: [
+        {
+          id: "math-p6-1",
+          level: "P6",
+          levelBadge: "小六 P6",
+          topic: "百分數與折扣 Percentages & Discounts",
+          qZh: "一件外套原價 $400，商店先提供「八折」優惠，若成為會員可再享「額外九折」。請問最後售價是多少？總共減價了百分之幾？",
+          qEn: "A jacket originally costs $400. A shop offers a 20% discount, and members get an extra 10% off the discounted price. What is the final price, and what is the overall percentage discount?",
+          vocab: [
+            { en: "original price", zh: "原價" },
+            { en: "discount", zh: "折扣" },
+            { en: "overall percentage change", zh: "總百分變化" }
+          ],
+          answerZh: "【計算步驟】\n1. 先計八折（減 20%）：$400 × 0.8 = $320\n2. 再計額外九折（減 10%）：$320 × 0.9 = $288\n3. 總折扣率：($400 - $288) ÷ $400 × 100% = $112 ÷ $400 × 100% = 28%\n\n【面試口述示範】\n「老師，這題不能直接把 20% 和 10% 加起來當作七折。因為第二次的九折是建基於折後價 $320 上計算的，所以 $400 × 0.8 × 0.9 = $288，總共減價了 28%。」",
+          answerEn: "【Step-by-step Solution】\n1. After 20% off: $400 × (1 - 20%) = $320\n2. After extra 10% off: $320 × (1 - 10%) = $288\n3. Overall discount: ($400 - $288) / $400 × 100% = 28%\n\n【Oral Script】\n\"We cannot simply add 20% and 10% together, because the second 10% discount applies to the new price of $320, not the original $400. So the final price is $288, which is an overall 28% discount.\"",
+          tip: "常見陷阱題！考官最想聽你解釋「為何不是 30% 折扣」。"
+        },
+        {
+          id: "math-p6-2",
+          level: "P6",
+          levelBadge: "小六 P6",
+          topic: "速率與平均速率 Average Speed",
+          qZh: "小明上山時速率是每小時 3 公里，沿原路下山時速率是每小時 6 公里。請問他上山和下山全程的平均速率是多少？",
+          qEn: "Ming walks uphill at 3 km/h and returns along the same path downhill at 6 km/h. What is his average speed for the whole round trip?",
+          vocab: [
+            { en: "average speed", zh: "平均速率" },
+            { en: "total distance", zh: "總路程" },
+            { en: "total time", zh: "總時間" }
+          ],
+          answerZh: "【計算步驟】\n切忌直接 (3 + 6) ÷ 2 = 4.5！\n假設單程距離為 6 公里（3 和 6 的公倍數）：\n• 上山時間 = 6 ÷ 3 = 2 小時\n• 下山時間 = 6 ÷ 6 = 1 小時\n• 總路程 = 6 + 6 = 12 公里；總時間 = 2 + 1 = 3 小時\n• 平均速率 = 12 ÷ 3 = 4 km/h\n\n【口述示範】\n「平均速率等於總路程除以總時間。我們可以設單程為 6 公里，上山用了 2 小時，下山用了 1 小時，合共行了 12 公里用了 3 小時，所以平均速率是每小時 4 公里。」",
+          answerEn: "【Step-by-step Solution】\nDo NOT take (3 + 6) / 2 = 4.5!\nLet the one-way distance be 6 km (LCM of 3 and 6):\n• Time uphill = 6 / 3 = 2 hours\n• Time downhill = 6 / 6 = 1 hour\n• Average speed = Total Distance / Total Time = (6 + 6) / (2 + 1) = 12 / 3 = 4 km/h.",
+          tip: "沒有給出距離時，用「設數法」（設為兩速率的最小公倍數）是最聰明的口頭解題技巧。"
+        },
+        {
+          id: "math-p6-3",
+          level: "P6",
+          levelBadge: "小六 P6",
+          topic: "幾何面積邏輯 Area & Perimeter",
+          qZh: "一個長方形的長增加 20%，闊減少 20%，請問它的面積會不變、增加還是減少？變化了百分之幾？",
+          qEn: "If the length of a rectangle increases by 20% and its width decreases by 20%, does its area stay the same, increase, or decrease? By what percentage?",
+          vocab: [
+            { en: "rectangle", zh: "長方形" },
+            { en: "length & width", zh: "長與闊" },
+            { en: "area", zh: "面積" }
+          ],
+          answerZh: "【計算步驟】\n設原來的長 = 10，闊 = 10，原面積 = 10 × 10 = 100。\n• 新長 = 10 × 1.2 = 12\n• 新闊 = 10 × 0.8 = 8\n• 新面積 = 12 × 8 = 96\n面積減少了：(100 - 96) ÷ 100 = 4%（減少 4%）。",
+          answerEn: "【Step-by-step Solution】\nLet original length = 10 and width = 10, so original area = 100.\n• New length = 12, New width = 8\n• New area = 12 × 8 = 96\nSo the area decreases by 4%.",
+          tip: "設原長闊均為 10（正方形也是特殊的長方形），計算最快捷不易出錯。"
+        },
+        {
+          id: "math-s1-1",
+          level: "S1",
+          levelBadge: "中一 S1",
+          topic: "有向數 Directed Numbers",
+          qZh: "某天早上的氣溫是 -3°C，到了中午氣溫上升了 8°C，但晚上又下降了 7°C。請問晚上的氣溫是多少？",
+          qEn: "The temperature in the morning was -3°C. By noon, it rose by 8°C, and at night it dropped by 7°C. What was the temperature at night?",
+          vocab: [
+            { en: "directed numbers", zh: "有向數" },
+            { en: "negative", zh: "負數" },
+            { en: "rose / dropped", zh: "上升 / 下降" }
+          ],
+          answerZh: "【計算步驟】\n列式：(-3) + 8 - 7\n• 中午氣溫：-3 + 8 = +5°C\n• 晚上氣溫：5 - 7 = -2°C\n答：晚上的氣溫是零下 2 度 (-2°C)。",
+          answerEn: "【Step-by-step Solution】\nExpression: (-3) + (+8) - (+7)\n• At noon: -3 + 8 = 5°C\n• At night: 5 - 7 = -2°C\nAnswer: The temperature at night was -2°C.",
+          tip: "讀負數時英文要讀作 'negative three degrees Celsius' 或 'minus three'。"
+        },
+        {
+          id: "math-s1-2",
+          level: "S1",
+          levelBadge: "中一 S1",
+          topic: "一元一次方程 Linear Equations",
+          qZh: "三個連續整數之和是 54，請問這三個數中最大的一個是多少？請用代數方程解釋。",
+          qEn: "The sum of three consecutive integers is 54. What is the largest of these three numbers? Explain using an algebraic equation.",
+          vocab: [
+            { en: "consecutive integers", zh: "連續整數" },
+            { en: "sum", zh: "總和" },
+            { en: "let x be...", zh: "設 x 為..." }
+          ],
+          answerZh: "【代數步驟】\n設最小的整數為 x，則其餘兩個數分別為 (x + 1) 和 (x + 2)。\n方程：x + (x + 1) + (x + 2) = 54\n3x + 3 = 54\n3x = 51\nx = 17\n所以三個數是 17, 18, 19，最大一個是 19。\n（速算小技巧：54 ÷ 3 = 18 就是中間數，最大數就是 18 + 1 = 19！）",
+          answerEn: "【Algebraic Solution】\nLet the smallest integer be x. The next two are (x + 1) and (x + 2).\nx + (x + 1) + (x + 2) = 54\n3x + 3 = 54 → 3x = 51 → x = 17.\nTherefore, the largest integer is 17 + 2 = 19.",
+          tip: "用「設 x」展示中一代數思維，再補充「54÷3 得中間數 18」會令考官非常欣賞你的數感！"
+        },
+        {
+          id: "math-s1-3",
+          level: "S1",
+          levelBadge: "中一 S1",
+          topic: "幾何角度 Angles & Parallel Lines",
+          qZh: "在三角形 ABC 中，∠A 比 ∠B 大 20°，而 ∠C 是 ∠B 的兩倍。請問 ∠B 是多少度？",
+          qEn: "In triangle ABC, ∠A is 20° larger than ∠B, and ∠C is twice ∠B. Find the size of ∠B.",
+          vocab: [
+            { en: "angle sum of triangle", zh: "三角形內角和" },
+            { en: "twice", zh: "兩倍" },
+            { en: "degree", zh: "度" }
+          ],
+          answerZh: "【幾何步驟】\n根據三角形內角和 (Angle sum of △ = 180°)：\n∠A + ∠B + ∠C = 180°\n設 ∠B = y，則 ∠A = y + 20°，∠C = 2y。\n(y + 20°) + y + 2y = 180°\n4y + 20° = 180°\n4y = 160° → y = 40°\n答：∠B = 40°（∠A = 60°, ∠C = 80°）。",
+          answerEn: "【Geometric Solution】\nBy the angle sum of a triangle (180°):\nLet ∠B = y. Then ∠A = y + 20° and ∠C = 2y.\n(y + 20°) + y + 2y = 180°\n4y = 160° → y = 40°.\nSo ∠B is 40°.",
+          tip: "口述幾何題時，一定要先說出定理根據：「因為三角形內角和是 180 度⋯⋯」。"
+        },
+        {
+          id: "math-s2-1",
+          level: "S2",
+          levelBadge: "中二 S2",
+          topic: "畢氏定理 Pythagoras' Theorem",
+          qZh: "一條 13 米長的梯子靠在垂直的牆壁上，梯腳距離牆底 5 米。請問梯頂離地面有多高？",
+          qEn: "A 13-metre ladder leans against a vertical wall. The foot of the ladder is 5 metres away from the base of the wall. How high up the wall does the ladder reach?",
+          vocab: [
+            { en: "right-angled triangle", zh: "直角三角形" },
+            { en: "hypotenuse", zh: "斜邊" },
+            { en: "Pythagoras' theorem", zh: "畢氏定理" }
+          ],
+          answerZh: "【計算步驟】\n牆壁與地面形成直角，梯子是斜邊 (13 m)，底邊是 5 m。\n設高度為 h，根據畢氏定理：\nh² + 5² = 13²\nh² + 25 = 169\nh² = 144\nh = 12 米\n答：梯頂離地面 12 米高。",
+          answerEn: "【Step-by-step Solution】\nThe wall, ground, and ladder form a right-angled triangle with hypotenuse 13 m.\nBy Pythagoras' theorem:\nh² + 5² = 13²\nh² = 169 - 25 = 144\nh = 12 m.",
+          tip: "記住常見畢氏數組 (3, 4, 5) 和 (5, 12, 13)，面試時能瞬間心算並清楚解釋！"
+        },
+        {
+          id: "math-s2-2",
+          level: "S2",
+          levelBadge: "中二 S2",
+          topic: "聯立二元一次方程 Simultaneous Equations",
+          qZh: "雞和兔共在同一籠中，共有 10 個頭和 28 隻腳。請問籠中有多少隻雞和多少隻兔？",
+          qEn: "There are chickens and rabbits in a cage. In total, there are 10 heads and 28 legs. How many chickens and how many rabbits are there?",
+          vocab: [
+            { en: "simultaneous equations", zh: "聯立方程" },
+            { en: "unknowns", zh: "未知數" },
+            { en: "substitution / elimination", zh: "代入法 / 消元法" }
+          ],
+          answerZh: "【中二聯立方程解法】\n設雞有 x 隻，兔有 y 隻：\n(1) x + y = 10  → x = 10 - y\n(2) 2x + 4y = 28\n將 (1) 代入 (2)：2(10 - y) + 4y = 28\n20 - 2y + 4y = 28 → 2y = 8 → y = 4\n所以兔有 4 隻，雞有 10 - 4 = 6 隻。",
+          answerEn: "【S2 Simultaneous Equations】\nLet x be the number of chickens and y be the number of rabbits:\n(1) x + y = 10\n(2) 2x + 4y = 28\nFrom (1), x = 10 - y. Substitute into (2):\n2(10 - y) + 4y = 28 → 2y = 8 → y = 4.\nSo there are 4 rabbits and 6 chickens.",
+          tip: "小學可用「假設全部是雞」的邏輯推算，升中後用二元一次方程列式則更顯中二銜接實力。"
+        },
+        {
+          id: "math-s2-3",
+          level: "S2",
+          levelBadge: "中二 S2",
+          topic: "率及比 Rates & Ratios",
+          qZh: "甲、乙、丙三人按 2 : 3 : 5 的比例瓜分 $1,000 獎金。請問丙比甲多得多少錢？",
+          qEn: "Alex, Ben, and Chloe share a prize of $1,000 in the ratio 2 : 3 : 5. How much more money does Chloe get than Alex?",
+          vocab: [
+            { en: "ratio", zh: "比 / 比例" },
+            { en: "total parts", zh: "總份數" },
+            { en: "difference", zh: "差額" }
+          ],
+          answerZh: "【計算步驟】\n總份數 = 2 + 3 + 5 = 10 份。\n每份金額 = $1,000 ÷ 10 = $100。\n丙比甲多得：5 - 2 = 3 份。\n相差金額 = 3 × $100 = $300。\n（不需分別算出丙 $500 和甲 $200 再相減，直接用份數差計算更快！）",
+          answerEn: "【Step-by-step Solution】\nTotal parts = 2 + 3 + 5 = 10 parts.\nValue of 1 part = $1,000 / 10 = $100.\nChloe gets (5 - 2) = 3 parts more than Alex.\nDifference = 3 × $100 = $300.",
+          tip: "先計「每份代表多少」，再計「份數差」，是面試心算最快捷的方法。"
+        },
+        {
+          id: "math-p6-4",
+          level: "P6",
+          levelBadge: "小六 P6",
+          topic: "分數應用題 Fraction Word Problem",
+          qZh: "一瓶果汁，小華喝了全部的 1/3，小美喝了餘下的 1/2，最後還剩下 200 毫升。請問這瓶果汁原來有多少毫升？",
+          qEn: "Wa drank 1/3 of a bottle of juice, and May drank 1/2 of the remaining juice. Finally, 200 mL was left. How many millilitres of juice were in the bottle originally?",
+          vocab: [
+            { en: "remaining", zh: "餘下的" },
+            { en: "fraction", zh: "分數" },
+            { en: "reverse thinking", zh: "逆向思維" }
+          ],
+          answerZh: "【逆向思維解法】\n1. 小美喝了餘下的 1/2 後剩 200 mL，即「餘下的一半」是 200 mL，所以小美喝之前餘下 200 × 2 = 400 mL。\n2. 小華喝了 1/3，代表餘下 1 - 1/3 = 2/3。\n3. 全部的 2/3 等於 400 mL → 原來全部 = 400 ÷ (2/3) = 600 mL。",
+          answerEn: "【Reverse Thinking Solution】\n1. May drank 1/2 of the remainder and 200 mL was left, so before May drank, there was 200 × 2 = 400 mL.\n2. Wa drank 1/3, leaving 2/3 of the bottle.\n3. 2/3 of the bottle = 400 mL → Original volume = 400 ÷ (2/3) = 600 mL.",
+          tip: "面試最常見的「逆向還原題」，從最後剩下的量一步步倒推回去最清楚。"
+        },
+        {
+          id: "math-p6-5",
+          level: "P6",
+          levelBadge: "小六 P6",
+          topic: "平均數 Averages",
+          qZh: "小強四次數學測驗的平均分是 85 分。他想在第五次測驗後把總平均分提高到 88 分，請問第五次測驗必須考取多少分？",
+          qEn: "Keung's average score for 4 maths tests is 85. He wants to raise his overall average to 88 after the 5th test. What score must he get in the 5th test?",
+          vocab: [
+            { en: "average / mean", zh: "平均數" },
+            { en: "overall", zh: "總體" },
+            { en: "total score", zh: "總分" }
+          ],
+          answerZh: "【計算步驟】\n• 前 4 次總分 = 85 × 4 = 340 分\n• 5 次目標總分 = 88 × 5 = 440 分\n• 第 5 次所需分數 = 440 - 340 = 100 分\n（速算法：前 4 次每次都要補 3 分，共補 4×3 = 12 分，加上目標 88 分 = 88 + 12 = 100 分！）",
+          answerEn: "【Step-by-step Solution】\n• Total for 4 tests = 85 × 4 = 340\n• Target total for 5 tests = 88 × 5 = 440\n• 5th test score = 440 - 340 = 100.",
+          tip: "「移多補少」心算法（88 + 4×3 = 100）在口頭面試時特別快！"
+        },
+        {
+          id: "math-p6-6",
+          level: "P6",
+          levelBadge: "小六 P6",
+          topic: "圓的周界與面積 Circle Perimeter & Area",
+          qZh: "一個圓形花圃的直徑是 14 米，請問它的周界和面積大約是多少？（取 π ≈ 22/7）",
+          qEn: "A circular flowerbed has a diameter of 14 metres. Find its circumference and area (take π ≈ 22/7).",
+          vocab: [
+            { en: "diameter & radius", zh: "直徑與半徑" },
+            { en: "circumference", zh: "圓周" },
+            { en: "area", zh: "面積" }
+          ],
+          answerZh: "【計算步驟】\n半徑 r = 14 ÷ 2 = 7 米。\n• 圓周 = π × d = (22/7) × 14 = 44 米\n• 面積 = π × r² = (22/7) × 7 × 7 = 154 平方米",
+          answerEn: "【Step-by-step Solution】\nRadius r = 14 / 2 = 7 m.\n• Circumference = πd = (22/7) × 14 = 44 m\n• Area = πr² = (22/7) × 7 × 7 = 154 m².",
+          tip: "記得將「直徑 14」先除以 2 變「半徑 7」，不要直接把 14 代入 πr²！"
+        },
+        {
+          id: "math-p6-7",
+          level: "P6",
+          levelBadge: "小六 P6",
+          topic: "體積與容量 Volume & Capacity",
+          qZh: "一個長 30 cm、闊 20 cm 的長方體魚缸內有水深 10 cm。放入一塊石頭完全浸沒後，水位上升至 12 cm。請問這塊石頭的體積是多少？",
+          qEn: "A rectangular tank of length 30 cm and width 20 cm contains water to a depth of 10 cm. After a stone is completely submerged, the water level rises to 12 cm. What is the volume of the stone?",
+          vocab: [
+            { en: "submerged", zh: "完全浸沒" },
+            { en: "water level rises", zh: "水位上升" },
+            { en: "volume", zh: "體積" }
+          ],
+          answerZh: "【排水法原理】\n石頭的體積等於上升部分水的體積。\n水位上升高度 = 12 - 10 = 2 cm。\n石頭體積 = 30 × 20 × 2 = 1,200 cm³。",
+          answerEn: "【Displacement Method】\nVolume of the stone = Volume of water displaced.\nRise in water level = 12 - 10 = 2 cm.\nVolume = 30 × 20 × 2 = 1,200 cm³.",
+          tip: "這題是小六數學與科學（排水法測體積）的跨科必考題。"
+        },
+        {
+          id: "math-s1-4",
+          level: "S1",
+          levelBadge: "中一 S1",
+          topic: "最大公因數與最小公倍數 HCF & LCM",
+          qZh: "兩盞燈泡分別每 12 秒和每 18 秒閃爍一次。如果它們在晚上 8:00 同時閃爍，請問下一次同時閃爍是什麼時間？",
+          qEn: "Two lights flash every 12 seconds and 18 seconds respectively. If they flash together at 8:00 p.m., when will they next flash together?",
+          vocab: [
+            { en: "Least Common Multiple (LCM)", zh: "最小公倍數" },
+            { en: "flash together", zh: "同時閃爍" },
+            { en: "prime factorization", zh: "質因數分解" }
+          ],
+          answerZh: "【計算步驟】\n下一次同時閃爍的時間是 12 和 18 的最小公倍數 (LCM)。\n12 = 2² × 3；18 = 2 × 3²。\nLCM(12, 18) = 2² × 3² = 36 秒。\n答：晚上 8 時 00 分 36 秒。",
+          answerEn: "【Step-by-step Solution】\nFind the LCM of 12 and 18:\n12 = 2² × 3, 18 = 2 × 3².\nLCM(12, 18) = 36 seconds.\nAnswer: 8:00:36 p.m.",
+          tip: "遇到「每隔多少時間同時發生」的問題，就是求 LCM；遇到「平分物品不剩」則是求 HCF。"
+        },
+        {
+          id: "math-s1-5",
+          level: "S1",
+          levelBadge: "中一 S1",
+          topic: "百分數變化 Percentage Change",
+          qZh: "某件貨品原價 $200，今年加價 25%，明年減價 20%。請問明年它的售價比原價貴了、便宜了還是不變？",
+          qEn: "An item originally costs $200. Its price increases by 25% this year and then decreases by 20% next year. Will next year's price be higher, lower, or the same as the original price?",
+          vocab: [
+            { en: "percentage increase", zh: "百分增加" },
+            { en: "percentage decrease", zh: "百分減少" },
+            { en: "base value", zh: "基數" }
+          ],
+          answerZh: "【計算步驟】\n• 今年加價 25% 後：$200 × (1 + 25%) = $200 × 1.25 = $250。\n• 明年減價 20% 後：$250 × (1 - 20%) = $250 × 0.8 = $200。\n答：售價不變！因為減價 20% 是以較高的 $250 作為基數計算的。",
+          answerEn: "【Step-by-step Solution】\n• After 25% increase: $200 × 1.25 = $250.\n• After 20% decrease: $250 × 0.8 = $200.\nAnswer: The price stays the same!",
+          tip: "直覺會以為「+25% - 20% = +5%」，但其實基數變了，結果剛好回到原價！"
+        },
+        {
+          id: "math-s1-6",
+          level: "S1",
+          levelBadge: "中一 S1",
+          topic: "坐標幾何 Rectangular Coordinates",
+          qZh: "在直角坐標平面上，點 A(2, 3) 向左平移 5 個單位，再向下平移 4 個單位到達點 B。請問點 B 的坐標是什麼？它位於哪一個象限？",
+          qEn: "On a rectangular coordinate plane, point A(2, 3) is translated 5 units to the left and 4 units downwards to point B. What are the coordinates of B, and in which quadrant does it lie?",
+          vocab: [
+            { en: "coordinate plane", zh: "坐標平面" },
+            { en: "translated", zh: "平移" },
+            { en: "quadrant", zh: "象限" }
+          ],
+          answerZh: "【計算步驟】\n• 向左移 5 單位（x 減 5）：2 - 5 = -3\n• 向下移 4 單位（y 減 4）：3 - 4 = -1\n所以點 B 的坐標是 (-3, -1)。\n因為 x 和 y 都是負數，點 B 位於「第三象限 (Quadrant III)」。",
+          answerEn: "【Step-by-step Solution】\n• 5 units left: x = 2 - 5 = -3\n• 4 units down: y = 3 - 4 = -1\nSo B is (-3, -1). Since both x and y are negative, it lies in Quadrant III.",
+          tip: "口訣：右加左減 x，上加下減 y；第三象限為 (-, -)。"
+        },
+        {
+          id: "math-s1-7",
+          level: "S1",
+          levelBadge: "中一 S1",
+          topic: "平行線與角 Angles & Parallel Lines",
+          qZh: "兩條平行線 AB // CD 被一條直線 EF 所截。如果其中一個內角是 65°，請問與它形成「同旁內角」的另一個角是多少度？",
+          qEn: "Two parallel lines AB // CD are cut by a transversal EF. If one interior angle is 65°, what is the size of its corresponding interior angle on the same side (co-interior angle)?",
+          vocab: [
+            { en: "parallel lines", zh: "平行線" },
+            { en: "interior angles", zh: "同旁內角" },
+            { en: "supplementary", zh: "互補（和為 180°）" }
+          ],
+          answerZh: "【幾何定理】\n根據平行線性質，「同旁內角互補 (Interior angles, AB // CD)」，即兩角之和等於 180°。\n另一個角 = 180° - 65° = 115°。",
+          answerEn: "【Geometric Theorem】\nInterior angles between parallel lines are supplementary (add up to 180°).\nSo the other angle = 180° - 65° = 115°.",
+          tip: "記住平行線三大關係：同位角相等 (Corr. ∠s)、內錯角相等 (Alt. ∠s)、同旁內角互補 (Int. ∠s)。"
+        },
+        {
+          id: "math-s2-4",
+          level: "S2",
+          levelBadge: "中二 S2",
+          topic: "恆等式與因式分解 Identities",
+          qZh: "不准使用計算機，請利用平方差恆等式心算：99² - 1² 等於多少？",
+          qEn: "Without using a calculator, evaluate 99² - 1² mentally using an algebraic identity.",
+          vocab: [
+            { en: "difference of two squares", zh: "平方差" },
+            { en: "identity", zh: "恆等式" },
+            { en: "factorization", zh: "因式分解" }
+          ],
+          answerZh: "【恆等式應用】\n利用平方差公式 a² - b² = (a + b)(a - b)：\n99² - 1² = (99 + 1)(99 - 1) = 100 × 98 = 9,800。",
+          answerEn: "【Algebraic Identity】\nUsing a² - b² = (a + b)(a - b):\n99² - 1² = (99 + 1)(99 - 1) = 100 × 98 = 9,800.",
+          tip: "面試心算神器！只要看到兩個平方相減，立刻聯想 (a+b)(a-b)。"
+        },
+        {
+          id: "math-s2-5",
+          level: "S2",
+          levelBadge: "中二 S2",
+          topic: "多邊形內角和 Interior Angles of Polygons",
+          qZh: "一個正六邊形（Regular Hexagon）的每一個內角是多少度？為什麼蜜蜂的蜂巢喜歡用正六邊形？",
+          qEn: "What is the size of each interior angle of a regular hexagon? Why do bees use regular hexagons in honeycombs?",
+          vocab: [
+            { en: "regular hexagon", zh: "正六邊形" },
+            { en: "interior angle", zh: "內角" },
+            { en: "tessellation", zh: "密鋪平面" }
+          ],
+          answerZh: "【數學計算】\n多邊形內角和公式 = (n - 2) × 180°。\n六邊形內角和 = (6 - 2) × 180° = 720°。\n每個內角 = 720° ÷ 6 = 120°。\n\n【生活延伸】\n因為 360° ÷ 120° = 3，三個正六邊形可以毫無空隙地密鋪平面 (Tessellation)，而且在相同面積下所需邊長（蜂蠟）最少，結構最堅固！",
+          answerEn: "【Calculation】\nSum of interior angles = (6 - 2) × 180° = 720°.\nEach interior angle = 720° / 6 = 120°.\n【Science Link】\nThree 120° angles add up to 360°, so hexagons tessellate with no gaps while using the least wax for maximum storage!",
+          tip: "結合數學幾何與自然界科學知識，是最受直資名校歡迎的高階題型。"
+        },
+        {
+          id: "math-s2-6",
+          level: "S2",
+          levelBadge: "中二 S2",
+          topic: "一元一次不等式與應用 Inequalities / Rates",
+          qZh: "某電話月費計劃收費如下：基本月費 $80 包 500 分鐘通話，超過後每分鐘收 $0.5。如果小明這個月最多只願付 $120，他最多可以通話多少分鐘？",
+          qEn: "A mobile plan charges a basic fee of $80 for 500 minutes, plus $0.50 for each extra minute. If Ming wants to pay at most $120 this month, what is the maximum number of minutes he can talk?",
+          vocab: [
+            { en: "at most", zh: "最多（≤）" },
+            { en: "extra minutes", zh: "額外分鐘" },
+            { en: "inequality", zh: "不等式" }
+          ],
+          answerZh: "【計算步驟】\n設額外通話時間為 x 分鐘：\n80 + 0.5x ≤ 120\n0.5x ≤ 40\nx ≤ 80 分鐘。\n總通話時間 = 基本 500 分鐘 + 額外 80 分鐘 = 580 分鐘。",
+          answerEn: "【Step-by-step Solution】\nLet x be the extra minutes:\n80 + 0.5x ≤ 120 → 0.5x ≤ 40 → x ≤ 80.\nMaximum total minutes = 500 + 80 = 580 minutes.",
+          tip: "小心最後要加回原本包含的 500 分鐘，不要只答 80 分鐘！"
+        },
+        {
+          id: "math-s1-8",
+          level: "S1",
+          levelBadge: "中一 S1",
+          topic: "純計算：正負數加減乘除 Directed Numbers",
+          qZh: "【純計算題】計算下列算式的值：(-12) + (+5) - (-9) × 2",
+          qEn: "【Pure Calculation】Evaluate the expression: (-12) + (+5) - (-9) × 2",
+          vocab: [
+            { en: "order of operations", zh: "運算次序（先乘除後加減）" },
+            { en: "negative times negative", zh: "負負得正" },
+            { en: "evaluate", zh: "求值" }
+          ],
+          answerZh: "【計算步驟】\n1. 先乘除，後加減：(-9) × 2 = -18\n2. 原式變成：(-12) + 5 - (-18)\n3. 「減負等於加正」：-12 + 5 + 18\n4. 由左至右計算：-7 + 18 = 11",
+          answerEn: "【Step-by-step Solution】\n1. Multiply first: (-9) × 2 = -18\n2. Rewrite: (-12) + 5 - (-18)\n3. Subtracting a negative is adding a positive: -12 + 5 + 18\n4. From left to right: -7 + 18 = 11.",
+          tip: "面試口算最常錯在「先減後乘」或「負負得正」符號變錯！緊記先做 (-9)×2。"
+        },
+        {
+          id: "math-s1-10",
+          level: "S1",
+          levelBadge: "中一 S1",
+          topic: "純計算：次方與負數 Powers & Negatives",
+          qZh: "【純計算題】比較 (-3)² 和 -3² 的數值是否相同？請分別計算：(-3)² + (-2)³ - (-3²)",
+          qEn: "【Pure Calculation】Are (-3)² and -3² equal? Evaluate: (-3)² + (-2)³ - (-3²)",
+          vocab: [
+            { en: "base & index (exponent)", zh: "底數與指數" },
+            { en: "square / cube", zh: "平方 / 立方" },
+            { en: "distinguish", zh: "區分" }
+          ],
+          answerZh: "【核心概念】兩者不相同！\n• (-3)² = (-3) × (-3) = 9（括號包住負號）\n• -3² = -(3 × 3) = -9（只對 3 平方，再加負號）\n• (-2)³ = (-2) × (-2) × (-2) = -8\n\n【代入計算】\n9 + (-8) - (-9) = 1 + 9 = 10。",
+          answerEn: "【Key Concept】They are NOT equal!\n• (-3)² = (-3) × (-3) = 9\n• -3² = -(3 × 3) = -9\n• (-2)³ = -8\n\n【Calculation】\n9 + (-8) - (-9) = 1 + 9 = 10.",
+          tip: "中一必考陷阱！沒有括號時，負號不參與次方運算。"
+        },
+        {
+          id: "math-s2-7",
+          level: "S2",
+          levelBadge: "中二 S2",
+          topic: "純計算：指數定律 Laws of Indices",
+          qZh: "【純計算題】運用指數定律化簡並求值：(2³ × 2⁴) ÷ 2⁵ + 5⁰",
+          qEn: "【Pure Calculation】Simplify and evaluate using laws of indices: (2³ × 2⁴) ÷ 2⁵ + 5⁰",
+          vocab: [
+            { en: "laws of indices", zh: "指數定律" },
+            { en: "zero index", zh: "零次方" },
+            { en: "simplify", zh: "化簡" }
+          ],
+          answerZh: "【計算步驟】\n1. 同底數相乘，指數相加：2³ × 2⁴ = 2^(3+4) = 2⁷\n2. 同底數相除，指數相減：2⁷ ÷ 2⁵ = 2^(7-5) = 2² = 4\n3. 任何非零數的 0 次方等於 1：5⁰ = 1\n4. 總和：4 + 1 = 5。",
+          answerEn: "【Step-by-step Solution】\n1. 2³ × 2⁴ = 2^(3+4) = 2⁷\n2. 2⁷ ÷ 2⁵ = 2^(7-5) = 2² = 4\n3. Any non-zero number to the power 0 is 1: 5⁰ = 1\n4. Total: 4 + 1 = 5.",
+          tip: "小心不要把 5⁰ 算成 0！記住 a⁰ = 1 (a ≠ 0)。"
+        },
+        {
+          id: "math-s2-8",
+          level: "S2",
+          levelBadge: "中二 S2",
+          topic: "純計算：次方的次方與代數 Indices",
+          qZh: "【純計算題】化簡下列代數式（以正指數表示）：(x²)³ × x⁴ ÷ x⁵",
+          qEn: "【Pure Calculation】Simplify the algebraic expression (express with positive indices): (x²)³ × x⁴ ÷ x⁵",
+          vocab: [
+            { en: "power of a power", zh: "冪的乘方" },
+            { en: "positive indices", zh: "正指數" },
+            { en: "algebraic expression", zh: "代數式" }
+          ],
+          answerZh: "【計算步驟】\n1. (x²)³ = x^(2×3) = x⁶\n2. x⁶ × x⁴ = x^(6+4) = x¹⁰\n3. x¹⁰ ÷ x⁵ = x^(10-5) = x⁵\n答：x⁵",
+          answerEn: "【Step-by-step Solution】\n1. (x²)³ = x^(2×3) = x⁶\n2. x⁶ × x⁴ = x^(6+4) = x¹⁰\n3. x¹⁰ ÷ x⁵ = x^(10-5) = x⁵\nAnswer: x⁵.",
+          tip: "區分 (x²)³ = x^(2×3) = x⁶ 與 x² × x³ = x^(2+3) = x⁵。"
+        },
+        {
+          id: "math-s2-9",
+          level: "S2",
+          levelBadge: "中二 S2",
+          topic: "純計算：解一元一次方程 Linear Equation",
+          qZh: "【純計算題】解方程：3(2x - 1) - 4(x + 2) = 5",
+          qEn: "【Pure Calculation】Solve the equation: 3(2x - 1) - 4(x + 2) = 5",
+          vocab: [
+            { en: "expand brackets", zh: "拆括號（展開）" },
+            { en: "like terms", zh: "同類項" },
+            { en: "solve for x", zh: "解出 x" }
+          ],
+          answerZh: "【計算步驟】\n1. 拆括號（注意第二個括號前是 -4）：\n   6x - 3 - 4x - 8 = 5\n2. 合併同類項：\n   2x - 11 = 5\n3. 移項：2x = 5 + 11 = 16\n4. 兩邊除以 2：x = 8。",
+          answerEn: "【Step-by-step Solution】\n1. Expand brackets: 6x - 3 - 4x - 8 = 5\n2. Combine like terms: 2x - 11 = 5\n3. 2x = 16 → x = 8.",
+          tip: "拆 -4(x + 2) 時最容易忘記把 +2 乘 -4 變成 -8！"
+        },
+        {
+          id: "math-s1-11",
+          level: "S1",
+          levelBadge: "中一 S1",
+          topic: "純計算：正整數次方入門 Positive Powers",
+          qZh: "【純計算題】計算：2³ + 3²",
+          qEn: "【Pure Calculation】Evaluate: 2³ + 3²",
+          vocab: [
+            { en: "power / index", zh: "次方 / 指數" },
+            { en: "cubed", zh: "三次方（立方）" },
+            { en: "squared", zh: "二次方（平方）" }
+          ],
+          answerZh: "【計算步驟】\n1. 2³ = 2 × 2 × 2 = 8（2 連乘 3 次）\n2. 3² = 3 × 3 = 9（3 連乘 2 次）\n3. 8 + 9 = 17\n答：17",
+          answerEn: "【Step-by-step Solution】\n1. 2³ = 2 × 2 × 2 = 8\n2. 3² = 3 × 3 = 9\n3. 8 + 9 = 17.",
+          tip: "切勿把 2³ 誤算成 2 × 3 = 6！次方代表「自己乘自己多少次」。"
+        },
+        {
+          id: "math-s1-12",
+          level: "S1",
+          levelBadge: "中一 S1",
+          topic: "純計算：正整數次方混合運算 Positive Powers",
+          qZh: "【純計算題】計算：4² × 2 + 5² - 3³",
+          qEn: "【Pure Calculation】Evaluate: 4² × 2 + 5² - 3³",
+          vocab: [
+            { en: "evaluate", zh: "求值" },
+            { en: "order of operations", zh: "運算次序" },
+            { en: "positive integer", zh: "正整數" }
+          ],
+          answerZh: "【計算步驟】\n1. 先計算所有次方：\n   4² = 4 × 4 = 16\n   5² = 5 × 5 = 25\n   3³ = 3 × 3 × 3 = 27\n2. 代入並先乘除後加減：\n   16 × 2 + 25 - 27 = 32 + 25 - 27 = 30\n答：30",
+          answerEn: "【Step-by-step Solution】\n1. Calculate powers first: 4² = 16, 5² = 25, 3³ = 27.\n2. Multiply before adding or subtracting: 16 × 2 + 25 - 27 = 32 + 25 - 27 = 30.",
+          tip: "記住運算次序：先算括號 → 再算次方 → 然後乘除 → 最後加減。"
+        },
+        {
+          id: "math-s1-13",
+          level: "S1",
+          levelBadge: "中一 S1",
+          topic: "純計算：正整數次方乘除 Positive Indices",
+          qZh: "【純計算題】計算：3² × 3³ ÷ 3⁴ + 2⁴",
+          qEn: "【Pure Calculation】Calculate: 3² × 3³ ÷ 3⁴ + 2⁴",
+          vocab: [
+            { en: "same base", zh: "相同底數" },
+            { en: "add / subtract indices", zh: "指數相加 / 相減" },
+            { en: "to the power of four", zh: "四次方" }
+          ],
+          answerZh: "【計算步驟】\n1. 前半部分底數都是 3：3² × 3³ ÷ 3⁴ = 3^(2 + 3 - 4) = 3¹ = 3\n2. 後半部分：2⁴ = 2 × 2 × 2 × 2 = 16\n3. 相加：3 + 16 = 19\n答：19",
+          answerEn: "【Step-by-step Solution】\n1. For the same base 3: 3² × 3³ ÷ 3⁴ = 3^(2 + 3 - 4) = 3¹ = 3.\n2. 2⁴ = 2 × 2 × 2 × 2 = 16.\n3. 3 + 16 = 19.",
+          tip: "同底數相乘，指數相加；同底數相除，指數相減，不用把 3⁴ = 81 乘出來再除，快很多！"
+        }
+      ],
+
+      science: [
+        {
+          id: "sci-chem-1",
+          category: "化學 Chemistry",
+          catClass: "badge-chem",
+          qZh: "為什麼把冰塊放進一杯水裡，冰塊會浮在水面而不是沉到水底？",
+          qEn: "Why do ice cubes float on water instead of sinking to the bottom?",
+          vocab: [
+            { en: "density", zh: "密度" },
+            { en: "volume expands", zh: "體積膨脹" },
+            { en: "liquid water", zh: "液態水" }
+          ],
+          answerZh: "【現象 → 原理 → 結論】\n當液態水結成冰時，水分子的排列變得較為鬆散，導致體積膨脹，但質量不變。\n由於「密度 = 質量 ÷ 體積」，冰的密度（約 0.92 g/cm³）比液態水的密度（1.0 g/cm³）小。根據浮沉原理，密度較小的物體會浮在液面上。",
+          answerEn: "【Phenomenon → Principle → Conclusion】\nWhen liquid water freezes into ice, its molecules form a structure that takes up more space, so its volume expands while its mass stays the same.\nSince Density = Mass / Volume, ice has a lower density (about 0.92 g/cm³) than liquid water (1.0 g/cm³). Therefore, ice floats on water.",
+          tip: "關鍵詞是「體積膨脹 (volume expands)」與「密度較低 (lower density)」。"
+        },
+        {
+          id: "sci-chem-2",
+          category: "化學 Chemistry",
+          catClass: "badge-chem",
+          qZh: "燃燒需要哪三個條件？如果廚房裡油鍋着火，為什麼絕對不能用水撲救？",
+          qEn: "What are the three conditions required for burning (the Fire Triangle)? Why must we NEVER pour water on a burning oil pan?",
+          vocab: [
+            { en: "fire triangle", zh: "燃燒三角" },
+            { en: "fuel, oxygen, high temperature", zh: "燃料、氧氣、高溫" },
+            { en: "immiscible", zh: "不相溶" }
+          ],
+          answerZh: "1. 燃燒三要素（燃燒三角）：燃料 (Fuel)、氧氣 (Oxygen) 和足夠的高溫 (High temperature)。\n2. 不能用水救油火的原因：油與水不相溶，而且油的密度比水低。倒水後，水會沉到油底並瞬間沸騰變成水蒸氣，把燃燒中的熱油濺得到處都是，反而令火勢蔓延。\n正確做法是蓋上鍋蓋，隔絕氧氣。",
+          answerEn: "1. The Fire Triangle consists of Fuel, Oxygen, and High Temperature.\n2. Water and oil do not mix, and oil is less dense than water. Water sinks beneath the hot oil, boils instantly into steam, and splashes burning oil everywhere, spreading the fire.\nInstead, we should cover the pan with a lid to cut off the oxygen supply.",
+          tip: "這題完美結合「初中化學燃燒三角」與「生活安全常識」，是名校非常喜歡的跨單元題目。"
+        },
+        {
+          id: "sci-chem-3",
+          category: "化學 Chemistry",
+          catClass: "badge-chem",
+          qZh: "什麼是酸與鹼？在實驗室中，我們可以用什麼簡單方法分辨一杯無色液體是酸性還是鹼性？（不可以品嚐！）",
+          qEn: "What are acids and alkalis? In a laboratory, how can we test whether a colourless liquid is acidic or alkaline without tasting it?",
+          vocab: [
+            { en: "litmus paper", zh: "石蕊試紙" },
+            { en: "pH paper", zh: "pH 試紙" },
+            { en: "acidic / alkaline", zh: "酸性 / 鹼性" }
+          ],
+          answerZh: "我們可以使用「石蕊試紙 (Litmus paper)」或「pH 試紙」：\n• 酸性物質（如檸檬汁、醋，pH < 7）會把藍色石蕊試紙變成紅色。\n• 鹼性物質（如肥皂水、梳打粉溶液，pH > 7）會把紅色石蕊試紙變成藍色。\n• 若用 pH 試紙，更可透過顏色對照表知道它的酸鹼度數值。",
+          answerEn: "We can use litmus paper or pH paper:\n• An acid (pH < 7, e.g., lemon juice) turns blue litmus paper red.\n• An alkali (pH > 7, e.g., soap solution) turns red litmus paper blue.\n• Using universal indicator or pH paper also tells us how strong the acid or alkali is.",
+          tip: "記住口訣：「酸變紅 (Acid → Red)，鹼變藍 (Alkali → Blue)」。"
+        },
+        {
+          id: "sci-chem-4",
+          category: "化學 Chemistry",
+          catClass: "badge-chem",
+          qZh: "如果一包食鹽不小心混進了沙粒，你會用什麼科學步驟把純淨的食鹽分離出來？",
+          qEn: "If table salt is accidentally mixed with sand, what scientific steps would you use to separate and recover pure salt?",
+          vocab: [
+            { en: "dissolving", zh: "溶解" },
+            { en: "filtration", zh: "過濾" },
+            { en: "evaporation", zh: "蒸發" }
+          ],
+          answerZh: "利用食鹽溶於水而沙不溶於水的特性，分三步處理：\n1. 溶解 (Dissolving)：加入清水攪拌，讓食鹽完全溶解。\n2. 過濾 (Filtration)：用濾紙和漏斗過濾混合物，沙粒會留在濾紙上成為殘渣 (residue)，鹽水則流進燒杯成為濾液 (filtrate)。\n3. 蒸發 (Evaporation)：加熱鹽水讓水分蒸發，最後便能取回白色食鹽晶體。",
+          answerEn: "Since salt dissolves in water while sand does not, we use three steps:\n1. Dissolving: Add water and stir until the salt dissolves.\n2. Filtration: Pour the mixture through filter paper in a funnel. Sand stays on the paper (residue), and salt water passes through (filtrate).\n3. Evaporation: Heat the salt water to evaporate the water, leaving pure salt crystals behind.",
+          tip: "能說出 Dissolving → Filtration → Evaporation 三個英文專有名詞會非常加分！"
+        },
+        {
+          id: "sci-bio-1",
+          category: "生物 Biology",
+          catClass: "badge-bio",
+          qZh: "什麼是光合作用？植物在白天和晚上進行氣體交換時有什麼不同？",
+          qEn: "What is photosynthesis? How does a plant's gas exchange differ between daytime and nighttime?",
+          vocab: [
+            { en: "photosynthesis", zh: "光合作用" },
+            { en: "chlorophyll", zh: "葉綠素" },
+            { en: "respiration", zh: "呼吸作用" }
+          ],
+          answerZh: "光合作用是綠色植物利用葉綠素，在陽光下把二氧化碳和水轉化為食物（葡萄糖）並釋放氧氣的過程。\n• 白天（有陽光）：同時進行光合作用和呼吸作用，但光合作用速率較高，因此植物整體「吸收二氧化碳、釋放氧氣」。\n• 晚上（沒有陽光）：只進行呼吸作用，因此會「吸收氧氣、釋放二氧化碳」。",
+          answerEn: "Photosynthesis is the process where green plants use chlorophyll and sunlight to convert carbon dioxide and water into food (glucose) and release oxygen.\n• Daytime: Both photosynthesis and respiration occur, but photosynthesis is faster, so plants take in CO₂ and release O₂ overall.\n• Nighttime: Without light, only respiration occurs, so plants take in O₂ and release CO₂.",
+          tip: "常見誤解：很多人以為植物只有晚上才呼吸。其實植物日夜都在進行呼吸作用！"
+        },
+        {
+          id: "sci-bio-2",
+          category: "生物 Biology",
+          catClass: "badge-bio",
+          qZh: "食物進入人體後，主要經過哪些消化器官？胃和小腸各自有什麼主要功能？",
+          qEn: "What are the main organs in the human digestive system? What are the key functions of the stomach and the small intestine?",
+          vocab: [
+            { en: "digestive system", zh: "消化系統" },
+            { en: "enzymes", zh: "酵素/酶" },
+            { en: "absorption of nutrients", zh: "吸收營養" }
+          ],
+          answerZh: "主要路徑：口腔 → 食道 → 胃 → 小腸 → 大腸 → 肛門。\n• 胃 (Stomach)：分泌胃液（含胃酸殺菌及酵素初步消化蛋白質），並透過肌肉攪拌食物。\n• 小腸 (Small intestine)：是最重要的消化和吸收器官！它完成大多數食物的化學消化，並透過小腸絨毛把營養吸收進血液。",
+          answerEn: "Pathway: Mouth → Oesophagus → Stomach → Small intestine → Large intestine → Anus.\n• Stomach: Secretes gastric juice (acid to kill bacteria and enzymes to digest protein) and churns food.\n• Small intestine: Completes most digestion and is the main site where nutrients are absorbed into the bloodstream.",
+          tip: "注意區分：小腸主要吸收「營養」，大腸主要吸收剩餘「水分」。"
+        },
+        {
+          id: "sci-bio-3",
+          category: "生物 Biology",
+          catClass: "badge-bio",
+          qZh: "植物細胞和動物細胞有什麼相同與不同之處？",
+          qEn: "What are the similarities and differences between a plant cell and an animal cell?",
+          vocab: [
+            { en: "cell membrane", zh: "細胞膜" },
+            { en: "nucleus", zh: "細胞核" },
+            { en: "cell wall & chloroplasts", zh: "細胞壁與葉綠體" }
+          ],
+          answerZh: "• 相同之處：兩者都有細胞核 (Nucleus，控制細胞活動)、細胞質 (Cytoplasm) 和細胞膜 (Cell membrane)。\n• 不同之處：植物細胞通常有規則形狀，並額外擁有「細胞壁 (Cell wall)」提供支撐、較大的「液泡 (Vacuole)」，以及進行光合作用的「葉綠體 (Chloroplasts)」（動物細胞沒有這三樣）。",
+          answerEn: "• Similarities: Both have a nucleus (control centre), cytoplasm, and a cell membrane.\n• Differences: Plant cells have a rigid cell wall for support, a large central vacuole, and chloroplasts (in green parts) for photosynthesis, whereas animal cells do not.",
+          tip: "初中生物第一課必學知識！面試時能舉出「細胞壁」和「葉綠體」兩項差異已十分出色。"
+        },
+        {
+          id: "sci-method-1",
+          category: "科學探究 Scientific Inquiry",
+          catClass: "badge-sci",
+          qZh: "如果你想設計一個實驗，測試「溫度會不會影響糖在水中的溶解速度」，你會怎樣確保這是一個公平測試 (Fair Test)？",
+          qEn: "If you design an experiment to test whether water temperature affects how fast sugar dissolves, how do you ensure it is a fair test?",
+          vocab: [
+            { en: "independent variable", zh: "自變項" },
+            { en: "dependent variable", zh: "依變項" },
+            { en: "controlled variables", zh: "控制變項" }
+          ],
+          answerZh: "要進行公平測試，每次只能改變一個因素（自變項），其餘條件必須完全相同：\n• 自變項（要改變的）：水的溫度（例如 20°C 和 60°C）。\n• 依變項（要量度的）：糖完全溶解所需的時間。\n• 控制變項（保持不變的）：水的體積、糖的份量與顆粒大小、攪拌的次數或速度必須完全相同。",
+          answerEn: "In a fair test, we only change one variable at a time and keep everything else constant:\n• Independent variable (changed): Temperature of water.\n• Dependent variable (measured): Time taken for the sugar to dissolve completely.\n• Controlled variables (kept the same): Volume of water, mass/size of sugar, and stirring speed.",
+          tip: "說出「只改變一個因素，其餘保持不變」是回答任何實驗設計題的核心！"
+        },
+        {
+          id: "sci-phy-1",
+          category: "物理 Physics",
+          catClass: "badge-phy",
+          qZh: "為什麼在太空中太空人說話，如果不使用無線電對講機，旁邊的同伴是聽不到聲音的？",
+          qEn: "Why can't astronauts hear each other speak in outer space without using a radio?",
+          vocab: [
+            { en: "medium", zh: "介質" },
+            { en: "vacuum", zh: "真空" },
+            { en: "vibrations", zh: "振動" }
+          ],
+          answerZh: "【現象 → 原理 → 結論】\n聲音是由物體振動產生的，並且必須透過「介質」（例如空氣、水或固體）的粒子傳遞。\n太空中幾乎沒有空氣，屬於「真空 (Vacuum)」環境，沒有粒子可以傳遞聲波振動，因此聲音無法在太空中傳播；無線電則是利用電磁波（光波），可在真空中傳送。",
+          answerEn: "【Phenomenon → Principle → Conclusion】\nSound is produced by vibrations and requires a medium (such as air, water, or solids) to travel.\nOuter space is a vacuum with no air particles to pass on the sound vibrations, so sound cannot travel in space. Radios use electromagnetic waves, which can travel through a vacuum.",
+          tip: "關鍵詞：聲音需要介質 (medium)，無法在真空 (vacuum) 中傳播。"
+        },
+        {
+          id: "sci-phy-2",
+          category: "物理 Physics",
+          catClass: "badge-phy",
+          qZh: "在家居電器接線中，為什麼房間裡的電燈通常採用「並聯 (Parallel)」而不是「串聯 (Series)」連接？",
+          qEn: "Why are light bulbs in a home usually connected in parallel rather than in series?",
+          vocab: [
+            { en: "parallel circuit", zh: "並聯電路" },
+            { en: "series circuit", zh: "串聯電路" },
+            { en: "independent", zh: "獨立運作" }
+          ],
+          answerZh: "採用並聯電路有兩個主要好處：\n1. 每盞燈都可以獨立開關，互不影響；如果其中一盞燈燒壞了，電流仍可經其他分支流過，其餘的燈依然會亮。\n2. 並聯電路中每個分支的電壓相同，所有電燈都能獲得足夠電壓而保持正常亮度（若串聯則會分壓變暗）。",
+          answerEn: "There are two main advantages of a parallel circuit:\n1. Each bulb can be switched on or off independently. If one bulb breaks, the other bulbs still stay lit because current has other paths.\n2. Every branch receives the same full voltage, so the bulbs shine at full brightness.",
+          tip: "生活物理必考題！「獨立開關」與「一盞壞掉不影響其他」是兩大得分重點。"
+        },
+        {
+          id: "sci-phy-3",
+          category: "物理 Physics",
+          catClass: "badge-phy",
+          qZh: "為什麼夏天的冷氣機通常安裝在房間的上方，而冬天的暖爐卻放在地板附近？",
+          qEn: "Why are air-conditioners usually installed near the ceiling, while heaters are placed near the floor?",
+          vocab: [
+            { en: "convection", zh: "對流" },
+            { en: "dense / sinks", zh: "密度較高 / 下沉" },
+            { en: "rises", zh: "上升" }
+          ],
+          answerZh: "這利用了熱傳遞中的「對流 (Convection)」原理：\n• 冷空氣密度較高會「下沉」，熱空氣密度較低會「上升」。\n• 冷氣機裝在上方，吹出的冷空氣下沉，同時把房間下方的熱空氣推上去冷卻，形成對流循環，令全屋均勻涼快。\n• 暖爐放在下方，加熱後的暖空氣上升，冷空氣下降補充，能有效暖和整個房間。",
+          answerEn: "This uses the principle of convection:\n• Cold air is denser and sinks, while warm air is less dense and rises.\n• Placing an air-conditioner high up lets cold air sink and push warm air up to be cooled, creating a convection current.\n• Placing a heater on the floor lets warm air rise and circulate throughout the room.",
+          tip: "記住熱傳遞三方式：傳導 (Conduction)、對流 (Convection)、輻射 (Radiation)。"
+        },
+        {
+          id: "sci-phy-4",
+          category: "物理 Physics",
+          catClass: "badge-phy",
+          qZh: "把一枝鉛筆斜斜放進裝滿水的透明杯裡，從側面看會覺得鉛筆好像「折斷」了，這是什麼光學現象？",
+          qEn: "When you place a pencil tilted in a glass of water, it appears bent or broken from the side. What optical phenomenon causes this?",
+          vocab: [
+            { en: "refraction", zh: "光的折射" },
+            { en: "speed of light", zh: "光速" },
+            { en: "medium", zh: "介質" }
+          ],
+          answerZh: "這是「光的折射 (Refraction of light)」現象。\n當光線從水（較密介質）斜斜進入空氣（較疏介質）時，光速會加快，導致光線在介面處發生偏折。我們的大腦習慣假設光線是直線傳播的，因此看到水下鉛筆的位置出現錯覺，看起來像折斷或變淺了。",
+          answerEn: "This is caused by the refraction of light.\nWhen light travels from water into air at an angle, its speed changes and the light ray bends. Because our eyes assume light travels in straight lines, the submerged part of the pencil appears shifted and bent.",
+          tip: "小心區分「反射 (Reflection，如照鏡)」和「折射 (Refraction，如水杯筷子變彎、放大鏡)」。"
+        },
+        {
+          id: "sci-phy-5",
+          category: "物理 Physics",
+          catClass: "badge-phy",
+          qZh: "為什麼在雨天路面濕滑時，汽車較難煞停？這與什麼力有關？",
+          qEn: "Why is it harder for a car to stop quickly on a wet road on a rainy day? What force is involved?",
+          vocab: [
+            { en: "friction", zh: "摩擦力" },
+            { en: "lubricant", zh: "潤滑劑" },
+            { en: "braking distance", zh: "煞車距離" }
+          ],
+          answerZh: "這與「摩擦力 (Friction)」有關。\n乾燥路面與車輪橡膠之間有較大的摩擦力，能幫助汽車減速煞停；但在雨天時，路面上的積水會在輪胎與地面之間形成一層水膜（類似潤滑劑），大大減少了摩擦力，因此汽車的煞車距離會變長，容易打滑。",
+          answerEn: "This is related to friction.\nOn a dry road, there is strong friction between the tyres and the road surface to stop the car. When it rains, a thin layer of water acts like a lubricant, reducing friction and increasing the braking distance.",
+          tip: "可補充「輪胎上的坑紋（胎紋）就是為了排水以保持摩擦力」。"
+        },
+        {
+          id: "sci-phy-6",
+          category: "物理 Physics",
+          catClass: "badge-phy",
+          qZh: "為什麼用剪刀剪硬紙皮時，把紙皮放在靠近剪刀軸心（螺絲）的位置會比放在刀尖更省力？",
+          qEn: "When cutting thick cardboard with scissors, why does it require less effort when the cardboard is placed closer to the pivot (screw) than at the tip?",
+          vocab: [
+            { en: "lever", zh: "槓桿" },
+            { en: "pivot / fulcrum", zh: "支點" },
+            { en: "effort & load", zh: "施力與重物（阻力）" }
+          ],
+          answerZh: "剪刀是應用「槓桿原理 (Lever)」的簡單機械，中間的螺絲就是支點 (Pivot)。\n把硬紙皮放在靠近支點的位置，可以縮短「阻力臂（重物到支點的距離）」，同時我們握住手柄的「施力臂」相對較長。根據槓桿原理，施力臂比阻力臂越長，就越省力！",
+          answerEn: "Scissors work as a lever, with the screw acting as the pivot (fulcrum).\nPlacing the cardboard closer to the pivot shortens the load distance. When the effort distance (handle) is longer than the load distance, less force is needed to cut.",
+          tip: "用「支點、施力臂、阻力臂」三個詞彙就能清晰解釋所有槓桿題。"
+        },
+        {
+          id: "sci-chem-5",
+          category: "化學 Chemistry",
+          catClass: "badge-chem",
+          qZh: "在日常生活中，為什麼鐵製的大門或單車鏈容易生鏽？我們有什麼方法可以防止鐵生鏽？",
+          qEn: "Why do iron gates or bicycle chains rust easily? What methods can we use to prevent rusting?",
+          vocab: [
+            { en: "rusting", zh: "生鏽" },
+            { en: "oxygen & water", zh: "氧氣與水分" },
+            { en: "painting / oiling", zh: "油漆 / 塗油" }
+          ],
+          answerZh: "鐵生鏽是一種化學變化，必須同時接觸到「氧氣 (Oxygen)」和「水 (Water)」才會發生。\n要防止生鏽，只要隔絕其中一樣即可：\n1. 在鐵門表面油漆或塗上保護層。\n2. 在單車鏈上塗潤滑油（同時減低摩擦）。\n3. 改用不易生鏽的不鏽鋼或鍍鋅（包錫／鍍鋅）。",
+          answerEn: "Rusting is a chemical change that happens when iron reacts with both oxygen and water.\nTo prevent rusting, we block air and water from touching the iron by:\n1. Painting iron gates.\n2. Oiling bicycle chains (which also reduces friction).\n3. Coating with zinc (galvanizing) or using stainless steel.",
+          tip: "記住生鏽兩個必要條件：「氧氣 + 水」，缺一不可！"
+        },
+        {
+          id: "sci-chem-6",
+          category: "化學 Chemistry",
+          catClass: "badge-chem",
+          qZh: "「物理變化 (Physical Change)」和「化學變化 (Chemical Change)」有什麼分別？請各舉一個生活中的例子。",
+          qEn: "What is the difference between a physical change and a chemical change? Give one everyday example of each.",
+          vocab: [
+            { en: "new substance", zh: "新物質" },
+            { en: "reversible", zh: "可逆的" },
+            { en: "chemical reaction", zh: "化學反應" }
+          ],
+          answerZh: "• 物理變化：沒有產生新物質，通常只是形狀、大小或物態改變，而且多數是可逆的。例子：冰塊融化成水、把紙撕碎。\n• 化學變化：會產生全新的物質，而且通常難以還原（不可逆）。例子：煎熟雞蛋、燃燒木材、鐵生鏽。",
+          answerEn: "• Physical change: No new substance is formed; only the state, shape, or size changes (usually reversible). Example: Ice melting into water.\n• Chemical change: One or more new substances are formed (usually irreversible). Example: Frying an egg or burning wood.",
+          tip: "判斷標準只有一個：有沒有「新物質 (new substance)」產生！"
+        },
+        {
+          id: "sci-chem-7",
+          category: "化學 Chemistry",
+          catClass: "badge-chem",
+          qZh: "我們呼吸的空氣中，含量最多的是哪一種氣體？氧氣和二氧化碳大約佔多少？",
+          qEn: "Which gas makes up the largest percentage of the air we breathe? Roughly what percentages are oxygen and carbon dioxide?",
+          vocab: [
+            { en: "nitrogen (78%)", zh: "氮氣" },
+            { en: "oxygen (21%)", zh: "氧氣" },
+            { en: "carbon dioxide (0.04%)", zh: "二氧化碳" }
+          ],
+          answerZh: "空氣是一種混合物，成分比例大約為：\n• 氮氣 (Nitrogen)：約佔 78%（最多！）\n• 氧氣 (Oxygen)：約佔 21%\n• 貴氣體（如氬氣）、水蒸氣及二氧化碳：合共約佔 1%（其中二氧化碳只佔約 0.04%）。",
+          answerEn: "Air is a mixture of gases:\n• Nitrogen: ~78% (the largest part!)\n• Oxygen: ~21%\n• Noble gases (e.g., argon), water vapour, and carbon dioxide: ~1% (CO₂ is only about 0.04%).",
+          tip: "很多同學會誤以為空氣中最多是氧氣，其實最多是「氮氣 (78%)」！"
+        },
+        {
+          id: "sci-bio-4",
+          category: "生物 Biology",
+          catClass: "badge-bio",
+          qZh: "做完劇烈運動後，為什麼我們的心跳會加快，呼吸也會變得又快又深？",
+          qEn: "Why do our heart rate and breathing rate increase during and after vigorous exercise?",
+          vocab: [
+            { en: "muscle cells", zh: "肌肉細胞" },
+            { en: "cellular respiration", zh: "細胞呼吸" },
+            { en: "oxygen & carbon dioxide", zh: "氧氣與二氧化碳" }
+          ],
+          answerZh: "運動時肌肉需要大量能量來收縮，因此肌肉細胞的呼吸作用速率加快：\n1. 呼吸加快加深：為了吸入更多「氧氣」供細胞產生能量，並盡快呼出累積的「二氧化碳」。\n2. 心跳加快：加速血液循環，把氧氣和養分更快運送到肌肉，同時帶走廢物和熱量。",
+          answerEn: "During exercise, muscles need more energy, so cellular respiration speeds up:\n1. Faster, deeper breathing brings in more oxygen and removes extra carbon dioxide.\n2. Faster heart rate pumps blood more quickly to deliver oxygen and nutrients to the muscles.",
+          tip: "將「呼吸系統」和「循環系統（心臟血液）」連結起來解釋，答案會更完整。"
+        },
+        {
+          id: "sci-bio-5",
+          category: "生物 Biology",
+          catClass: "badge-bio",
+          qZh: "在一個草原生態系統中（草 → 兔 → 狼），如果人類把所有的狼都捕殺了，對草原會有什麼長遠影響？",
+          qEn: "In a grassland food chain (Grass → Rabbit → Wolf), what would happen in the long term if all the wolves were hunted?",
+          vocab: [
+            { en: "food chain", zh: "食物鏈" },
+            { en: "ecosystem balance", zh: "生態平衡" },
+            { en: "overgrazing", zh: "過度啃食" }
+          ],
+          answerZh: "這會破壞生態平衡：\n1. 短期內，沒有天敵（狼）的兔子數量會急劇上升。\n2. 過多的兔子會大量啃食青草，導致草原植物枯竭、土地沙漠化。\n3. 長遠來說，兔子也會因為缺乏食物而大量死亡，整個生態系統崩潰。",
+          answerEn: "It disrupts the balance of the ecosystem:\n1. At first, without predators (wolves), the rabbit population increases rapidly.\n2. Too many rabbits eat up the grass, causing overgrazing and soil erosion.\n3. Eventually, the rabbits starve due to lack of food, harming the entire ecosystem.",
+          tip: "生態題要分「短期變化」和「長遠連鎖反應」兩步推論。"
+        },
+        {
+          id: "sci-bio-6",
+          category: "生物 Biology",
+          catClass: "badge-bio",
+          qZh: "為什麼發燒時會沒有胃口？高燒對人體內的酵素（酶）有什麼影響？",
+          qEn: "Why do we often lose our appetite when we have a fever? How does a high body temperature affect enzymes in our body?",
+          vocab: [
+            { en: "enzymes", zh: "酵素 / 酶" },
+            { en: "optimum temperature", zh: "最適溫度" },
+            { en: "denatured", zh: "變性（失去活性）" }
+          ],
+          answerZh: "人體內的化學反應（包括消化食物）都需要「酵素 (Enzymes)」協助，而人體酵素的最適溫度大約是 37°C。\n當我們發高燒（例如 39°C–40°C）時，過高的溫度會令酵素的結構改變（變性 / Denatured），使其活性大幅下降，消化速度變慢，因此會覺得沒有胃口甚至消化不良。",
+          answerEn: "Body reactions like digestion rely on enzymes, which work best at around 37°C.\nDuring a high fever, the high temperature can change the shape of enzymes (denature them), reducing their activity. As a result, digestion slows down and we lose our appetite.",
+          tip: "提及「酵素最適溫度約 37°C」和「高溫會令酵素變性」是初中生物的高分亮點！"
+        },
+        {
+          id: "sci-chem-8",
+          category: "化學 Chemistry",
+          catClass: "badge-chem",
+          qZh: "水的化學式是 H₂O，請解釋一個水分子的結構是怎樣的？為什麼水在常溫下是液體？",
+          qEn: "The chemical formula of water is H₂O. Describe the structure of a water molecule. Why is water a liquid at room temperature?",
+          vocab: [
+            { en: "molecule", zh: "分子" },
+            { en: "hydrogen & oxygen atoms", zh: "氫原子與氧原子" },
+            { en: "bent shape", zh: "V 形（角形）結構" }
+          ],
+          answerZh: "• 水分子的結構：每一個水分子 (H₂O) 由 1 個氧原子 (O) 和 2 個氫原子 (H) 透過共用電子（共價鍵）結合而成，形狀像一個「V 字形」（角形）。\n• 為什麼是液體：水分子之間存在較強的吸引力（氫鍵），使分子在常溫 (25°C) 下能緊密靠在一起但仍可自由滑動，因此呈液態。",
+          answerEn: "• Structure: Each water molecule (H₂O) consists of 1 oxygen atom bonded to 2 hydrogen atoms in a bent (V-shaped) structure.\n• Liquid state: Water molecules attract one another strongly, keeping them close enough to be a liquid at room temperature while still able to slide past each other.",
+          tip: "能說出「1 個氧原子 + 2 個氫原子」及「V 形結構」，面試官已經會非常欣賞！"
+        },
+        {
+          id: "sci-chem-9",
+          category: "化學 Chemistry",
+          catClass: "badge-chem",
+          qZh: "食鹽的化學名稱是氯化鈉 (NaCl)。食鹽的微觀晶體結構是怎樣的？為什麼食鹽顆粒通常是立方體？",
+          qEn: "Table salt is sodium chloride (NaCl). What is the microscopic structure of salt, and why do salt grains look like tiny cubes?",
+          vocab: [
+            { en: "sodium ion (Na⁺) & chloride ion (Cl⁻)", zh: "鈉離子與氯離子" },
+            { en: "ionic crystal lattice", zh: "離子晶體點陣" },
+            { en: "cube", zh: "立方體" }
+          ],
+          answerZh: "食鹽不是由單個分子組成，而是由帶正電的「鈉離子 (Na⁺)」和帶負電的「氯離子 (Cl⁻)」互相吸引，一正一負整齊交替排列而成的「巨型離子晶體結構 (Giant ionic lattice)」。\n正因為這種微觀粒子是按垂直、對稱的立方體網格排列，所以肉眼看到的食鹽晶體也呈小立方體形狀！",
+          answerEn: "Table salt is made of positively charged sodium ions (Na⁺) and negatively charged chloride ions (Cl⁻) arranged alternately in a neat, repeating 3D cubic pattern called a giant ionic lattice.\nBecause the ions pack in regular right-angled layers, salt crystals naturally grow into tiny cubes!",
+          tip: "清楚區分：水是「分子 (H₂O)」，而食鹽是由「正負離子 (Na⁺ 和 Cl⁻)」整齊排列的晶體。"
+        },
+        {
+          id: "sci-chem-10",
+          category: "化學 Chemistry",
+          catClass: "badge-chem",
+          qZh: "什麼是「元素週期表 (Periodic Table)」？請舉出 4 種常見元素及它們的英文符號，並說說週期表是按什麼次序排列的。",
+          qEn: "What is the Periodic Table? Name 4 common elements with their chemical symbols, and explain how the table is arranged.",
+          vocab: [
+            { en: "atomic number", zh: "原子序數" },
+            { en: "chemical symbol", zh: "化學符號" },
+            { en: "metals & non-metals", zh: "金屬與非金屬" }
+          ],
+          answerZh: "元素週期表是把世界上所有已知的化學元素，按照「原子序數（質子數目）」由小到大排列的表格：\n• 常見例子：氫 (H, 第1號)、氦 (He, 第2號)、碳 (C, 第6號)、氧 (O, 第8號)、鈉 (Na, 第11號)、氯 (Cl, 第17號)。\n• 排列規律：左邊大多是金屬（如鈉、鐵），右邊大多是非金屬（如氧、氯）；同一縱行（族）的元素具有相似的化學性質。",
+          answerEn: "The Periodic Table organizes all known chemical elements in order of increasing atomic number (number of protons).\n• Examples: Hydrogen (H), Helium (He), Carbon (C), Oxygen (O), Sodium (Na), Chlorine (Cl).\n• Pattern: Metals are mainly on the left, non-metals on the right, and elements in the same vertical column (group) have similar chemical properties.",
+          tip: "背熟首 10 個或常見生活元素的符號（H, He, C, N, O, Na, Cl, Fe），對升中銜接超有用！"
+        },
+        {
+          id: "sci-phy-7",
+          category: "物理 Physics",
+          catClass: "badge-phy",
+          qZh: "【力學】乘搭巴士時，如果司機突然緊急煞車，為什麼站著的乘客身體會向前傾？",
+          qEn: "【Mechanics】When a bus brakes suddenly, why do standing passengers lurch forward?",
+          vocab: [
+            { en: "inertia", zh: "慣性" },
+            { en: "Newton's First Law", zh: "牛頓第一定律" },
+            { en: "motion", zh: "運動狀態" }
+          ],
+          answerZh: "這是「慣性 (Inertia)」（牛頓第一運動定律）的表現：\n• 巴士行駛時，乘客的身體和巴士一起向前移動。\n• 當巴士突然煞車時，乘客的雙腳因與地板有摩擦力而隨巴士停下，但上半身由於「慣性」傾向保持原本向前的運動狀態，因此身體就會向前傾。\n這也是為什麼乘車必須扣好安全帶或緊握扶手！",
+          answerEn: "This is explained by inertia (Newton's First Law of Motion):\n• While the bus is moving, the passenger's body moves forward at the same speed.\n• When the bus brakes suddenly, friction stops the feet, but the upper body tends to keep moving forward due to inertia, causing the passenger to lurch forward.",
+          tip: "記住關鍵詞：「慣性 (Inertia)」——物體保持原來靜止或運動狀態的傾向。"
+        },
+        {
+          id: "sci-phy-8",
+          category: "物理 Physics",
+          catClass: "badge-phy",
+          qZh: "【力學】「質量 (Mass)」和「重量 (Weight)」有什麼分別？如果一位質量 48 kg 的同學去到月球，他的質量和重量會改變嗎？",
+          qEn: "【Mechanics】What is the difference between mass and weight? If a 48 kg student travels to the Moon, will their mass and weight change?",
+          vocab: [
+            { en: "mass (kg)", zh: "質量（公斤）" },
+            { en: "weight (Newtons, N)", zh: "重量（牛頓）" },
+            { en: "gravitational force", zh: "重力 / 地心吸力" }
+          ],
+          answerZh: "• 質量 (Mass)：物體所含物質的多少，單位是公斤 (kg)，無論去到哪裡都不會改變。所以他在月球上的質量依然是 48 kg。\n• 重量 (Weight)：重力作用在物體上的拉力的大小，單位是牛頓 (N)。由於月球的重力約為地球的 1/6，因此他在月球上的重量會減輕至地球上的約 1/6！",
+          answerEn: "• Mass is the amount of matter in an object (measured in kg) and stays constant everywhere — so it remains 48 kg on the Moon.\n• Weight is the gravitational force acting on an object (measured in Newtons, N). Since the Moon's gravity is about 1/6 of Earth's, his weight becomes 1/6 of what it is on Earth.",
+          tip: "物理面試超經典題！分清「質量 (kg) 不變」和「重量 (N) 隨重力改變」。"
+        },
+        {
+          id: "sci-phy-9",
+          category: "物理 Physics",
+          catClass: "badge-phy",
+          qZh: "【力學】划龍舟時，為什麼船員要用槳向「後」撥水，龍舟才會向「前」移動？",
+          qEn: "【Mechanics】When rowing a dragon boat, why must the paddlers push the water backwards in order for the boat to move forwards?",
+          vocab: [
+            { en: "action and reaction", zh: "作用力與反作用力" },
+            { en: "Newton's Third Law", zh: "牛頓第三定律" },
+            { en: "opposite direction", zh: "相反方向" }
+          ],
+          answerZh: "這應用了牛頓第三運動定律——「作用力與反作用力 (Action and reaction)」：\n當船槳向「後」推水時（作用力），水同時會給船槳一個大小相等、方向相反（向「前」）的反作用力，從而推動整艘龍舟向前前進。\n火箭噴射氣體升空也是同一原理！",
+          answerEn: "This demonstrates Newton's Third Law (Action and Reaction):\nWhen the paddles push the water backwards (action force), the water pushes back on the paddles with an equal force in the opposite direction — forwards (reaction force) — propelling the boat ahead.",
+          tip: "記住兩大重點：大小相等 (equal in size)、方向相反 (opposite in direction)。"
+        },
+        {
+          id: "sci-bio-7",
+          category: "生物 Biology",
+          catClass: "badge-bio",
+          qZh: "【細胞】我們身體是由無數細胞組成的。為什麼我們會長高，而且皮膚擦傷後過幾天會自動癒合？",
+          qEn: "【Cells】Our bodies are made of countless cells. How do we grow taller, and how does a skin scrape heal after a few days?",
+          vocab: [
+            { en: "cell division", zh: "細胞分裂" },
+            { en: "cell growth", zh: "細胞生長" },
+            { en: "repair", zh: "修復" }
+          ],
+          answerZh: "這主要依靠「細胞分裂 (Cell division)」和「細胞生長 (Cell growth)」：\n1. 生長：體內的細胞吸收營養後變大，並透過細胞分裂一分為二、二分為四，使細胞總數不斷增加，我們便會長高。\n2. 修復：當皮膚擦傷時，傷口周圍的健康細胞會進行細胞分裂，產生新細胞來修補和替代受損的組織。",
+          answerEn: "This happens through cell growth and cell division:\n1. Growth: Cells take in nutrients, grow larger, and divide into new cells, increasing the total number of cells in our body.\n2. Repair: Around a skin scrape, healthy cells divide rapidly to produce new cells that replace the damaged ones.",
+          tip: "生物體長大不是因為單個細胞變得像氣球一樣大，而是因為「細胞分裂令數量增加」。"
+        },
+        {
+          id: "sci-bio-8",
+          category: "生物 Biology",
+          catClass: "badge-bio",
+          qZh: "【細胞】用顯微鏡觀察洋蔥表皮細胞時，為什麼通常要滴一滴「碘液 (Iodine solution)」染色？",
+          qEn: "【Cells】When observing onion epidermal cells under a microscope, why do we usually add a drop of iodine solution?",
+          vocab: [
+            { en: "stain", zh: "染色" },
+            { en: "nucleus", zh: "細胞核" },
+            { en: "microscope", zh: "顯微鏡" }
+          ],
+          answerZh: "因為洋蔥表皮細胞本身是透明無色的，在顯微鏡下很難看清楚內部結構。\n滴加「碘液」可以為細胞染色，特別是令「細胞核 (Nucleus)」和細胞壁呈現深棕／黃褐色，大幅提高對比度，讓我們清楚觀察細胞的形狀和結構。",
+          answerEn: "Onion epidermal cells are naturally transparent and colourless, making their parts hard to see under a microscope.\nAdding iodine solution stains the cells (especially the nucleus and cell wall), increasing contrast so we can clearly observe their structure.",
+          tip: "初中實驗室第一堂顯微鏡實習必問問題！"
+        },
+        {
+          id: "sci-bio-9",
+          category: "生物 Biology",
+          catClass: "badge-bio",
+          qZh: "【細胞】人體的「紅血球 (Red blood cells)」負責運送氧氣。它沒有細胞核，而且呈雙凹圓盤狀，這兩個結構特點有什麼好處？",
+          qEn: "【Cells】Human red blood cells carry oxygen. They have no nucleus and have a biconcave disc shape. How do these two features help their function?",
+          vocab: [
+            { en: "red blood cell", zh: "紅血球" },
+            { en: "biconcave disc shape", zh: "雙凹圓盤狀" },
+            { en: "surface area / haemoglobin", zh: "表面積 / 血紅蛋白" }
+          ],
+          answerZh: "這體現了生物學「結構配合功能」的原理：\n1. 沒有細胞核：可以騰出更多細胞內部空間，容納更多「血紅蛋白 (Haemoglobin)」，從而攜帶更多氧氣。\n2. 雙凹圓盤狀（中間凹陷）：大大增加了細胞的表面積，讓氧氣能更快地擴散進出紅血球。",
+          answerEn: "This shows how cell structure matches its function:\n1. No nucleus: Leaves more space inside the cell to pack more haemoglobin, carrying more oxygen.\n2. Biconcave disc shape: Increases the surface area so oxygen can diffuse in and out much faster.",
+          tip: "「結構配合功能 (Structure adapts to function)」是初中生物答題的金科玉律。"
+        }
+      ]
+    };
+
+    // ==================== ACCOUNT & THEME MANAGEMENT ====================
+    const ACCOUNTS_KEY = "s1_accounts_db_v1";
+    const CURRENT_USER_KEY = "s1_current_user_v1";
+    const GUEST_PROGRESS_KEY = "s1_interview_practiced_v1";
+
+    function hashPassword(pw) {
+      let h = 2166136261;
+      for (let i = 0; i < pw.length; i++) {
+        h ^= pw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    const PRESET_6D_ACCOUNTS = {
+      "6D01": "2481", "6D02": "3759", "6D03": "4916", "6D04": "5823", "6D05": "6147",
+      "6D06": "7392", "6D07": "8504", "6D08": "9268", "6D09": "1645", "6D10": "2937",
+      "6D11": "3482", "6D12": "4719", "6D13": "5364", "6D14": "6821", "6D15": "7495",
+      "6D16": "8136", "6D17": "9572", "6D18": "1839", "6D19": "2754", "6D20": "3918",
+      "6D21": "4265", "6D22": "5491", "6D23": "6738", "6D24": "7184", "6D25": "8629",
+      "6D26": "9347", "6D27": "1592", "6D28": "2846", "6D29": "3671", "6D30": "4528",
+      "6D31": "5913", "6D32": "6485", "6D33": "7826", "6D34": "8394", "6D35": "9157"
+    };
+
+    function getAccountsDB() {
+      const raw = localStorage.getItem(ACCOUNTS_KEY);
+      const db = raw ? JSON.parse(raw) : {};
+      let changed = false;
+
+      // Ensure teacher account exists (teacher / 8888)
+      if (!db["teacher"]) {
+        db["teacher"] = {
+          passwordHash: hashPassword("8888"),
+          practiced: [],
+          ttsRate: 0.72,
+          role: "teacher"
+        };
+        changed = true;
+      }
+
+      // Ensure demo student account exists (student / 1234)
+      if (!db["student"]) {
+        db["student"] = {
+          passwordHash: hashPassword("1234"),
+          practiced: [],
+          ttsRate: 0.72,
+          role: "student"
+        };
+        changed = true;
+      }
+
+      // Ensure all 35 class 6D accounts exist (6D01 - 6D35)
+      Object.entries(PRESET_6D_ACCOUNTS).forEach(([id, pw]) => {
+        if (!db[id]) {
+          db[id] = {
+            passwordHash: hashPassword(pw),
+            practiced: [],
+            theme: "campus",
+            ttsRate: 0.72,
+            role: "student"
+          };
+          changed = true;
+        }
+      });
+
+      if (changed || !raw) {
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
+      }
+      return db;
+    }
+
+    function saveAccountsDB(db) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
+    }
+
+    let currentUser = localStorage.getItem(CURRENT_USER_KEY) || null;
+    let practicedIds = new Set();
+    let authMode = "login";
+    let showTeacherPw = false;
+
+    const state = {
+      currentPage: "home",
+      filters: { chinese: "全部", english: "All", math: "全部", science: "全部" },
+      search: { chinese: "", english: "", math: "", science: "" },
+      bilingual: { math: "both", science: "both" },
+      ttsRate: 0.72,
+      theme: "campus"
+    };
+
+    const timers = {}; // id -> { interval, remaining }
+
+    function loadUserSession() {
+      const db = getAccountsDB();
+      if (currentUser && db[currentUser]) {
+        const userRec = db[currentUser];
+        practicedIds = new Set(userRec.practiced || []);
+        state.theme = userRec.theme || "campus";
+        state.ttsRate = userRec.ttsRate || 0.72;
+      } else {
+        currentUser = null;
+        localStorage.removeItem(CURRENT_USER_KEY);
+        practicedIds = new Set(JSON.parse(localStorage.getItem(GUEST_PROGRESS_KEY) || "[]"));
+      }
+      applyTheme(state.theme);
+      updateAccountUI();
+    }
+
+    function savePracticed() {
+      const arr = [...practicedIds];
+      if (currentUser) {
+        const db = getAccountsDB();
+        if (db[currentUser]) {
+          db[currentUser].practiced = arr;
+          db[currentUser].theme = state.theme;
+          db[currentUser].ttsRate = state.ttsRate;
+          saveAccountsDB(db);
+        }
+      } else {
+        localStorage.setItem(GUEST_PROGRESS_KEY, JSON.stringify(arr));
+      }
+      updateAllProgress();
+    }
+
+    function applyTheme() {
+      document.documentElement.removeAttribute("data-theme");
+    }
+
+    function updateAccountUI() {
+      const pill = document.getElementById("account-pill");
+      const logoutBtn = document.getElementById("header-logout-btn");
+      const loggedView = document.getElementById("logged-in-view");
+      const formsView = document.getElementById("auth-forms-view");
+      const userDisp = document.getElementById("current-user-display");
+      const teacherBtn = document.getElementById("open-teacher-btn");
+      const exportBtn = document.getElementById("export-progress-btn");
+      const homeCta = document.getElementById("home-login-cta");
+
+      if (currentUser) {
+        pill.classList.add("logged-in");
+        pill.textContent = currentUser === "teacher" ? "👩‍🏫 老師後台" : `👤 ${currentUser}`;
+        if (logoutBtn) logoutBtn.style.display = "inline-flex";
+        if (loggedView) loggedView.style.display = "block";
+        if (formsView) formsView.style.display = "none";
+        if (userDisp) userDisp.textContent = currentUser === "teacher" ? "teacher（老師管理員）" : currentUser;
+        if (teacherBtn) teacherBtn.style.display = currentUser === "teacher" ? "block" : "none";
+        if (exportBtn) exportBtn.style.display = currentUser === "teacher" ? "none" : "block";
+        if (homeCta) homeCta.style.display = "none";
+      } else {
+        pill.classList.remove("logged-in");
+        pill.textContent = "🔐 學生登入 / 註冊";
+        if (logoutBtn) logoutBtn.style.display = "none";
+        if (loggedView) loggedView.style.display = "none";
+        if (formsView) formsView.style.display = "block";
+        if (homeCta) homeCta.style.display = "block";
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById("auth-msg").textContent = "";
+      const expMsg = document.getElementById("export-msg");
+      if (expMsg) expMsg.textContent = "";
+      document.getElementById("auth-modal-backdrop").classList.add("open");
+      updateAccountUI();
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal-backdrop").classList.remove("open");
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("tab-register").classList.toggle("active", mode === "register");
+      document.getElementById("auth-submit-btn").textContent = mode === "login" ? "立即登入" : "建立帳戶並登入";
+      document.getElementById("auth-msg").textContent = "";
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      let username = document.getElementById("auth-username").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const msgEl = document.getElementById("auth-msg");
+      msgEl.classList.remove("ok");
+
+      // Normalize 6d01 -> 6D01
+      if (/^6d\d{2}$/i.test(username)) {
+        username = username.toUpperCase();
+      }
+      if (username.toLowerCase() === "teacher") {
+        username = "teacher";
+      }
+
+      if (username.length < 2) {
+        msgEl.textContent = "帳號名稱至少需要 2 個字元。";
+        return;
+      }
+      if (password.length < 4) {
+        msgEl.textContent = "密碼至少需要 4 個字元。";
+        return;
+      }
+
+      const db = getAccountsDB();
+      const pwHash = hashPassword(password);
+
+      if (authMode === "register") {
+        if (db[username]) {
+          msgEl.textContent = "此帳號名稱已被註冊，請使用其他名稱或直接登入。";
+          return;
+        }
+        db[username] = {
+          passwordHash: pwHash,
+          practiced: [],
+          theme: state.theme,
+          ttsRate: state.ttsRate
+        };
+        saveAccountsDB(db);
+        currentUser = username;
+        localStorage.setItem(CURRENT_USER_KEY, username);
+        loadUserSession();
+        renderCurrentLists();
+        updateAllProgress();
+        closeAuthModal();
+      } else {
+        if (!db[username] || db[username].passwordHash !== pwHash) {
+          msgEl.textContent = "帳號或密碼不正確，請重試。";
+          return;
+        }
+        currentUser = username;
+        localStorage.setItem(CURRENT_USER_KEY, username);
+        loadUserSession();
+        renderCurrentLists();
+        updateAllProgress();
+        closeAuthModal();
+        if (username === "teacher") {
+          switchPage("teacher");
+          renderTeacherDashboard();
+        }
+      }
+    }
+
+    function fillTeacherLogin() {
+      switchAuthTab("login");
+      document.getElementById("auth-username").value = "teacher";
+      document.getElementById("auth-password").value = "8888";
+      document.getElementById("auth-submit-btn").click();
+    }
+
+    function loginDemoAccount() {
+      currentUser = "6D01";
+      localStorage.setItem(CURRENT_USER_KEY, "6D01");
+      loadUserSession();
+      renderCurrentLists();
+      updateAllProgress();
+      closeAuthModal();
+    }
+
+    function logoutAccount() {
+      currentUser = null;
+      localStorage.removeItem(CURRENT_USER_KEY);
+      loadUserSession();
+      renderCurrentLists();
+      updateAllProgress();
+      closeAuthModal();
+      if (state.currentPage === "teacher") {
+        switchPage("home");
+      }
+    }
+
+    function exportStudentProgress() {
+      if (!currentUser) return;
+      const payload = { u: currentUser, p: [...practicedIds] };
+      const code = "S1P:" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const msgEl = document.getElementById("export-msg");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          msgEl.textContent = `✓ 已複製進度碼（共 ${practicedIds.size} 題），可直接貼上發送給老師！`;
+        }).catch(() => {
+          prompt("請複製以下進度碼發送給老師：", code);
+        });
+      } else {
+        prompt("請複製以下進度碼發送給老師：", code);
+      }
+    }
+
+    function importStudentProgress() {
+      const input = document.getElementById("import-code-input");
+      const msgEl = document.getElementById("import-msg");
+      const raw = (input.value || "").trim();
+      msgEl.style.color = "#B91C1C";
+
+      if (!raw.startsWith("S1P:")) {
+        msgEl.textContent = "進度碼格式不正確，應以 S1P: 開頭。";
+        return;
+      }
+
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(raw.slice(4))));
+        const data = JSON.parse(jsonStr);
+        if (!data.u || !Array.isArray(data.p)) throw new Error("Invalid");
+
+        const db = getAccountsDB();
+        if (!db[data.u]) {
+          msgEl.textContent = `找不到帳號 ${data.u}。`;
+          return;
+        }
+        db[data.u].practiced = [...new Set(data.p)];
+        saveAccountsDB(db);
+        input.value = "";
+        msgEl.style.color = "var(--success)";
+        msgEl.textContent = `✓ 已成功匯入 ${data.u} 的進度（共 ${db[data.u].practiced.length} 題）！`;
+        renderTeacherDashboard();
+      } catch (err) {
+        msgEl.textContent = "進度碼解析失敗，請確認是否完整複製。";
+      }
+    }
+
+    function toggleTeacherPasswords() {
+      showTeacherPw = !showTeacherPw;
+      document.getElementById("toggle-pw-btn").textContent = showTeacherPw ? "🙈 隱藏密碼" : "👁 顯示預設密碼";
+      renderTeacherDashboard();
+    }
+
+    function renderTeacherDashboard() {
+      const tbody = document.getElementById("teacher-table-body");
+      const summaryEl = document.getElementById("teacher-summary-stat");
+      if (!tbody) return;
+
+      const db = getAccountsDB();
+      const totalQ = DATA.chinese.length + DATA.english.length + DATA.math.length + DATA.science.length;
+      let activeCount = 0;
+      let totalDoneSum = 0;
+
+      const rows = Object.keys(PRESET_6D_ACCOUNTS).sort().map(id => {
+        const rec = db[id] || { practiced: [] };
+        const set = new Set(rec.practiced || []);
+        const chi = DATA.chinese.filter(q => set.has(q.id)).length;
+        const eng = DATA.english.filter(q => set.has(q.id)).length;
+        const math = DATA.math.filter(q => set.has(q.id)).length;
+        const sci = DATA.science.filter(q => set.has(q.id)).length;
+        const done = chi + eng + math + sci;
+        const pct = totalQ ? Math.round((done / totalQ) * 100) : 0;
+
+        if (done > 0) activeCount++;
+        totalDoneSum += done;
+
+        const pwDisplay = showTeacherPw ? PRESET_6D_ACCOUNTS[id] : "••••";
+        return `
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:0.55rem 0.5rem;font-weight:700;">${id}</td>
+            <td style="padding:0.55rem 0.5rem;font-family:monospace;">${pwDisplay}</td>
+            <td style="padding:0.55rem 0.5rem;">${chi}/${DATA.chinese.length}</td>
+            <td style="padding:0.55rem 0.5rem;">${eng}/${DATA.english.length}</td>
+            <td style="padding:0.55rem 0.5rem;">${math}/${DATA.math.length}</td>
+            <td style="padding:0.55rem 0.5rem;">${sci}/${DATA.science.length}</td>
+            <td style="padding:0.55rem 0.5rem;">
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <div style="flex:1;height:8px;background:var(--surface-alt);border-radius:999px;overflow:hidden;">
+                  <div style="width:${pct}%;height:100%;background:var(--success);"></div>
+                </div>
+                <span style="font-size:0.78rem;font-weight:600;min-width:52px;">${done}/${totalQ}</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.innerHTML = rows;
+      const avgPct = totalQ ? Math.round((totalDoneSum / (35 * totalQ)) * 100) : 0;
+      if (summaryEl) {
+        summaryEl.textContent = `已有紀錄同學：${activeCount} / 35 人 ｜ 全班平均進度：${avgPct}%`;
+      }
+    }
+
+    function togglePracticed(id) {
+      if (practicedIds.has(id)) {
+        practicedIds.delete(id);
+      } else {
+        practicedIds.add(id);
+      }
+      savePracticed();
+      renderCurrentLists();
+      const mockBtn = document.querySelector(`#mock-stage .check-btn[data-id="${id}"]`);
+      if (mockBtn) {
+        const done = practicedIds.has(id);
+        mockBtn.classList.toggle("done", done);
+        mockBtn.innerHTML = done ? "✓ 已溫習" : "○ 標記已溫習";
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchPage(page) {
+      state.currentPage = page;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === page);
+      });
+      document.querySelectorAll(".page-section").forEach(sec => {
+        sec.classList.toggle("active", sec.id === `page-${page}`);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ==================== FILTERS & CONTROLS ====================
+    function initFilters() {
+      const chiCats = ["全部", ...new Set(DATA.chinese.map(q => q.category))];
+      renderFilterButtons("chinese", chiCats);
+
+      const engCats = ["All", ...new Set(DATA.english.map(q => q.category))];
+      renderFilterButtons("english", engCats);
+
+      renderFilterButtons("math", ["全部", "小六 P6", "中一 S1", "中二 S2"]);
+
+      const sciCats = ["全部", "物理 Physics", "化學 Chemistry", "生物 Biology", "科學探究 Scientific Inquiry"];
+      renderFilterButtons("science", sciCats);
+    }
+
+    function renderFilterButtons(subject, categories) {
+      const container = document.getElementById(`filters-${subject}`);
+      container.innerHTML = categories.map(cat => `
+        <button class="filter-btn ${state.filters[subject] === cat ? "active" : ""}"
+          onclick="setFilter('${subject}', '${cat}')">${cat}</button>
+      `).join("");
+    }
+
+    function setFilter(subject, cat) {
+      state.filters[subject] = cat;
+      const container = document.getElementById(`filters-${subject}`);
+      container.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.textContent === cat);
+      });
+      renderSubjectList(subject);
+    }
+
+    function handleSearch(subject, val) {
+      state.search[subject] = val.trim().toLowerCase();
+      renderSubjectList(subject);
+    }
+
+    function setBilingualMode(subject, mode, btnEl) {
+      state.bilingual[subject] = mode;
+      const group = btnEl.parentElement;
+      group.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+
+      const listEl = document.getElementById(`list-${subject}`);
+      listEl.classList.remove("lang-mode-en", "lang-mode-zh");
+      if (mode === "en") listEl.classList.add("lang-mode-en");
+      if (mode === "zh") listEl.classList.add("lang-mode-zh");
+    }
+
+    function toggleAllAnswers(subject, open) {
+      const list = document.getElementById(`list-${subject}`);
+      list.querySelectorAll(".answer-box").forEach(box => {
+        box.classList.toggle("open", open);
+      });
+      list.querySelectorAll(".toggle-answer-btn").forEach(btn => {
+        const isEng = subject === "english";
+        btn.textContent = open
+          ? (isEng ? "Hide Model Answer" : "收起作答示範")
+          : (isEng ? "Show Model Answer" : "顯示作答示範");
+      });
+    }
+
+    // ==================== RENDER QUESTION CARDS ====================
+    // ===== 圖解 Diagrams (inline SVG, keyed by question id) =====
+    const _svg = (w, h, inner) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img" style="width:100%;max-width:${w}px;height:auto;font-family:sans-serif;font-size:13px">${inner}</svg>`;
+    const _arr = `<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#334155"/></marker></defs>`;
+    const DIAGRAMS = {
+      "sci-bio-1": { cap: "光合作用與呼吸作用 Photosynthesis & Respiration",
+        svg: _svg(560, 230, _arr + `
+        <rect x="0" y="0" width="275" height="230" rx="10" fill="#fef9c3"/><rect x="285" y="0" width="275" height="230" rx="10" fill="#1e293b"/>
+        <circle cx="45" cy="40" r="20" fill="#facc15"/><text x="75" y="45" font-weight="700">白天 Daytime ☀</text>
+        <text x="305" y="45" font-weight="700" fill="#fff">晚上 Night ☾</text>
+        <text x="137" y="140" font-size="64" text-anchor="middle">🌿</text><text x="422" y="140" font-size="64" text-anchor="middle">🌿</text>
+        <line x1="30" y1="100" x2="95" y2="125" stroke="#334155" stroke-width="2" marker-end="url(#ah)"/><text x="10" y="92" fill="#0f172a">CO₂ + H₂O</text>
+        <line x1="180" y1="125" x2="250" y2="95" stroke="#334155" stroke-width="2" marker-end="url(#ah)"/><text x="190" y="88" fill="#15803d" font-weight="700">O₂ + 葡萄糖</text>
+        <text x="137" y="200" text-anchor="middle">光合作用 &gt; 呼吸作用：吸 CO₂ 放 O₂</text>
+        <line x1="300" y1="100" x2="365" y2="125" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/><text x="300" y="92" fill="#fff">O₂</text>
+        <line x1="465" y1="125" x2="535" y2="95" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/><text x="480" y="88" fill="#fca5a5" font-weight="700">CO₂</text>
+        <text x="422" y="200" text-anchor="middle" fill="#fff">只有呼吸作用：吸 O₂ 放 CO₂</text>`) },
+      "sci-chem-8": { cap: "水分子 H₂O（鍵角約 104.5°）",
+        svg: _svg(360, 200, `<line x1="180" y1="70" x2="100" y2="140" stroke="#64748b" stroke-width="5"/><line x1="180" y1="70" x2="260" y2="140" stroke="#64748b" stroke-width="5"/>
+        <circle cx="180" cy="70" r="34" fill="#ef4444"/><text x="180" y="76" text-anchor="middle" fill="#fff" font-weight="700" font-size="20">O</text>
+        <circle cx="100" cy="145" r="22" fill="#60a5fa"/><text x="100" y="151" text-anchor="middle" fill="#fff" font-weight="700">H</text>
+        <circle cx="260" cy="145" r="22" fill="#60a5fa"/><text x="260" y="151" text-anchor="middle" fill="#fff" font-weight="700">H</text>
+        <text x="180" y="115" text-anchor="middle">104.5°</text><text x="180" y="25" text-anchor="middle" fill="#b91c1c">δ− 氧較負 (oxygen)</text><text x="180" y="190" text-anchor="middle" fill="#1d4ed8">δ+ 氫較正 (hydrogen) — 水分子之間有氫鍵</text>`) },
+      "sci-chem-9": { cap: "氯化鈉晶格 NaCl lattice（Na⁺ 與 Cl⁻ 交替排列成立方體）",
+        svg: (()=>{let s="";for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=50+i*50+j*0,y=30+j*50;const na=(i+j)%2===0;s+=`<circle cx="${x}" cy="${y}" r="${na?14:20}" fill="${na?'#a78bfa':'#4ade80'}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700">${na?'Na⁺':'Cl⁻'}</text>`;}
+          return _svg(300,200,s+`<text x="250" y="60" font-size="12" fill="#a78bfa">● Na⁺</text><text x="250" y="85" font-size="12" fill="#16a34a">● Cl⁻</text><text x="250" y="130" font-size="12">離子鍵</text><text x="250" y="148" font-size="12">Ionic bond</text>`);})() },
+      "sci-bio-3": { cap: "植物細胞 vs 動物細胞 Plant vs Animal cell",
+        svg: _svg(560, 220, `
+        <rect x="20" y="30" width="230" height="170" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="5"/><rect x="28" y="38" width="214" height="154" rx="8" fill="#f0fdf4" stroke="#4ade80"/>
+        <ellipse cx="135" cy="115" rx="55" ry="40" fill="#bfdbfe"/><text x="135" y="119" text-anchor="middle" font-size="12">大液泡 Vacuole</text>
+        <circle cx="60" cy="70" r="14" fill="#c084fc"/><text x="80" y="65" font-size="11">細胞核 Nucleus</text>
+        <ellipse cx="205" cy="165" rx="16" ry="9" fill="#22c55e"/><text x="150" y="182" font-size="11">葉綠體 Chloroplast</text>
+        <text x="135" y="20" text-anchor="middle" font-weight="700">植物細胞 Plant (細胞壁 Cell wall)</text>
+        <ellipse cx="420" cy="120" rx="115" ry="80" fill="#fee2e2" stroke="#ef4444" stroke-width="3"/>
+        <circle cx="420" cy="115" r="22" fill="#c084fc"/><text x="420" y="119" text-anchor="middle" font-size="11">Nucleus</text>
+        <text x="420" y="165" text-anchor="middle" font-size="11">細胞質 Cytoplasm</text><text x="420" y="20" text-anchor="middle" font-weight="700">動物細胞 Animal (只有細胞膜)</text>`) },
+      "sci-bio-8": { cap: "洋蔥表皮細胞（碘液令細胞核及結構更清楚）", svg: null },
+      "sci-bio-9": { cap: "紅血球：雙凹圓盤形 Biconcave disc、無細胞核",
+        svg: _svg(380, 190, `<ellipse cx="110" cy="80" rx="70" ry="50" fill="#ef4444"/><ellipse cx="110" cy="80" rx="28" ry="18" fill="#fca5a5"/>
+        <text x="110" y="160" text-anchor="middle">正面 Top view</text>
+        <path d="M230,50 Q260,70 290,50 Q330,60 335,85 Q330,110 290,115 Q260,95 230,115 Q190,110 185,85 Q190,60 230,50z" fill="#ef4444"/>
+        <text x="260" y="160" text-anchor="middle">側面 Side view（凹位 → 表面積大）</text>`) },
+      "sci-phy-2": { cap: "並聯 Parallel vs 串聯 Series",
+        svg: _svg(560, 200, `<g fill="none" stroke="#334155" stroke-width="2.5">
+        <rect x="20" y="40" width="230" height="110"/>
+        <rect x="310" y="40" width="230" height="110"/><line x1="380" y1="40" x2="380" y2="150"/><line x1="470" y1="40" x2="470" y2="150"/></g>
+        <circle cx="90" cy="40" r="14" fill="#fde047" stroke="#334155"/><circle cx="180" cy="40" r="14" fill="#fde047" stroke="#334155"/><rect x="125" y="140" width="10" height="20" fill="#334155"/>
+        <circle cx="380" cy="95" r="14" fill="#fde047" stroke="#334155"/><circle cx="470" cy="95" r="14" fill="#fde047" stroke="#334155"/><rect x="415" y="140" width="10" height="20" fill="#334155"/>
+        <text x="135" y="185" text-anchor="middle">串聯：壞一盞，全部熄</text><text x="425" y="185" text-anchor="middle">並聯：各自獨立，電壓相同</text>
+        <text x="135" y="25" text-anchor="middle" font-weight="700">Series</text><text x="425" y="25" text-anchor="middle" font-weight="700">Parallel</text>`) },
+      "sci-phy-3": { cap: "對流 Convection：冷空氣下沉，暖空氣上升",
+        svg: _svg(420, 200, _arr + `<rect x="10" y="10" width="400" height="180" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+        <rect x="30" y="20" width="90" height="22" fill="#60a5fa"/><text x="75" y="35" text-anchor="middle" fill="#fff">冷氣 A/C</text>
+        <rect x="300" y="165" width="90" height="20" fill="#f97316"/><text x="345" y="179" text-anchor="middle" fill="#fff">暖爐 Heater</text>
+        <path d="M75,45 C75,110 120,150 130,150" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#ah)"/><text x="85" y="100" fill="#2563eb">冷空氣下沉</text>
+        <path d="M345,162 C345,100 300,60 280,50" fill="none" stroke="#dc2626" stroke-width="3" marker-end="url(#ah)"/><text x="310" y="110" fill="#dc2626">暖空氣上升</text>`) },
+      "sci-phy-4": { cap: "折射 Refraction：光由水進入空氣時偏離法線",
+        svg: _svg(420, 220, _arr + `<rect x="0" y="110" width="420" height="110" fill="#bfdbfe"/><text x="360" y="205">水 Water</text><text x="340" y="130">空氣 Air ↑</text>
+        <line x1="210" y1="10" x2="210" y2="210" stroke="#64748b" stroke-dasharray="5"/><text x="216" y="22">法線 Normal</text>
+        <line x1="120" y1="200" x2="210" y2="110" stroke="#ca8a04" stroke-width="3"/><line x1="210" y1="110" x2="330" y2="40" stroke="#ca8a04" stroke-width="3" marker-end="url(#ah)"/>
+        <text x="60" y="190">光線（水中）</text><text x="285" y="35">折射光 → 眼睛見到鉛筆「斷」</text>`) },
+      "sci-phy-6": { cap: "槓桿 Lever：力臂越長越省力",
+        svg: _svg(460, 180, _arr + `<polygon points="230,120 210,155 250,155" fill="#475569"/><rect x="40" y="108" width="380" height="12" fill="#a16207" transform="rotate(-6 230 114)"/>
+        <line x1="60" y1="40" x2="60" y2="100" stroke="#dc2626" stroke-width="3" marker-end="url(#ah)"/><text x="30" y="30" fill="#dc2626">用力 Effort</text>
+        <rect x="360" y="70" width="50" height="35" fill="#94a3b8"/><text x="385" y="92" text-anchor="middle" font-size="11">硬卡紙</text>
+        <text x="230" y="172" text-anchor="middle">支點 Pivot｜卡紙越近支點 → 阻力臂越短 → 越省力</text>`) },
+      "sci-phy-5": { cap: "摩擦力 Friction：與車行方向相反",
+        svg: _svg(460, 150, _arr + `<rect x="150" y="40" width="150" height="50" rx="12" fill="#60a5fa"/><circle cx="185" cy="95" r="16" fill="#1e293b"/><circle cx="265" cy="95" r="16" fill="#1e293b"/>
+        <rect x="0" y="111" width="460" height="14" fill="#64748b"/><text x="10" y="143" fill="#1d4ed8">濕滑路面：摩擦力細 → 煞停距離長</text>
+        <line x1="150" y1="75" x2="70" y2="75" stroke="#dc2626" stroke-width="3" marker-end="url(#ah)"/><text x="60" y="62" fill="#dc2626">摩擦力</text>
+        <line x1="300" y1="65" x2="390" y2="65" stroke="#334155" stroke-width="3" marker-end="url(#ah)"/><text x="330" y="55">行駛方向</text>`) },
+      "sci-phy-9": { cap: "牛頓第三定律：作用力與反作用力",
+        svg: _svg(460, 150, _arr + `<path d="M120,70 L300,70 L340,50 L340,90 L300,90 L120,90z" fill="#f59e0b" transform="translate(0,-5)"/><rect x="0" y="95" width="460" height="55" fill="#bfdbfe"/>
+        <line x1="150" y1="115" x2="60" y2="115" stroke="#dc2626" stroke-width="3" marker-end="url(#ah)"/><text x="30" y="140" fill="#dc2626">槳推水向後</text>
+        <line x1="250" y1="40" x2="350" y2="40" stroke="#15803d" stroke-width="3" marker-end="url(#ah)"/><text x="270" y="30" fill="#15803d">水推船向前</text>`) },
+      "sci-phy-7": { cap: "慣性 Inertia：車停，身體仍保持向前運動",
+        svg: _svg(460, 150, _arr + `<rect x="60" y="30" width="300" height="80" rx="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="210" cy="55" r="10" fill="#fbbf24"/><line x1="210" y1="65" x2="225" y2="105" stroke="#334155" stroke-width="5"/>
+        <line x1="240" y1="60" x2="330" y2="60" stroke="#dc2626" stroke-width="3" marker-end="url(#ah)"/><text x="245" y="50" fill="#dc2626">身體向前衝</text>
+        <line x1="400" y1="70" x2="400" y2="70" /><text x="60" y="135">巴士急煞 ← 車向前行，腳停咗，上身繼續向前</text>`) },
+      "sci-bio-5": { cap: "食物鏈 Food chain（箭咀＝能量流向）",
+        svg: _svg(520, 110, _arr + `<text x="50" y="55" font-size="44" text-anchor="middle">🌱</text><text x="260" y="55" font-size="44" text-anchor="middle">🐇</text><text x="470" y="55" font-size="44" text-anchor="middle">🐺</text>
+        <line x1="90" y1="40" x2="215" y2="40" stroke="#334155" stroke-width="3" marker-end="url(#ah)"/><line x1="300" y1="40" x2="425" y2="40" stroke="#334155" stroke-width="3" marker-end="url(#ah)"/>
+        <text x="50" y="95" text-anchor="middle">草 生產者</text><text x="260" y="95" text-anchor="middle">兔 初級消費者</text><text x="470" y="95" text-anchor="middle">狼 次級消費者</text>`) },
+      "sci-chem-2": { cap: "火三角 Fire triangle：缺一不可",
+        svg: _svg(340, 220, `<polygon points="170,20 40,190 300,190" fill="#fed7aa" stroke="#ea580c" stroke-width="4"/>
+        <text x="170" y="75" text-anchor="middle" font-weight="700">熱 Heat</text><text x="90" y="170" text-anchor="middle" font-weight="700">燃料 Fuel</text><text x="250" y="170" text-anchor="middle" font-weight="700">氧氣 Oxygen</text><text x="170" y="130" text-anchor="middle" font-size="30">🔥</text>`) },
+      "sci-chem-10": { cap: "週期表片段 Periodic Table (extract)",
+        svg: _svg(420, 150, `<g font-size="12" text-anchor="middle">
+        <rect x="10" y="10" width="60" height="50" fill="#fecaca"/><text x="40" y="30">H</text><text x="40" y="50">氫</text>
+        <rect x="350" y="10" width="60" height="50" fill="#e9d5ff"/><text x="380" y="30">He</text><text x="380" y="50">氦</text>
+        <rect x="10" y="62" width="60" height="50" fill="#fecaca"/><text x="40" y="82">Li</text><text x="40" y="102">鋰</text>
+        <rect x="230" y="62" width="60" height="50" fill="#bfdbfe"/><text x="260" y="82">C</text><text x="260" y="102">碳</text>
+        <rect x="290" y="62" width="60" height="50" fill="#bfdbfe"/><text x="320" y="82">N</text><text x="320" y="102">氮</text>
+        <rect x="350" y="62" width="60" height="50" fill="#bfdbfe"/><text x="380" y="82">O</text><text x="380" y="102">氧</text></g>
+        <text x="210" y="140" text-anchor="middle" font-size="12">橫行 = 週期 Period｜直行 = 族 Group｜按原子序遞增排列</text>`) },
+      "sci-bio-2": { cap: "消化系統 Digestive system（食物行進次序）",
+        svg: _svg(560, 90, _arr + `<g font-size="12" text-anchor="middle" fill="#0f172a"><rect x="5" y="25" width="75" height="40" rx="8" fill="#fde68a"/><text x="42" y="43">口</text><text x="42" y="57">Mouth</text>
+        <rect x="105" y="25" width="85" height="40" rx="8" fill="#fed7aa"/><text x="147" y="43">食道</text><text x="147" y="57">Oesophagus</text>
+        <rect x="215" y="25" width="80" height="40" rx="8" fill="#fca5a5"/><text x="255" y="43">胃 Stomach</text><text x="255" y="57">蛋白質消化</text>
+        <rect x="320" y="25" width="110" height="40" rx="8" fill="#86efac"/><text x="375" y="43">小腸 Small int.</text><text x="375" y="57">吸收養分</text>
+        <rect x="455" y="25" width="100" height="40" rx="8" fill="#d6d3d1"/><text x="505" y="43">大腸 Large int.</text><text x="505" y="57">吸收水分</text></g>
+        <g stroke="#334155" stroke-width="2" marker-end="url(#ah)"><line x1="80" y1="45" x2="103" y2="45"/><line x1="190" y1="45" x2="213" y2="45"/><line x1="295" y1="45" x2="318" y2="45"/><line x1="430" y1="45" x2="453" y2="45"/></g>`) },
+      "math-s2-1": { cap: "直角三角形 Right-angled triangle：5² + h² = 13²",
+        svg: _svg(300, 240, `<polygon points="50,200 50,30 170,200" fill="#e0f2fe" stroke="#0369a1" stroke-width="3"/><rect x="50" y="185" width="15" height="15" fill="none" stroke="#0369a1"/>
+        <text x="10" y="120">h = ?</text><text x="95" y="220">5 m</text><text x="125" y="105" font-weight="700">13 m</text><text x="190" y="120" font-size="12">墻 Wall｜梯 Ladder</text>`) },
+      "math-s1-3": { cap: "三角形內角和 = 180°：設 ∠B = x，∠A = x + 20°，∠C = 2x",
+        svg: _svg(320, 210, `<polygon points="40,180 280,180 110,30" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+        <text x="95" y="25" font-weight="700">A (x+20)°</text><text x="10" y="198" font-weight="700">B x°</text><text x="255" y="198" font-weight="700">C (2x)°</text>
+        <text x="160" y="140" text-anchor="middle">x + (x+20) + 2x = 180 → x = 40</text>`) },
+      "math-s1-7": { cap: "平行線 AB // CD 與截線 EF：同旁內角互補（和 = 180°）",
+        svg: _svg(360, 220, `<line x1="20" y1="70" x2="340" y2="70" stroke="#334155" stroke-width="3"/><line x1="20" y1="150" x2="340" y2="150" stroke="#334155" stroke-width="3"/>
+        <line x1="150" y1="10" x2="230" y2="210" stroke="#dc2626" stroke-width="3"/><text x="22" y="62">A</text><text x="330" y="62">B</text><text x="22" y="142">C</text><text x="330" y="142">D</text><text x="130" y="15">E</text><text x="232" y="214">F</text>
+        <text x="175" y="90" fill="#2563eb" font-weight="700">65°</text><text x="170" y="138" fill="#2563eb" font-weight="700">?</text>
+        <text x="180" y="110" font-size="11"> </text><text x="260" y="112" font-size="12">// AB ∥ CD</text><text x="250" y="185" font-size="12">65° + ? = 180°</text>`) },
+      "math-s1-6": { cap: "平移：A(2, 3) → 左 5、下 4 → B(−3, −1)",
+        svg: _svg(320, 260, _arr + `<g stroke="#cbd5e1"><line x1="20" y1="130" x2="300" y2="130" stroke="#334155"/><line x1="170" y1="10" x2="170" y2="250" stroke="#334155"/></g>
+        <circle cx="230" cy="70" r="6" fill="#dc2626"/><text x="238" y="68">A(2, 3)</text><circle cx="110" cy="170" r="6" fill="#2563eb"/><text x="45" y="190">B(−3, −1)</text>
+        <line x1="225" y1="72" x2="115" y2="165" stroke="#64748b" stroke-dasharray="4" marker-end="url(#ah)"/><text x="290" y="125">x</text><text x="176" y="20">y</text>`) },
+      "math-p6-6": { cap: "圓形花圃：直徑 14 m，半徑 7 m",
+        svg: _svg(260, 200, `<circle cx="130" cy="100" r="80" fill="#bbf7d0" stroke="#15803d" stroke-width="3"/><line x1="50" y1="100" x2="210" y2="100" stroke="#dc2626" stroke-width="2"/><line x1="130" y1="100" x2="186" y2="44" stroke="#2563eb" stroke-width="2"/>
+        <text x="96" y="94" fill="#dc2626">d = 14 m</text><text x="170" y="72" fill="#2563eb">r = 7</text><text x="130" y="195" text-anchor="middle" font-size="12">C = πd　A = πr²</text>`) },
+      "math-p6-7": { cap: "排水法：水位上升的體積 = 石頭體積",
+        svg: _svg(380, 190, `<rect x="20" y="50" width="150" height="120" fill="none" stroke="#334155" stroke-width="3"/><rect x="22" y="110" width="146" height="58" fill="#93c5fd"/><text x="95" y="190" text-anchor="middle" font-size="12">放石前：深 10 cm</text>
+        <rect x="210" y="50" width="150" height="120" fill="none" stroke="#334155" stroke-width="3"/><rect x="212" y="90" width="146" height="78" fill="#93c5fd"/><polygon points="260,150 300,150 310,165 250,165" fill="#78716c"/><text x="285" y="190" text-anchor="middle" font-size="12">放石後：水位上升</text>
+        <text x="285" y="82" fill="#1d4ed8" font-size="12">↑ 升高部分 = 30×20×升幅</text>`) },
+      "math-s2-5": { cap: "正六邊形：內角和 (6−2)×180° = 720°，每個內角 120°",
+        svg: _svg(260, 220, `<polygon points="130,15 205,57 205,143 130,185 55,143 55,57" fill="#fde68a" stroke="#b45309" stroke-width="3"/>
+        <text x="130" y="110" text-anchor="middle" font-weight="700">120°</text><text x="130" y="212" text-anchor="middle" font-size="12">蜂巢：六邊形無縫拼合、最省蠟</text>`) },
+      "math-p6-3": { cap: "長方形面積變化：1.2 × 0.8 = 0.96（減少 4%）",
+        svg: _svg(360, 170, `<rect x="20" y="30" width="120" height="90" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/><text x="80" y="80" text-anchor="middle">原本 1×1 = 1</text>
+        <rect x="190" y="42" width="144" height="72" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/><text x="262" y="82" text-anchor="middle">新 1.2×0.8 = 0.96</text><text x="180" y="150" text-anchor="middle" font-size="12">面積比原本少 4%</text>`) },
+      "math-s2-3": { cap: "按比例 2 : 3 : 5 分配（共 10 份，每份 $100）",
+        svg: _svg(480, 100, `<rect x="10" y="20" width="90" height="40" fill="#93c5fd" stroke="#1e3a8a"/><rect x="100" y="20" width="135" height="40" fill="#86efac" stroke="#166534"/><rect x="235" y="20" width="225" height="40" fill="#fca5a5" stroke="#991b1b"/>
+        <text x="55" y="45" text-anchor="middle">Alex 2份</text><text x="167" y="45" text-anchor="middle">Ben 3份</text><text x="347" y="45" text-anchor="middle">Chloe 5份</text><text x="240" y="88" text-anchor="middle" font-size="12">Chloe − Alex = 3 份 = $300</text>`) },
+      "math-p6-4": { cap: "線段圖 Bar model：倒推 200 mL = 1/3 瓶",
+        svg: _svg(480, 120, `<rect x="10" y="15" width="150" height="35" fill="#fde68a" stroke="#92400e"/><rect x="160" y="15" width="150" height="35" fill="#a5b4fc" stroke="#3730a3"/><rect x="310" y="15" width="150" height="35" fill="#86efac" stroke="#166534"/>
+        <text x="85" y="38" text-anchor="middle" font-size="12">華飲 1/3</text><text x="235" y="38" text-anchor="middle" font-size="12">美飲 1/3</text><text x="385" y="38" text-anchor="middle" font-size="12">剩 1/3 = 200 mL</text><text x="240" y="90" text-anchor="middle" font-size="12">全瓶 = 200 × 3 = 600 mL</text>`) }
+    };
+    delete DIAGRAMS["sci-bio-8"];
+    function diagramHtml(q) {
+      const d = DIAGRAMS[q.id];
+      if (!d) return "";
+      return `<div class="diagram-box"><div class="diagram-title">📊 圖解 Diagram</div>${d.svg}<div class="diagram-cap">${d.cap}</div></div>`;
+    }
+
+    function buildQuestionCard(q, subject) {
+      const isDone = practicedIds.has(q.id);
+      const isEngSubject = subject === "english";
+
+      let badgesHtml = "";
+      if (subject === "chinese" || subject === "english") {
+        badgesHtml = `<span class="badge">${q.category}</span>`;
+      } else if (subject === "math") {
+        const lvlClass = q.level === "P6" ? "badge-level-p6" : q.level === "S1" ? "badge-level-s1" : "badge-level-s2";
+        badgesHtml = `<span class="badge ${lvlClass}">${q.levelBadge}</span><span class="badge">${q.topic}</span>`;
+      } else if (subject === "science") {
+        badgesHtml = `<span class="badge ${q.catClass}">${q.category}</span>`;
+      }
+
+      // TTS button for English or bilingual English
+      const isMathSub = subject === "math";
+      const ttsText = q.qEn ? q.qEn.replace(/'/g, "\\'").replace(/"/g, "&quot;") : "";
+      const ttsBtnHtml = q.qEn
+        ? `<span class="tts-group"><button class="tts-btn" onclick="speakText('${ttsText}', 'question', ${isMathSub})" title="聆聽英文題目">🔊 Listen</button><button class="stop-btn" onclick="stopSpeech()" title="停止朗讀">⏹ 停止</button></span>`
+        : "";
+
+      // Question body
+      let promptHtml = "";
+      if (subject === "chinese") {
+        promptHtml = `
+          <div class="q-prompt-zh">${q.qZh}</div>
+          <div class="q-subhint">${q.hint}</div>
+        `;
+      } else if (subject === "english") {
+        promptHtml = `
+          <div class="q-prompt-en">${q.qEn}</div>
+          <div class="q-subhint">${q.qZh}</div>
+        `;
+      } else {
+        // Math & Science bilingual
+        promptHtml = `
+          <div class="q-prompt-zh bilingual-zh">${q.qZh}</div>
+          <div class="q-prompt-en bilingual-en">${q.qEn}</div>
+        `;
+      }
+
+      // Vocab strip
+      let vocabHtml = "";
+      if (q.vocab && q.vocab.length) {
+        vocabHtml = `<div class="vocab-strip">${q.vocab.map(v =>
+          `<span class="vocab-chip"><strong>${v.en}</strong> ${v.zh}</span>`
+        ).join("")}</div>`;
+      }
+
+      // Answer content
+      let answerContentHtml = "";
+      if (subject === "chinese" || subject === "english") {
+        const answerTts = subject === "english"
+          ? `<div class="tts-group" style="margin-bottom:0.6rem;"><button class="tts-btn" onclick="speakText('${q.answer.replace(/\n/g, " ").replace(/'/g, "\\'").replace(/"/g, "&quot;")}', 'answer', false)">🔊 Listen to Model Answer (Female Voice)</button><button class="stop-btn" onclick="stopSpeech()" title="Stop Audio">⏹ Stop</button></div>`
+          : "";
+        answerContentHtml = `
+          <div class="answer-section-title">${isEngSubject ? "Model Answer" : "作答示範"}</div>
+          ${answerTts}
+          <div class="answer-text">${q.answer}</div>
+          <div class="answer-tip"><strong>${isEngSubject ? "Examiner Tip:" : "面試貼士："}</strong> ${q.tip}</div>
+          ${diagramHtml(q)}
+        `;
+      } else {
+        const sciMathAnswerTts = q.answerEn
+          ? `<div class="tts-group" style="margin-bottom:0.6rem;"><button class="tts-btn" onclick="speakText('${q.answerEn.replace(/\n/g, " ").replace(/'/g, "\\'").replace(/"/g, "&quot;")}', 'answer', ${isMathSub})">🔊 Listen to Answer (Female Voice)</button><button class="stop-btn" onclick="stopSpeech()" title="Stop Audio">⏹ Stop</button></div>`
+          : "";
+        answerContentHtml = `
+          <div class="bilingual-zh">
+            <div class="answer-section-title">中文作答示範</div>
+            <div class="answer-text">${q.answerZh}</div>
+          </div>
+          <div class="bilingual-en">
+            <div class="answer-section-title">English Model Answer</div>
+            ${sciMathAnswerTts}
+            <div class="answer-text">${q.answerEn}</div>
+          </div>
+          <div class="answer-tip"><strong>解題重點：</strong> ${q.tip}</div>
+          ${diagramHtml(q)}
+        `;
+      }
+
+      return `
+        <article class="q-card ${isDone ? "practiced" : ""}" id="card-${q.id}">
+          <div class="q-header">
+            <div class="q-badges">${badgesHtml}</div>
+            <div class="q-tools">
+              ${ttsBtnHtml}
+              <button class="timer-btn" onclick="toggleTimer('${q.id}', this)">⏱ 60s</button>
+              <button class="check-btn ${isDone ? "done" : ""}" data-id="${q.id}" onclick="togglePracticed('${q.id}')">
+                ${isDone ? "✓ 已溫習" : "○ 標記已溫習"}
+              </button>
+            </div>
+          </div>
+          ${promptHtml}
+          ${vocabHtml}
+          <button class="toggle-answer-btn" onclick="toggleSingleAnswer(this, ${isEngSubject})">
+            ${isEngSubject ? "Show Model Answer" : "顯示作答示範"}
+          </button>
+          <div class="answer-box">
+            ${answerContentHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    function toggleSingleAnswer(btn, isEng) {
+      const box = btn.nextElementSibling;
+      const isOpen = box.classList.toggle("open");
+      btn.textContent = isOpen
+        ? (isEng ? "Hide Model Answer" : "收起作答示範")
+        : (isEng ? "Show Model Answer" : "顯示作答示範");
+    }
+
+    function renderSubjectList(subject) {
+      const listEl = document.getElementById(`list-${subject}`);
+      if (!currentUser) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:0.4rem;">🔐 請先登入學生帳戶以查看題目</div>
+            <p style="margin-bottom:1rem;font-size:0.88rem;">登入後即可瀏覽所有中文、英文、數學及科學題目與作答示範，並自動記錄你的溫習進度。</p>
+            <button class="primary-btn" onclick="openAuthModal()">立即登入帳戶</button>
+          </div>
+        `;
+        return;
+      }
+      const filterVal = state.filters[subject];
+      const query = state.search[subject];
+
+      const filtered = DATA[subject].filter(q => {
+        let matchCat = true;
+        if (subject === "chinese" || subject === "science") {
+          matchCat = filterVal === "全部" || q.category === filterVal;
+        } else if (subject === "english") {
+          matchCat = filterVal === "All" || q.category === filterVal;
+        } else if (subject === "math") {
+          matchCat = filterVal === "全部" || q.levelBadge === filterVal;
+        }
+
+        if (!matchCat) return false;
+        if (!query) return true;
+
+        const haystack = [q.qZh, q.qEn, q.topic, q.category, q.answer, q.answerZh, q.answerEn]
+          .filter(Boolean).join(" ").toLowerCase();
+        return haystack.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">找不到符合條件的題目，請嘗試其他關鍵字或分類。</div>`;
+        return;
+      }
+
+      if (subject === "math" && filterVal === "全部") {
+        const groups = [
+          { level: "P6", title: "小六數學 (Primary 6 Mathematics)" },
+          { level: "S1", title: "中一數學 (Secondary 1 Mathematics)" },
+          { level: "S2", title: "中二數學 (Secondary 2 Mathematics)" }
+        ];
+        let html = "";
+        groups.forEach(g => {
+          const items = filtered.filter(q => q.level === g.level);
+          if (items.length) {
+            html += `<div class="math-level-header"><span>${g.title}</span><span style="font-size:0.84rem;color:var(--ink-light);">${items.length} 題</span></div>`;
+            html += items.map(q => buildQuestionCard(q, subject)).join("");
+          }
+        });
+        listEl.innerHTML = html;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(q => buildQuestionCard(q, subject)).join("");
+    }
+
+    function renderCurrentLists() {
+      ["chinese", "english", "math", "science"].forEach(renderSubjectList);
+    }
+
+    // ==================== PROGRESS TRACKER ====================
+    function updateAllProgress() {
+      let totalAll = 0;
+      let doneAll = 0;
+
+      ["chinese", "english", "math", "science"].forEach(sub => {
+        const total = DATA[sub].length;
+        const done = DATA[sub].filter(q => practicedIds.has(q.id)).length;
+        totalAll += total;
+        doneAll += done;
+
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById(`progress-text-${sub}`).textContent = `${done} / ${total} 題`;
+        document.getElementById(`progress-fill-${sub}`).style.width = `${pct}%`;
+        document.getElementById(`stat-${sub}`).textContent = `${done} / ${total} 題已溫習`;
+      });
+
+      const homePct = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
+      document.getElementById("home-progress-text").textContent = `${doneAll} / ${totalAll} 題`;
+      document.getElementById("home-progress-fill").style.width = `${homePct}%`;
+    }
+
+    // ==================== TIMER & TTS ====================
+    function toggleTimer(id, btn) {
+      const key = btn.closest("#mock-stage") ? `mock-${id}` : id;
+      if (timers[key]) {
+        clearInterval(timers[key].interval);
+        delete timers[key];
+        btn.classList.remove("running");
+        btn.textContent = "⏱ 60s";
+        return;
+      }
+
+      let remaining = 60;
+      btn.classList.add("running");
+      btn.textContent = `⏱ ${remaining}s`;
+
+      const interval = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          clearInterval(interval);
+          delete timers[key];
+          btn.classList.remove("running");
+          btn.textContent = "✓ 時間到";
+        } else {
+          btn.textContent = `⏱ ${remaining}s`;
+        }
+      }, 1000);
+
+      timers[key] = { interval, remaining };
+    }
+
+    let cachedVoices = [];
+    if ("speechSynthesis" in window) {
+      cachedVoices = window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        cachedVoices = window.speechSynthesis.getVoices();
+      };
+    }
+
+    function pickEnglishVoices() {
+      const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices() || []);
+      const gbVoices = voices.filter(v =>
+        (v.lang && v.lang.toLowerCase().replace("_", "-") === "en-gb") ||
+        /\b(uk|british|england|great britain)\b/i.test(v.name)
+      );
+      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+
+      const femaleRegex = /female|kate|serena|libby|sonia|hazel|susan|martha|fiona|amy|emma|olivia|victoria|samantha|karen|jenny|aria|zira|moira|tessa|ava|allison|natasha|joanna|salli|kendra|kimberly|maisie|mia|clara/i;
+      const maleRegex = /\bmale\b|daniel|ryan|george|oliver|arthur|alfie|thomas|harry|guy|mark|david|brian|matthew|joey|justin|stephen|andrew|christopher|eric|roger|liam|william/i;
+
+      // Question: strictly prefer en-GB male -> en-GB non-female -> any en male -> fallback
+      const questionVoice =
+        gbVoices.find(v => maleRegex.test(v.name)) ||
+        gbVoices.find(v => !femaleRegex.test(v.name)) ||
+        enVoices.find(v => maleRegex.test(v.name)) ||
+        gbVoices[0] ||
+        enVoices[0] ||
+        null;
+
+      // Answer: strictly prefer en-GB female -> any en female -> en-GB non-male -> fallback
+      const answerVoice =
+        gbVoices.find(v => femaleRegex.test(v.name) && v !== questionVoice) ||
+        gbVoices.find(v => femaleRegex.test(v.name)) ||
+        enVoices.find(v => femaleRegex.test(v.name)) ||
+        gbVoices.find(v => !maleRegex.test(v.name) && v !== questionVoice) ||
+        enVoices.find(v => !maleRegex.test(v.name) && v !== questionVoice) ||
+        gbVoices[0] ||
+        enVoices[0] ||
+        null;
+
+      return { questionVoice, answerVoice, maleRegex, femaleRegex };
+    }
+
+    function setTtsRate(rate, btnEl) {
+      state.ttsRate = rate;
+      if (btnEl && btnEl.parentElement) {
+        btnEl.parentElement.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+      }
+      savePracticed();
+    }
+
+    function speakText(text, role, isMath) {
+      if (!("speechSynthesis" in window)) {
+        alert("此瀏覽器暫不支援語音朗讀功能。");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      let cleanText = text
+        .replace(/【|】|•/g, " ")
+        .replace(/→/g, ", then ")
+        .replace(/\+/g, " plus ")
+        .replace(/(\s|^|\()-(?=\s|\d|\()/g, "$1 minus ")
+        .replace(/×/g, " times ")
+        .replace(/÷/g, " divided by ")
+        .replace(/=/g, " equals ")
+        .replace(/≤/g, " is less than or equal to ")
+        .replace(/²/g, " squared ")
+        .replace(/³/g, " cubed ")
+        .replace(/°C/g, " degrees Celsius ")
+        .replace(/°/g, " degrees ")
+        .replace(/∠/g, "angle ");
+
+      if (isMath) {
+        cleanText = cleanText
+          .replace(/\(/g, " open bracket ")
+          .replace(/\)/g, " close bracket ")
+          .replace(/\[/g, " open square bracket ")
+          .replace(/\]/g, " close square bracket ");
+      }
+
+      cleanText = cleanText.replace(/\s+/g, " ").trim();
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = "en-GB";
+      utter.rate = state.ttsRate || 0.72;
+
+      const { questionVoice, answerVoice, maleRegex, femaleRegex } = pickEnglishVoices();
+      if (role === "answer") {
+        if (answerVoice) utter.voice = answerVoice;
+        const isConfirmedFemale = answerVoice && femaleRegex.test(answerVoice.name);
+        utter.pitch = isConfirmedFemale ? 1.05 : 1.22;
+      } else {
+        if (questionVoice) utter.voice = questionVoice;
+        const isConfirmedMale = questionVoice && maleRegex.test(questionVoice.name);
+        utter.pitch = isConfirmedMale ? 0.96 : 0.82;
+      }
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    // ==================== MOCK INTERVIEW ROULETTE ====================
+    function drawMockQuestion(mode) {
+      const stage = document.getElementById("mock-stage");
+      if (!currentUser) {
+        stage.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:1.05rem;font-weight:700;color:var(--ink);margin-bottom:0.4rem;">🔐 請先登入帳戶以開始模擬面試</div>
+            <button class="primary-btn" style="margin-top:0.5rem;" onclick="openAuthModal()">立即登入帳戶</button>
+          </div>
+        `;
+        return;
+      }
+      let pool = [];
+      const subjects = mode === "all" ? ["chinese", "english", "math", "science"] : [mode];
+      subjects.forEach(sub => {
+        DATA[sub].forEach(q => pool.push({ q, sub }));
+      });
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      stage.innerHTML = buildQuestionCard(pick.q, pick.sub);
+    }
+
+    // ==================== INIT ====================
+    loadUserSession();
+    initFilters();
+    renderCurrentLists();
+    updateAllProgress();
+  </script>
+</body>
+</html>
