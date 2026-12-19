@@ -132,6 +132,37 @@
 }
 .s1-si-inspector.open { display: flex; }
 
+/* Multi-School Version Switcher (Base + School A / B / C) */
+.s1-ver-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
+  background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 11px;
+  padding: 0.45rem 0.65rem; margin-bottom: 0.8rem;
+}
+.s1-ver-pill {
+  appearance: none; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155;
+  font-family: inherit; font-size: 0.79rem; font-weight: 700;
+  padding: 0.34rem 0.74rem; border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+}
+.s1-ver-pill:hover { border-color: #0F766E; color: #0F766E; }
+.s1-ver-pill.active {
+  background: #0F766E; color: #FFFFFF; border-color: #0F766E;
+  box-shadow: 0 1px 4px rgba(15, 118, 110, 0.22);
+}
+.s1-abc-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.55rem; margin-bottom: 0.85rem;
+}
+.s1-abc-card {
+  appearance: none; text-align: left; font-family: inherit;
+  background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 11px;
+  padding: 0.68rem 0.88rem; cursor: pointer; transition: all 0.16s ease;
+}
+.s1-abc-card:hover { border-color: #0D9488; background: #F0FDFA; }
+.s1-abc-card.active {
+  border-color: #0F766E; background: #F0FDFA;
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.14);
+}
+
 /* School-Fit Script Polisher (Carbon Model) */
 .s1-skl-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
 .s1-skl-chip {

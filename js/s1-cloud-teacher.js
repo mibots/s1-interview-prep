@@ -222,12 +222,27 @@
     var siHtml = siProfiles.length ? siProfiles.map(function (p) {
       var rEn = (p.redWordsEn || []).map(function (x) { return typeof x === "string" ? x : x.word; }).filter(Boolean);
       var rZh = (p.redWordsZh || []).map(function (x) { return typeof x === "string" ? x : x.word; }).filter(Boolean);
+      var slots = p.schoolSlots || {};
+      var abcHtml = ["A", "B"].map(function (k) {
+        var so = slots[k];
+        if (!so) return "";
+        var sEn = so.en && so.en.scriptText ? String(so.en.scriptText).trim() : "";
+        var sZh = so.zh && so.zh.scriptText ? String(so.zh.scriptText).trim() : "";
+        var sn = String(so.schoolName || "").trim();
+        if (!sn && !sEn && !sZh) return "";
+        return '<details style="margin-top:0.35rem;background:#F0FDFA;border:1px solid #99F6E4;border-radius:7px;padding:0.38rem 0.65rem;font-size:0.81rem;">' +
+          '<summary style="cursor:pointer;font-weight:700;color:#0F766E;">🏫 中學 ' + k + '：' + esc(sn || "已存微調稿") + (sEn ? ' · [EN ✓]' : '') + (sZh ? ' · [ZH ✓]' : '') + '</summary>' +
+          (sEn ? '<div style="margin-top:0.35rem;background:#FFF;padding:0.4rem 0.55rem;border-radius:6px;"><strong>🇬🇧 EN：</strong>' + esc(sEn) + '</div>' : '') +
+          (sZh ? '<div style="margin-top:0.35rem;background:#FFF;padding:0.4rem 0.55rem;border-radius:6px;"><strong>🇭🇰 ZH：</strong>' + esc(sZh) + '</div>' : '') +
+        '</details>';
+      }).join("");
       return '<div class="s1-att-card" style="border-left-color:#0F766E;border-color:#99F6E4;">' +
         '<div class="s1-att-head"><span>🪪 <strong>' + esc(p.studentId) + '</strong>' + (p.targetSchool ? ' · 🏫 心儀中學：<strong style="color:#0369A1;">' + esc(p.targetSchool) + '</strong>' : '') + ' · 最後更新：' + esc(p.updatedAt || p.lastReadDate || "—") + '</span>' +
         '<span class="s1-score-pill">💮 ' + esc(p.stampCount || 0) + ' 日印章 ｜ EN 朗讀 ' + esc(p.totalReadsEn || 0) + ' 次 (' + esc(p.accEnPct || 0) + '%) ｜ ZH 朗讀 ' + esc(p.totalReadsZh || 0) + ' 次 (' + esc(p.accZhPct || 0) + '%)</span></div>' +
-        (p.scriptEn ? '<div style="font-size:0.83rem;background:#F8FAFC;padding:0.45rem 0.65rem;border-radius:7px;margin-bottom:0.32rem;"><strong>🇬🇧 英文講稿 (' + esc(p.wordCountEn || 0) + ' 字)：</strong>' + esc(p.scriptEn) + '</div>' : '') +
-        (p.scriptZh ? '<div style="font-size:0.83rem;background:#FFF1F2;padding:0.45rem 0.65rem;border-radius:7px;margin-bottom:0.32rem;"><strong>🇭🇰 中文講稿 (' + esc(p.charCountZh || 0) + ' 字)：</strong>' + esc(p.scriptZh) + '</div>' : '') +
-        ((rEn.length || rZh.length) ? '<div style="font-size:0.8rem;color:#991B1B;"><strong>🔴 待練紅字：</strong>' + (rEn.length ? 'EN: ' + esc(rEn.join(", ")) + ' ' : '') + (rZh.length ? '｜ ZH: ' + esc(rZh.join("、")) : '') + '</div>' : '') +
+        (p.scriptEn ? '<div style="font-size:0.83rem;background:#F8FAFC;padding:0.45rem 0.65rem;border-radius:7px;margin-bottom:0.32rem;"><strong>📌 🇬🇧 英文通用原稿 (' + esc(p.wordCountEn || 0) + ' 字)：</strong>' + esc(p.scriptEn) + '</div>' : '') +
+        (p.scriptZh ? '<div style="font-size:0.83rem;background:#FFF1F2;padding:0.45rem 0.65rem;border-radius:7px;margin-bottom:0.32rem;"><strong>📌 🇭🇰 中文通用原稿 (' + esc(p.charCountZh || 0) + ' 字)：</strong>' + esc(p.scriptZh) + '</div>' : '') +
+        abcHtml +
+        ((rEn.length || rZh.length) ? '<div style="font-size:0.8rem;color:#991B1B;margin-top:0.3rem;"><strong>🔴 待練紅字：</strong>' + (rEn.length ? 'EN: ' + esc(rEn.join(", ")) + ' ' : '') + (rZh.length ? '｜ ZH: ' + esc(rZh.join("、")) : '') + '</div>' : '') +
       '</div>';
     }).join("") : '<div class="empty-state" style="padding:1.2rem;">暫無學生儲存自我介紹講稿或打卡紀錄。</div>';
 

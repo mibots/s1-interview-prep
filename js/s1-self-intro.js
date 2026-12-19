@@ -1,22 +1,21 @@
 // ============================================================================
-// S1 INTERVIEW PREP · BILINGUAL (EN + ZH) SELF-INTRO STUDIO CORE (v4.2 Part 1)
-// - Dedicated Top-Nav Page (#page-selfintro)
-// - Penguin Theme STRICTLY OFF by default (data-penguin="off")
-// - Bilingual English & Chinese (Cantonese / Putonghua) Tokenization & Sync
-// - Powered by gemini-4-carbon for Target-School Script Refinement & Sound Grading
+// S1 INTERVIEW PREP · BILINGUAL SELF-INTRO CORE + MULTI-SCHOOL SLOTS A/B/C (v4.3)
+// - Dedicated Top-Nav Page (#page-selfintro), Penguin Theme OFF by default
+// - Base Script + 2 First-Round Target-School Slots (中學 A / B) for EN & ZH
 // ============================================================================
 (function (W) {
   "use strict";
 
-  var PENGUIN_KEY = "hcy_s1_penguin_theme_v4"; // defaults to 'off'
+  var PENGUIN_KEY = "hcy_s1_penguin_theme_v4";
   var SFX_KEY = "hcy_s1_si_sfx_v4";
-  var LOCAL_SI_PREFIX = "hcy_s1_selfintro_bilingual_v42_";
+  var LOCAL_SI_PREFIX = "hcy_s1_selfintro_v43_";
+  var SLOT_KEYS = ["A", "B"];
 
   var QUOTES = [
     { jp: "ちゃんと練習してえら〜い！💮", en: "Practising your self-introduction aloud builds calm, natural interview confidence!", zh: "每天開口朗讀一次自我介紹，面試入場自然淡定有自信！" },
     { jp: "いこ〜♪ 🍀", en: "Take a gentle breath, smile at the interviewers, and let your real strengths shine!", zh: "微笑望實考官、語速不急不徐，真誠分享你的成長故事！" },
     { jp: "応援してるよー！📣", en: "Every red word you polish turns into a crisp green highlight on interview day!", zh: "每練好一個紅字發音，面試當日咬字就更清晰亮麗！" },
-    { jp: "すご〜い！✨", en: "Tailoring your closing sentences to your dream school makes interviewers remember you!", zh: "將個人強項自然扣連心儀中學校風，最能令考官留下深刻印象！" },
+    { jp: "すご〜い！✨", en: "Switching cleanly between School A and School B endings makes both first-round interviews feel tailor-made!", zh: "按自行分配報考嘅「中學 A / 中學 B」切換專屬結尾扣連，令兩間心儀中學考官都倍感誠意！" },
     { jp: "いいことがあるおまじない〜🪄", en: "Eye contact, clear endings, and a warm smile — you are ready!", zh: "眼神接觸、咬字清晰、笑容親切，你已經準備就緒！" }
   ];
 
@@ -50,27 +49,48 @@
     "校訓品格・關愛與服務精神"
   ];
 
-  function makeLangSlot() {
-    return { scriptText: "", backupScript: "", tokens: [], redWords: [], totalReads: 0, lastAccPct: 0, coachNote: "", polishResult: null };
+  function makeLangData() {
+    return { scriptText: "", tokens: [], redWords: [], totalReads: 0, lastAccPct: 0, coachNote: "", polishMeta: null };
+  }
+
+  function makeSchoolSlots() {
+    return {
+      A: { schoolName: "", focusTags: [FOCUS_TAGS[0]], en: makeLangData(), zh: makeLangData() },
+      B: { schoolName: "", focusTags: [FOCUS_TAGS[1]], en: makeLangData(), zh: makeLangData() }
+    };
   }
 
   var si = {
-    lang: "en",         // 'en' | 'zh'
-    zhDialect: "yue",   // 'yue' (Cantonese) | 'cmn' (Putonghua)
-    tab: "read",        // 'read' | 'polish' | 'edit' | 'red' | 'stamps'
-    penguinOn: localStorage.getItem(PENGUIN_KEY) === "on", // STRICTLY FALSE BY DEFAULT!
+    lang: "en",
+    zhDialect: "yue",
+    tab: "read",
+    activeSlot: "base",   // 'base' | 'A' | 'B'
+    polishSlot: "A",      // 'A' | 'B'
+    penguinOn: localStorage.getItem(PENGUIN_KEY) === "on",
     sfxOn: localStorage.getItem(SFX_KEY) !== "off",
-    targetSchool: "",
-    selectedFocus: ["全英學術與自主學習 (EMI & Self-Directed Learning)"],
-    en: makeLangSlot(),
-    zh: makeLangSlot(),
+    base: { en: makeLangData(), zh: makeLangData() },
+    schoolSlots: makeSchoolSlots(),
     stampsByDate: {},
     lastReadDate: "",
     quoteIdx: 0,
     recMode: null
   };
 
-  function curSlot() { return si.lang === "zh" ? si.zh : si.en; }
+  function getSlotData(slotKey, langKey) {
+    var lk = langKey === "zh" ? "zh" : "en";
+    if (slotKey === "A" || slotKey === "B") return si.schoolSlots[slotKey][lk];
+    return si.base[lk];
+  }
+  function curSlot() { return getSlotData(si.activeSlot, si.lang); }
+  function shortSchool(name) {
+    var s = String(name || "").trim();
+    return s ? s.split(" (")[0].slice(0, 14) : "";
+  }
+  function slotLabel(slotKey) {
+    if (slotKey === "base") return "📌 通用原稿";
+    var sn = shortSchool(si.schoolSlots[slotKey] && si.schoolSlots[slotKey].schoolName);
+    return "🏫 中學 " + slotKey + (sn ? ("：" + sn) : "（未設定）");
+  }
 
   function esc(s) {
     return String(s === null || s === undefined ? "" : s)
@@ -123,35 +143,24 @@
     playChime("word");
   }
 
-  function tokenizeSlot(langKey) {
-    var slot = langKey === "zh" ? si.zh : si.en;
+  function tokenizeData(slotObj, langKey) {
     var prevMap = {};
-    (slot.tokens || []).forEach(function (t) { if (t.isWord) prevMap[t.clean] = { status: t.status, tip: t.tip }; });
-    var redCharOrWord = {};
-    (slot.redWords || []).forEach(function (rw) {
+    (slotObj.tokens || []).forEach(function (t) { if (t.isWord) prevMap[t.clean] = { status: t.status, tip: t.tip }; });
+    var redLookup = {};
+    (slotObj.redWords || []).forEach(function (rw) {
       var w = String(typeof rw === "string" ? rw : (rw.word || "")).trim();
       var tp = (typeof rw === "object" && rw.tip) ? rw.tip : "";
       if (!w) return;
-      if (langKey === "zh") {
-        Array.from(w).forEach(function (ch) { if (/[\u3400-\u9FFF]/.test(ch)) redCharOrWord[ch] = tp; });
-      } else {
-        redCharOrWord[w.toLowerCase()] = tp;
-      }
+      if (langKey === "zh") Array.from(w).forEach(function (ch) { if (/[\u3400-\u9FFF]/.test(ch)) redLookup[ch] = tp; });
+      else redLookup[w.toLowerCase()] = tp;
     });
-
-    var text = String(slot.scriptText || "");
-    var out = [];
+    var text = String(slotObj.scriptText || ""), out = [];
     if (langKey === "zh") {
-      var zParts = text.match(/[\u3400-\u9FFF]|[A-Za-z0-9]+|\s+|[^\u3400-\u9FFFA-Za-z0-9\s]+/g) || [];
-      zParts.forEach(function (seg) {
+      (text.match(/[\u3400-\u9FFF]|[A-Za-z0-9]+|\s+|[^\u3400-\u9FFFA-Za-z0-9\s]+/g) || []).forEach(function (seg) {
         if (/^[\u3400-\u9FFF]$/.test(seg) || /^[A-Za-z0-9]+$/.test(seg)) {
           var ck = /^[A-Za-z0-9]+$/.test(seg) ? seg.toLowerCase() : seg;
-          var st = redCharOrWord.hasOwnProperty(ck) ? "red" : (prevMap[ck] ? prevMap[ck].status : "neutral");
-          var tp = redCharOrWord[ck] || (prevMap[ck] ? prevMap[ck].tip : "");
-          out.push({ raw: seg, clean: ck, isWord: true, isZh: /^[\u3400-\u9FFF]$/.test(seg), status: st, tip: tp });
-        } else {
-          out.push({ raw: seg, clean: "", isWord: false, isZh: false, status: "neutral", tip: "" });
-        }
+          out.push({ raw: seg, clean: ck, isWord: true, isZh: /^[\u3400-\u9FFF]$/.test(seg), status: redLookup.hasOwnProperty(ck) ? "red" : (prevMap[ck] ? prevMap[ck].status : "neutral"), tip: redLookup[ck] || (prevMap[ck] ? prevMap[ck].tip : "") });
+        } else out.push({ raw: seg, clean: "", isWord: false, isZh: false, status: "neutral", tip: "" });
       });
     } else {
       text.split(/(\s+)/).forEach(function (seg) {
@@ -159,46 +168,88 @@
         if (/^\s+$/.test(seg)) { out.push({ raw: seg, clean: "", isWord: false, status: "neutral", tip: "" }); return; }
         var cl = seg.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, "").toLowerCase();
         if (!cl) out.push({ raw: seg, clean: "", isWord: false, status: "neutral", tip: "" });
-        else {
-          var st2 = redCharOrWord.hasOwnProperty(cl) ? "red" : (prevMap[cl] ? prevMap[cl].status : "neutral");
-          var tp2 = redCharOrWord[cl] || (prevMap[cl] ? prevMap[cl].tip : "");
-          out.push({ raw: seg, clean: cl, isWord: true, status: st2, tip: tp2 });
-        }
+        else out.push({ raw: seg, clean: cl, isWord: true, status: redLookup.hasOwnProperty(cl) ? "red" : (prevMap[cl] ? prevMap[cl].status : "neutral"), tip: redLookup[cl] || (prevMap[cl] ? prevMap[cl].tip : "") });
       });
     }
-    slot.tokens = out;
+    slotObj.tokens = out;
+  }
+
+  function tokenizeAll() {
+    ["en", "zh"].forEach(function (lk) {
+      tokenizeData(si.base[lk], lk);
+      SLOT_KEYS.forEach(function (sk) { tokenizeData(si.schoolSlots[sk][lk], lk); });
+    });
+  }
+
+  function packLang(d) {
+    return { scriptText: d.scriptText || "", redWords: d.redWords || [], totalReads: d.totalReads || 0, lastAccPct: d.lastAccPct || 0, polishMeta: d.polishMeta || null };
+  }
+  function unpackLang(src, dst) {
+    if (!src) return;
+    dst.scriptText = String(src.scriptText || src.script || "");
+    dst.redWords = Array.isArray(src.redWords) ? src.redWords.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; }) : [];
+    dst.totalReads = Number(src.totalReads || 0);
+    dst.lastAccPct = Number(src.lastAccPct || 0);
+    dst.polishMeta = src.polishMeta || null;
+  }
+
+  function serializeSchoolSlots() {
+    var out = { activeSlot: si.activeSlot, polishSlot: si.polishSlot };
+    SLOT_KEYS.forEach(function (sk) {
+      var s = si.schoolSlots[sk];
+      out[sk] = { schoolName: s.schoolName || "", focusTags: s.focusTags || [FOCUS_TAGS[0]], en: packLang(s.en), zh: packLang(s.zh) };
+    });
+    return out;
+  }
+
+  function hydrateSchoolSlots(raw) {
+    if (!raw || typeof raw !== "object") return;
+    if (raw.activeSlot && /^(base|A|B)$/.test(raw.activeSlot)) si.activeSlot = raw.activeSlot;
+    if (raw.polishSlot && /^(A|B)$/.test(raw.polishSlot)) si.polishSlot = raw.polishSlot;
+    SLOT_KEYS.forEach(function (sk) {
+      var incoming = raw[sk];
+      if (!incoming) return;
+      si.schoolSlots[sk].schoolName = String(incoming.schoolName || si.schoolSlots[sk].schoolName || "");
+      if (Array.isArray(incoming.focusTags) && incoming.focusTags.length) si.schoolSlots[sk].focusTags = incoming.focusTags;
+      unpackLang(incoming.en, si.schoolSlots[sk].en);
+      unpackLang(incoming.zh, si.schoolSlots[sk].zh);
+    });
+  }
+
+  function totalReadsLang(lk) {
+    var sum = Number(si.base[lk].totalReads || 0);
+    SLOT_KEYS.forEach(function (sk) { sum += Number(si.schoolSlots[sk][lk].totalReads || 0); });
+    return sum;
+  }
+  function bestAccLang(lk) {
+    var best = Number(si.base[lk].lastAccPct || 0);
+    SLOT_KEYS.forEach(function (sk) { best = Math.max(best, Number(si.schoolSlots[sk][lk].lastAccPct || 0)); });
+    return best;
   }
 
   function saveLocal() {
     try {
       localStorage.setItem(currentUserKey(), JSON.stringify({
-        targetSchool: si.targetSchool, zhDialect: si.zhDialect,
-        stampsByDate: si.stampsByDate, lastReadDate: si.lastReadDate,
-        en: { scriptText: si.en.scriptText, backupScript: si.en.backupScript, redWords: si.en.redWords, totalReads: si.en.totalReads, lastAccPct: si.en.lastAccPct },
-        zh: { scriptText: si.zh.scriptText, backupScript: si.zh.backupScript, redWords: si.zh.redWords, totalReads: si.zh.totalReads, lastAccPct: si.zh.lastAccPct }
+        zhDialect: si.zhDialect, stampsByDate: si.stampsByDate, lastReadDate: si.lastReadDate,
+        base: { en: packLang(si.base.en), zh: packLang(si.base.zh) },
+        schoolSlots: serializeSchoolSlots()
       }));
     } catch (_) {}
   }
 
   function loadLocal() {
-    si.en = makeLangSlot(); si.zh = makeLangSlot(); si.stampsByDate = {}; si.targetSchool = "";
+    si.base = { en: makeLangData(), zh: makeLangData() };
+    si.schoolSlots = makeSchoolSlots();
+    si.activeSlot = "base"; si.polishSlot = "A"; si.stampsByDate = {}; si.lastReadDate = "";
     try {
       var d = JSON.parse(localStorage.getItem(currentUserKey()) || "{}");
-      si.targetSchool = String(d.targetSchool || "");
       si.zhDialect = d.zhDialect === "cmn" ? "cmn" : "yue";
       si.stampsByDate = (d.stampsByDate && typeof d.stampsByDate === "object") ? d.stampsByDate : {};
       si.lastReadDate = String(d.lastReadDate || "");
-      ["en", "zh"].forEach(function (k) {
-        if (d[k]) {
-          si[k].scriptText = String(d[k].scriptText || "");
-          si[k].backupScript = String(d[k].backupScript || "");
-          si[k].redWords = Array.isArray(d[k].redWords) ? d[k].redWords : [];
-          si[k].totalReads = Number(d[k].totalReads || 0);
-          si[k].lastAccPct = Number(d[k].lastAccPct || 0);
-        }
-      });
+      if (d.base) { unpackLang(d.base.en, si.base.en); unpackLang(d.base.zh, si.base.zh); }
+      hydrateSchoolSlots(d.schoolSlots);
     } catch (_) {}
-    tokenizeSlot("en"); tokenizeSlot("zh");
+    tokenizeAll();
   }
 
   async function syncFromCloud() {
@@ -210,18 +261,19 @@
       var res = await W.S1UpgradeCore_.apiPost({ action: "s1_self_intro_load", token: sess.token });
       if (res && res.ok && res.found && res.profile) {
         var p = res.profile;
-        if (p.scriptEn) si.en.scriptText = p.scriptEn;
-        if (p.scriptZh) si.zh.scriptText = p.scriptZh;
-        if (p.targetSchool) si.targetSchool = p.targetSchool;
-        if (Array.isArray(p.redWordsEn) && p.redWordsEn.length) si.en.redWords = p.redWordsEn.map(function (x) { return typeof x === "string" ? { word: x, tip: "Focus on crisp ending & vowel clarity." } : x; });
-        if (Array.isArray(p.redWordsZh) && p.redWordsZh.length) si.zh.redWords = p.redWordsZh.map(function (x) { return typeof x === "string" ? { word: x, tip: "注意咬字清晰，避免懶音。" } : x; });
-        si.en.totalReads = Math.max(si.en.totalReads, Number(p.totalReadsEn || 0));
-        si.zh.totalReads = Math.max(si.zh.totalReads, Number(p.totalReadsZh || 0));
-        si.en.lastAccPct = Number(p.accEnPct || si.en.lastAccPct || 0);
-        si.zh.lastAccPct = Number(p.accZhPct || si.zh.lastAccPct || 0);
+        if (p.scriptEn) si.base.en.scriptText = p.scriptEn;
+        if (p.scriptZh) si.base.zh.scriptText = p.scriptZh;
+        if (Array.isArray(p.redWordsEn) && p.redWordsEn.length) si.base.en.redWords = p.redWordsEn.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; });
+        if (Array.isArray(p.redWordsZh) && p.redWordsZh.length) si.base.zh.redWords = p.redWordsZh.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; });
+        si.base.en.totalReads = Math.max(si.base.en.totalReads, Number(p.totalReadsEn || 0));
+        si.base.zh.totalReads = Math.max(si.base.zh.totalReads, Number(p.totalReadsZh || 0));
+        si.base.en.lastAccPct = Number(p.accEnPct || si.base.en.lastAccPct || 0);
+        si.base.zh.lastAccPct = Number(p.accZhPct || si.base.zh.lastAccPct || 0);
+        if (p.schoolSlots && typeof p.schoolSlots === "object") hydrateSchoolSlots(p.schoolSlots);
+        else if (p.targetSchool && !si.schoolSlots.A.schoolName) si.schoolSlots.A.schoolName = p.targetSchool;
         si.stampsByDate = Object.assign({}, si.stampsByDate, p.stampsByDate || {});
         si.lastReadDate = p.lastReadDate || si.lastReadDate;
-        tokenizeSlot("en"); tokenizeSlot("zh");
+        tokenizeAll();
         saveLocal();
         renderAll();
       }
@@ -237,34 +289,31 @@
         action: "s1_self_intro_save",
         token: sess.token,
         eventType: eventType,
-        scriptEn: si.en.scriptText,
-        scriptZh: si.zh.scriptText,
-        targetSchool: si.targetSchool,
-        totalReadsEn: si.en.totalReads,
-        totalReadsZh: si.zh.totalReads,
+        scriptEn: si.base.en.scriptText,
+        scriptZh: si.base.zh.scriptText,
+        schoolSlots: serializeSchoolSlots(),
+        totalReadsEn: totalReadsLang("en"),
+        totalReadsZh: totalReadsLang("zh"),
         lastReadDate: si.lastReadDate,
-        accEnPct: si.en.lastAccPct,
-        accZhPct: si.zh.lastAccPct,
+        accEnPct: bestAccLang("en"),
+        accZhPct: bestAccLang("zh"),
         greenCount: greenCnt || 0,
-        redWordsEn: si.en.redWords,
-        redWordsZh: si.zh.redWords,
+        redWordsEn: curSlot() && si.lang === "en" ? curSlot().redWords : si.base.en.redWords,
+        redWordsZh: curSlot() && si.lang === "zh" ? curSlot().redWords : si.base.zh.redWords,
         stampsByDate: si.stampsByDate
       });
     } catch (_) {}
   }
 
   function activeTier() {
-    var cnt = Object.keys(si.stampsByDate || {}).length;
-    var pick = TIERS[0];
+    var cnt = Object.keys(si.stampsByDate || {}).length, pick = TIERS[0];
     TIERS.forEach(function (t) { if (cnt >= t.min) pick = t; });
     return pick;
   }
 
   function renderHeroQuote() {
     var q = QUOTES[si.quoteIdx % QUOTES.length];
-    var jpEl = document.getElementById("s1-si-qjp");
-    var enEl = document.getElementById("s1-si-qen");
-    var acEl = document.getElementById("s1-si-acad-q");
+    var jpEl = document.getElementById("s1-si-qjp"), enEl = document.getElementById("s1-si-qen"), acEl = document.getElementById("s1-si-acad-q");
     var txt = si.lang === "zh" ? q.zh : q.en;
     if (jpEl) jpEl.textContent = "「" + q.jp + "」";
     if (enEl) enEl.textContent = txt;
@@ -273,11 +322,14 @@
 
   var renderAll = function () {};
   W.S1SelfIntroCore_ = {
-    si: si, curSlot: curSlot, esc: esc, todayHkt: todayHkt,
+    si: si, SLOT_KEYS: SLOT_KEYS, getSlotData: getSlotData, curSlot: curSlot,
+    shortSchool: shortSchool, slotLabel: slotLabel,
+    totalReadsLang: totalReadsLang, bestAccLang: bestAccLang,
+    esc: esc, todayHkt: todayHkt,
     QUOTES: QUOTES, TIERS: TIERS, SCHOOL_PRESETS: SCHOOL_PRESETS, FOCUS_TAGS: FOCUS_TAGS,
     PENGUIN_KEY: PENGUIN_KEY, SFX_KEY: SFX_KEY,
     playChime: playChime, playPenguinCheer: playPenguinCheer,
-    tokenizeSlot: tokenizeSlot, saveLocal: saveLocal,
+    tokenizeData: tokenizeData, tokenizeAll: tokenizeAll, saveLocal: saveLocal,
     syncFromCloud: syncFromCloud, pushToCloud: pushToCloud,
     activeTier: activeTier, renderHeroQuote: renderHeroQuote,
     setRenderAll: function (fn) { renderAll = fn; }
