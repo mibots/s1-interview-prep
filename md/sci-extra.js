@@ -38,25 +38,85 @@
     },
 
     "sci-chem-3": {
-      cap: "酸鹼值與石蕊試紙變色 pH Scale & Litmus Test",
-      svg: svg(560, 205,
-        t(280, 22, "pH 值標度 (pH Scale 0–14)", { s: 14, w: 700, c: "#0f172a" }) +
-        rect(30, 38, 210, 36, "#ef4444", "#b91c1c", 6) +
-        t(135, 62, "酸性 Acid (pH 0–6)", { s: 13, w: 700, c: "#fff" }) +
-        rect(244, 38, 72, 36, "#22c55e", "#15803d", 6) +
-        t(280, 62, "中性 7", { s: 13, w: 700, c: "#fff" }) +
-        rect(320, 38, 210, 36, "#3b82f6", "#1d4ed8", 6) +
-        t(425, 62, "鹼性 Alkali (pH 8–14)", { s: 13, w: 700, c: "#fff" }) +
-        t(55, 92, "例如：檸檬汁、醋", { s: 12, a: "start", c: "#991b1b" }) +
-        t(280, 92, "純水", { s: 12, c: "#166534" }) +
-        t(505, 92, "例如：肥皂水、漂白水", { s: 12, a: "end", c: "#1e40af" }) +
-        rect(30, 112, 500, 74, "#f8fafc", "#cbd5e1", 8) +
-        t(280, 134, "石蕊試紙測試 Litmus Paper Test（切勿品嚐！）", { s: 13, w: 700, c: "#334155" }) +
-        rect(55, 146, 185, 28, "#fee2e2", "#ef4444", 5) +
-        t(147, 165, "藍試紙 → 紅（酸性）", { s: 12, w: 700, c: "#b91c1c" }) +
-        rect(320, 146, 185, 28, "#dbeafe", "#3b82f6", 5) +
-        t(412, 165, "紅試紙 → 藍（鹼性）", { s: 12, w: 700, c: "#1d4ed8" })
-      )
+      cap: "酸鹼值標度 (pH 0–14) 與石蕊試紙測試 pH Scale & Litmus Test",
+      svg: (() => {
+        const phColors = [
+          "#c0392b", "#e74c3c", "#e67e22", "#f39c12", "#f1c40f",
+          "#d4e157", "#8bc34a", "#2ecc71", "#26a69a", "#00bcd4",
+          "#2196f3", "#3f51b5", "#5e35b1", "#7b1fa2", "#4a148c"
+        ];
+        const cellW = 38, startX = 35, barY = 78, barH = 44;
+        const blocks = phColors.map((c, i) => {
+          const x = startX + i * cellW;
+          const textColor = (i >= 4 && i <= 6) ? "#1e293b" : "#ffffff";
+          return rect(x, barY, cellW - 2, barH, c, "none", 5) +
+            t(x + (cellW - 2) / 2, barY + 28, String(i), { s: 15, w: 800, c: textColor });
+        }).join("");
+
+        const examples = [
+          { ph: 1, y: 154, dx: -14, zh: "胃酸", en: "Stomach acid", c: "#b91c1c" },
+          { ph: 2, y: 194, dx: 0, zh: "檸檬汁", en: "Lemon", c: "#c2410c" },
+          { ph: 3, y: 154, dx: 12, zh: "白醋", en: "Vinegar", c: "#b45309" },
+          { ph: 7, y: 162, dx: 0, zh: "純水", en: "Pure water", c: "#15803d" },
+          { ph: 10, y: 154, dx: 0, zh: "肥皂水", en: "Soap", c: "#1d4ed8" },
+          { ph: 13, y: 194, dx: 0, zh: "漂白水", en: "Bleach", c: "#6b21a8" }
+        ];
+        const exMarks = examples.map(ex => {
+          const cx = startX + ex.ph * cellW + (cellW - 2) / 2;
+          return line(cx, barY + barH + 3, cx, ex.y - 16, ex.c, 2) +
+            `<circle cx="${cx}" cy="${barY + barH + 3}" r="3.5" fill="${ex.c}"/>` +
+            t(cx + ex.dx, ex.y, ex.zh, { s: 12, w: 700, c: ex.c }) +
+            t(cx + ex.dx, ex.y + 14, ex.en, { s: 10, w: 500, c: "#475569" });
+        }).join("");
+
+        // Litmus paper strip helper
+        const strip = (x, y, fill, stroke, lbl) =>
+          rect(x, y, 52, 22, fill, stroke, 3) +
+          t(x + 26, y + 15, lbl, { s: 10, w: 700, c: "#fff" });
+
+        return svg(640, 310,
+          // Title
+          t(320, 24, "pH 值標度 (pH Scale 0–14)", { s: 17, w: 800, c: "#0f172a" }) +
+
+          // Region brackets above bar
+          rect(startX, 38, cellW * 7 - 2, 28, "#fee2e2", "#ef4444", 6) +
+          t(startX + (cellW * 7 - 2) / 2, 57, "← 越左越酸　酸性 Acid (0–6)", { s: 13, w: 700, c: "#b91c1c" }) +
+
+          rect(startX + cellW * 7, 38, cellW - 2, 28, "#dcfce7", "#16a34a", 6) +
+          t(startX + cellW * 7 + (cellW - 2) / 2, 57, "中性", { s: 12, w: 700, c: "#15803d" }) +
+
+          rect(startX + cellW * 8, 38, cellW * 7 - 2, 28, "#ede9fe", "#7c3aed", 6) +
+          t(startX + cellW * 8 + (cellW * 7 - 2) / 2, 57, "鹼性 Alkali (8–14)　越右越鹼 →", { s: 13, w: 700, c: "#5b21b6" }) +
+
+          // 15 colour blocks
+          blocks +
+
+          // Example markers
+          exMarks +
+
+          // Litmus test card
+          rect(25, 222, 590, 76, "#f8fafc", "#cbd5e1", 10) +
+          t(320, 244, "石蕊試紙測試 Litmus Paper Test（切勿品嚐！）", { s: 13, w: 800, c: "#1e293b" }) +
+
+          // Acid litmus
+          rect(42, 254, 185, 34, "#fff", "#fca5a5", 6) +
+          strip(50, 260, "#3b82f6", "#1d4ed8", "藍試紙") +
+          t(118, 276, "→", { s: 16, w: 800, c: "#b91c1c" }) +
+          strip(134, 260, "#ef4444", "#b91c1c", "變紅") +
+          t(206, 275, "酸性", { s: 12, w: 700, c: "#b91c1c" }) +
+
+          // Neutral note
+          rect(237, 254, 166, 34, "#fff", "#86efac", 6) +
+          t(320, 275, "中性：紅藍試紙皆不變色", { s: 11, w: 700, c: "#15803d" }) +
+
+          // Alkali litmus
+          rect(413, 254, 185, 34, "#fff", "#c4b5fd", 6) +
+          strip(421, 260, "#ef4444", "#b91c1c", "紅試紙") +
+          t(489, 276, "→", { s: 16, w: 800, c: "#1d4ed8" }) +
+          strip(505, 260, "#3b82f6", "#1d4ed8", "變藍") +
+          t(577, 275, "鹼性", { s: 12, w: 700, c: "#1d4ed8" })
+        );
+      })()
     },
 
     "sci-chem-4": {
