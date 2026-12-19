@@ -3559,28 +3559,56 @@
       };
     }
 
+    let ttsSeq = 0;
+    let ukFallbackAudioEl = null;
+
+    function playUkWordAudioFallback(wordText, rateVal) {
+      const clean = String(wordText || "").trim().replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, "");
+      if (!clean || clean.split(/\s+/).length > 3) return false;
+      try {
+        if (navigator.audioSession) {
+          try { navigator.audioSession.type = "playback"; } catch (_) {}
+        }
+        if (!ukFallbackAudioEl) {
+          ukFallbackAudioEl = new Audio();
+          ukFallbackAudioEl.playsInline = true;
+        }
+        ukFallbackAudioEl.pause();
+        ukFallbackAudioEl.src = "https://dict.youdao.com/dictvoice?type=1&audio=" + encodeURIComponent(clean);
+        ukFallbackAudioEl.playbackRate = Math.max(0.6, Math.min(1.15, rateVal || 0.88));
+        const p = ukFallbackAudioEl.play();
+        if (p && p.catch) p.catch(() => {});
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function pickEnglishVoices() {
-      const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices() || []);
+      const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : []);
       const gbVoices = voices.filter(v =>
-        (v.lang && v.lang.toLowerCase().replace("_", "-") === "en-gb") ||
+        (v.lang && /en[-_]GB/i.test(v.lang)) ||
         /\b(uk|british|england|great britain)\b/i.test(v.name)
       );
-      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+      const enVoices = voices.filter(v => v.lang && /^en/i.test(v.lang));
 
-      const femaleRegex = /female|kate|serena|libby|sonia|hazel|susan|martha|fiona|amy|emma|olivia|victoria|samantha|karen|jenny|aria|zira|moira|tessa|ava|allison|natasha|joanna|salli|kendra|kimberly|maisie|mia|clara/i;
-      const maleRegex = /\bmale\b|daniel|ryan|george|oliver|arthur|alfie|thomas|harry|guy|mark|david|brian|matthew|joey|justin|stephen|andrew|christopher|eric|roger|liam|william/i;
+      const femaleRegex = /kate|serena|martha|libby|sonia|hazel|susan|fiona|amy|emma|olivia|victoria|samantha|karen|jenny|aria|zira|moira|tessa|ava|allison|natasha|joanna|salli|kendra|kimberly|maisie|mia|clara|female/i;
+      const maleRegex = /daniel|oliver|arthur|alfie|ryan|george|thomas|harry|guy|mark|david|brian|matthew|joey|justin|stephen|andrew|christopher|eric|roger|liam|william|\bmale\b/i;
 
-      // Question: strictly prefer en-GB male -> en-GB non-female -> any en male -> fallback
+      // Question: en-GB male (prioritise Daniel / Oliver / Google UK) -> en-GB non-female -> any en male -> fallback
       const questionVoice =
+        gbVoices.find(v => /Daniel|Oliver/i.test(v.name)) ||
         gbVoices.find(v => maleRegex.test(v.name)) ||
+        gbVoices.find(v => /Google/i.test(v.name) && !femaleRegex.test(v.name)) ||
         gbVoices.find(v => !femaleRegex.test(v.name)) ||
         enVoices.find(v => maleRegex.test(v.name)) ||
         gbVoices[0] ||
         enVoices[0] ||
         null;
 
-      // Answer: strictly prefer en-GB female -> any en female -> en-GB non-male -> fallback
+      // Answer: en-GB female (prioritise Kate / Serena / Martha / Google UK) -> any en female -> en-GB non-male -> fallback
       const answerVoice =
+        gbVoices.find(v => /Kate|Serena|Martha/i.test(v.name) && v !== questionVoice) ||
         gbVoices.find(v => femaleRegex.test(v.name) && v !== questionVoice) ||
         gbVoices.find(v => femaleRegex.test(v.name)) ||
         enVoices.find(v => femaleRegex.test(v.name)) ||
@@ -3590,7 +3618,7 @@
         enVoices[0] ||
         null;
 
-      return { questionVoice, answerVoice, maleRegex, femaleRegex };
+      return { questionVoice, answerVoice };
     }
 
     function setTtsRate(rate, btnEl) {
@@ -3603,12 +3631,7 @@
     }
 
     function speakText(text, role, isMath) {
-      if (!("speechSynthesis" in window)) {
-        alert("此瀏覽器暫不支援語音朗讀功能。");
-        return;
-      }
-      window.speechSynthesis.cancel();
-      let cleanText = text
+      let cleanText = String(text || "")
         .replace(/【|】|•/g, " ")
         .replace(/→/g, ", then ")
         .replace(/\+/g, " plus ")
@@ -3632,27 +3655,84 @@
       }
 
       cleanText = cleanText.replace(/\s+/g, " ").trim();
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      utter.lang = "en-GB";
-      utter.rate = state.ttsRate || 0.72;
+      if (!cleanText) return;
 
-      const { questionVoice, answerVoice, maleRegex, femaleRegex } = pickEnglishVoices();
-      if (role === "answer") {
-        if (answerVoice) utter.voice = answerVoice;
-        const isConfirmedFemale = answerVoice && femaleRegex.test(answerVoice.name);
-        utter.pitch = isConfirmedFemale ? 1.05 : 1.22;
-      } else {
-        if (questionVoice) utter.voice = questionVoice;
-        const isConfirmedMale = questionVoice && maleRegex.test(questionVoice.name);
-        utter.pitch = isConfirmedMale ? 0.96 : 0.82;
+      const rateVal = state.ttsRate || 0.72;
+      const wordCnt = cleanText.split(/\s+/).filter(Boolean).length || 1;
+
+      if (navigator.audioSession) {
+        try { navigator.audioSession.type = "playback"; } catch (_) {}
       }
 
-      window.speechSynthesis.speak(utter);
+      if (!("speechSynthesis" in window)) {
+        if (!playUkWordAudioFallback(cleanText, rateVal)) {
+          alert("此瀏覽器暫不支援語音朗讀功能。");
+        }
+        return;
+      }
+
+      const mySeq = ++ttsSeq;
+      if (ukFallbackAudioEl) {
+        try { ukFallbackAudioEl.pause(); } catch (_) {}
+      }
+      const wasBusy = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+      if (wasBusy) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (_) {}
+
+      const launchUtterance = () => {
+        if (mySeq !== ttsSeq) return;
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.lang = "en-GB";
+        utter.rate = rateVal;
+        utter.pitch = 1.0;
+
+        const { questionVoice, answerVoice } = pickEnglishVoices();
+        utter.voice = role === "answer" ? (answerVoice || questionVoice) : (questionVoice || answerVoice);
+
+        let started = false;
+        let startWatchdog = null;
+        utter.onstart = () => {
+          started = true;
+          if (startWatchdog) { clearTimeout(startWatchdog); startWatchdog = null; }
+        };
+        utter.onerror = () => {
+          if (!started && wordCnt <= 3) {
+            if (startWatchdog) { clearTimeout(startWatchdog); startWatchdog = null; }
+            playUkWordAudioFallback(cleanText, rateVal);
+          }
+        };
+
+        if (wordCnt <= 3) {
+          startWatchdog = setTimeout(() => {
+            if (!started && mySeq === ttsSeq) {
+              try { window.speechSynthesis.cancel(); } catch (_) {}
+              playUkWordAudioFallback(cleanText, rateVal);
+            }
+          }, 450);
+        }
+
+        try {
+          window.speechSynthesis.speak(utter);
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        } catch (_) {
+          if (wordCnt <= 3) playUkWordAudioFallback(cleanText, rateVal);
+        }
+      };
+
+      // Avoid WebKit same-tick cancel()+speak() race on iPad Safari/Chrome
+      if (wasBusy) setTimeout(launchUtterance, 65);
+      else launchUtterance();
     }
 
     function stopSpeech() {
+      ttsSeq++;
+      if (ukFallbackAudioEl) {
+        try { ukFallbackAudioEl.pause(); } catch (_) {}
+      }
       if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+        try { window.speechSynthesis.cancel(); } catch (_) {}
       }
     }
 
