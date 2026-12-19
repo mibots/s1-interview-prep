@@ -681,6 +681,27 @@
     .diagram-box svg { display: block; margin: 0 auto; }
     .diagram-title { font-weight: 700; font-size: 0.85rem; color: #0369a1; text-align: left; margin-bottom: 0.4rem; }
     .diagram-cap { font-size: 0.85rem; color: #475569; margin-top: 0.4rem; }
+
+    .q-figure { margin: 0.6rem 0 0.4rem; text-align: center; }
+    .q-figure svg { max-width: 460px; width: 100%; height: auto; background:#fff; border:1.5px solid #bae6fd; border-radius: 12px; }
+    .flow { display:flex; flex-direction:column; align-items:stretch; gap:0; margin:0.3rem 0 0.6rem; }
+    .flow-step, .flow-ans { display:flex; gap:0.6rem; align-items:flex-start; padding:0.55rem 0.8rem; border-radius:12px; font-size:0.97rem; line-height:1.55; }
+    .flow-step { background:#f0f9ff; border:1.5px solid #bae6fd; }
+    .flow-ans { background:#ecfdf5; border:2px solid #34d399; font-weight:700; }
+    .flow-n { flex:0 0 auto; width:1.6rem; height:1.6rem; border-radius:50%; background:#0284c7; color:#fff; font-weight:800; font-size:0.85rem; display:flex; align-items:center; justify-content:center; margin-top:0.1rem; }
+    .flow-ans .flow-n { background:#059669; }
+    .flow-t { flex:1; word-break:break-word; }
+    .flow-arrow { text-align:center; color:#38bdf8; font-size:0.8rem; line-height:1.1; padding:0.12rem 0; }
+    .topic-header { display:flex; justify-content:space-between; align-items:center; margin:1.6rem 0 0.6rem; padding:0.6rem 0.9rem; border-radius:12px; background:linear-gradient(90deg,#e0f2fe,#f0f9ff); font-weight:800; color:#075985; }
+    .topic-header small { font-weight:600; color:#0369a1; }
+    .unit-box { border:1.5px solid #bae6fd; border-radius:14px; background:#fff; margin:0.5rem 0; overflow:hidden; }
+    .unit-box > summary { cursor:pointer; list-style:none; padding:0.7rem 0.9rem; display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap; font-weight:700; }
+    .unit-box > summary::-webkit-details-marker { display:none; }
+    .unit-box > summary::before { content:"▶"; font-size:0.75rem; color:#0284c7; transition: transform .15s; }
+    .unit-box[open] > summary::before { transform: rotate(90deg); }
+    .unit-box .u-count { margin-left:auto; font-size:0.82rem; color:#0369a1; font-weight:700; }
+    .unit-body { padding:0.2rem 0.8rem 0.8rem; }
+    .src-note { font-size:0.78rem; color:var(--ink-muted); margin-top:1.2rem; text-align:center; }
     .answer-tip {
       font-size: 0.86rem;
       color: var(--ink-muted);
@@ -1238,7 +1259,7 @@
       <div class="page-banner">
         <div class="page-banner-info">
           <h2>數學面試題庫：小六・中一・中二<br /><span style="font-size:0.82em;font-weight:600;color:var(--ink-muted);">(Mathematics Interview: P6, S1 &amp; S2)</span></h2>
-          <p>中英雙語設計，涵蓋小六鞏固及中一、中二銜接課題。可使用右方語言切換功能，模擬「英文中學 (EMI)」純英文讀題或「雙語對照」溫習。</p>
+          <p>按課題整合小六至中二數學題目，每題都有「逐步圖解」同答案，解題步驟簡潔清晰。可用右方語言切換模擬「英文中學 (EMI)」純英文讀題或雙語溫習。</p>
         </div>
         <div class="progress-pill-box">
           <div class="progress-label">
@@ -1252,6 +1273,7 @@
       </div>
 
       <div class="controls-bar">
+        <div class="filter-group" id="filters-mathlevel"></div>
         <div class="filter-group" id="filters-math"></div>
         <div class="right-controls">
           <div class="lang-switch" role="group" aria-label="語言顯示模式">
@@ -1264,6 +1286,7 @@
       </div>
 
       <div class="questions-list" id="list-math"></div>
+      <p class="src-note">部分題目整合自 SSPA 2027 EngMath（sspa2027lkp.github.io/sspa-2027-engmath），解題步驟已整理為簡潔圖解。</p>
     </section>
 
     <!-- ==================== SCIENCE PAGE ==================== -->
@@ -1368,6 +1391,7 @@
     </section>
   </main>
 
+  <script src="math-bank.js"></script>
   <script>
     // ==================== DATA BANK ====================
     const DATA = {
@@ -2716,6 +2740,23 @@
       ]
     };
 
+    // ===== Math bank integration (P6–S2, grouped by topic) =====
+    const MB = window.MATH_BANK || { topics: [], units: [], items: [] };
+    const MB_UNIT = {}; MB.units.forEach(u => MB_UNIT[u.id] = u);
+    const OLD_UNIT = {
+      "math-p6-1":"P6-02","math-p6-2":"P6-08","math-p6-3":"P6-09","math-s1-1":"S1-01","math-s1-2":"S1-04","math-s1-3":"S1-09",
+      "math-s2-1":"S2-10","math-s2-2":"S2-05","math-s2-3":"S1-13","math-p6-4":"P6-10","math-p6-5":"P6-11","math-p6-6":"P6-07",
+      "math-p6-7":"P6-06","math-s1-4":"S1-02","math-s1-5":"S1-06","math-s1-6":"S1-11","math-s1-7":"S1-08","math-s2-4":"S2-02",
+      "math-s2-5":"S2-08","math-s2-6":"S2-04","math-s1-8":"S1-01","math-s1-10":"S1-02","math-s2-7":"S2-07","math-s2-8":"S2-07",
+      "math-s2-9":"S1-04","math-s1-11":"S1-02","math-s1-12":"S1-02","math-s1-13":"S1-02"
+    };
+    const LVL = { 6: ["P6", "小六 P6"], 7: ["S1", "中一 S1"], 8: ["S2", "中二 S2"] };
+    DATA.math.forEach(q => { q.unitId = OLD_UNIT[q.id]; q.old = true; });
+    MB.items.forEach(b => {
+      const u = MB_UNIT[b.u]; if (!u) return;
+      DATA.math.push({ id: b.i, unitId: b.u, level: LVL[u.g][0], levelBadge: LVL[u.g][1], topic: u.zh, qEn: b.q, qZh: b.z, bank: b });
+    });
+
     // ==================== ACCOUNT & THEME MANAGEMENT ====================
     const ACCOUNTS_KEY = "s1_accounts_db_v1";
     const CURRENT_USER_KEY = "s1_current_user_v1";
@@ -2797,6 +2838,8 @@
     let showTeacherPw = false;
 
     const state = {
+      mathLevel: "全部",
+      openUnits: new Set(),
       currentPage: "home",
       filters: { chinese: "全部", english: "All", math: "全部", science: "全部" },
       search: { chinese: "", english: "", math: "", science: "" },
@@ -3096,7 +3139,19 @@
         practicedIds.add(id);
       }
       savePracticed();
-      renderCurrentLists();
+      const done0 = practicedIds.has(id);
+      const cards = document.querySelectorAll(`[id="card-${id}"]`);
+      if (cards.length) {
+        cards.forEach(c => {
+          c.classList.toggle("practiced", done0);
+          const b = c.querySelector(".check-btn");
+          if (b) { b.classList.toggle("done", done0); b.innerHTML = done0 ? "✓ 已溫習" : "○ 標記已溫習"; }
+        });
+        updateAllProgress();
+        updateMathCounts();
+      } else {
+        renderCurrentLists();
+      }
       const mockBtn = document.querySelector(`#mock-stage .check-btn[data-id="${id}"]`);
       if (mockBtn) {
         const done = practicedIds.has(id);
@@ -3125,7 +3180,8 @@
       const engCats = ["All", ...new Set(DATA.english.map(q => q.category))];
       renderFilterButtons("english", engCats);
 
-      renderFilterButtons("math", ["全部", "小六 P6", "中一 S1", "中二 S2"]);
+      renderFilterButtons("math", ["全部", ...MB.topics.map(t => t.zh)]);
+      document.getElementById("filters-mathlevel").innerHTML = ["全部", "小六 P6", "中一 S1", "中二 S2"].map(l => `<button class="filter-btn ${(state.mathLevel || "全部") === l ? "active" : ""}" onclick="setMathLevel('${l}', this)">${l}</button>`).join("");
 
       const sciCats = ["全部", "物理 Physics", "化學 Chemistry", "生物 Biology", "科學探究 Scientific Inquiry"];
       renderFilterButtons("science", sciCats);
@@ -3317,6 +3373,27 @@
         <text x="85" y="38" text-anchor="middle" font-size="12">華飲 1/3</text><text x="235" y="38" text-anchor="middle" font-size="12">美飲 1/3</text><text x="385" y="38" text-anchor="middle" font-size="12">剩 1/3 = 200 mL</text><text x="240" y="90" text-anchor="middle" font-size="12">全瓶 = 200 × 3 = 600 mL</text>`) }
     };
     delete DIAGRAMS["sci-bio-8"];
+
+    const _bar = (vals, labels, colors, unit) => { const mx = Math.max(...vals.map(Math.abs)); let o = ""; vals.forEach((v, i) => { const h = Math.round(v / mx * 110), x = 40 + i * 110; o += `<rect x="${x}" y="${150 - h}" width="70" height="${h}" fill="${colors[i]}" rx="6"/><text x="${x + 35}" y="${144 - h}" text-anchor="middle" font-weight="700">${unit}${v}</text><text x="${x + 35}" y="170" text-anchor="middle" font-size="12">${labels[i]}</text>`; }); return o; };
+    DIAGRAMS["math-p6-1"] = { cap: "連續折扣：先 8 折，再 9 折 → 共減價 28%", svg: _svg(420, 185, _bar([400, 320, 288], ["原價", "八折後", "再九折後"], ["#93c5fd", "#86efac", "#fcd34d"], "$")) };
+    DIAGRAMS["math-s1-5"] = { cap: "加 25% 再減 20%：價錢回到 $200（基數唔同）", svg: _svg(420, 185, _bar([200, 250, 200], ["原價", "加價 25%", "減價 20%"], ["#93c5fd", "#fca5a5", "#86efac"], "$")) };
+    DIAGRAMS["math-s1-1"] = { cap: "數線：−3 → +8 → −7，最後 −2°C",
+      svg: (() => { const X = v => 40 + (v + 5) * 30; let o = _arr + `<line x1="30" y1="100" x2="410" y2="100" stroke="#334155" stroke-width="2"/>`; for (let v = -5; v <= 8; v++) o += `<line x1="${X(v)}" y1="95" x2="${X(v)}" y2="105" stroke="#334155"/><text x="${X(v)}" y="120" text-anchor="middle" font-size="11">${v}</text>`;
+        o += `<path d="M${X(-3)},95 Q${(X(-3) + X(5)) / 2},35 ${X(5)},95" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#ah)"/><text x="${(X(-3) + X(5)) / 2}" y="45" text-anchor="middle" fill="#16a34a" font-weight="700">+8</text>`;
+        o += `<path d="M${X(5)},105 Q${(X(5) + X(-2)) / 2},175 ${X(-2)},105" fill="none" stroke="#dc2626" stroke-width="3" marker-end="url(#ah)"/><text x="${(X(5) + X(-2)) / 2}" y="168" text-anchor="middle" fill="#dc2626" font-weight="700">−7</text>`;
+        return _svg(430, 190, o); })() };
+    DIAGRAMS["math-p6-2"] = { cap: "平均速率 = 總路程 ÷ 總時間（設單程 6 km）",
+      svg: _svg(440, 150, _arr + `<rect x="20" y="30" width="190" height="34" rx="8" fill="#fde68a"/><text x="115" y="52" text-anchor="middle">上山 6 km ÷ 3 = 2 小時</text><rect x="220" y="30" width="190" height="34" rx="8" fill="#bbf7d0"/><text x="315" y="52" text-anchor="middle">下山 6 km ÷ 6 = 1 小時</text><text x="220" y="105" text-anchor="middle" font-weight="700">12 km ÷ 3 h = 4 km/h（唔係 4.5！）</text>`) };
+    DIAGRAMS["math-s1-4"] = { cap: "LCM：12 的倍數 與 18 的倍數 首次相遇 = 36",
+      svg: _svg(440, 130, `<line x1="20" y1="45" x2="420" y2="45" stroke="#334155"/><line x1="20" y1="95" x2="420" y2="95" stroke="#334155"/>` + [12, 24, 36].map(v => `<circle cx="${20 + v * 10}" cy="45" r="7" fill="#f59e0b"/><text x="${20 + v * 10}" y="30" text-anchor="middle">${v}</text>`).join("") + [18, 36].map(v => `<circle cx="${20 + v * 10}" cy="95" r="7" fill="#3b82f6"/><text x="${20 + v * 10}" y="118" text-anchor="middle">${v}</text>`).join("") + `<text x="395" y="49" font-size="11">每12秒</text><text x="395" y="99" font-size="11">每18秒</text><rect x="368" y="30" width="2" height="80" fill="#dc2626"/><text x="375" y="125" fill="#dc2626" font-weight="700" font-size="12">36 秒同時閃</text>`) };
+    DIAGRAMS["math-p6-5"] = { cap: "平均數 × 次數 = 總分：440 − 340 = 100",
+      svg: _svg(440, 120, `<rect x="20" y="25" width="300" height="34" rx="8" fill="#93c5fd"/><text x="170" y="47" text-anchor="middle">前 4 次：85 × 4 = 340</text><rect x="320" y="25" width="100" height="34" rx="8" fill="#fca5a5"/><text x="370" y="47" text-anchor="middle">第 5 次 = ?</text><text x="220" y="92" text-anchor="middle" font-weight="700">目標 88 × 5 = 440　→　? = 440 − 340 = 100</text>`) };
+    DIAGRAMS["math-s1-2"] = { cap: "連續整數：x、x+1、x+2，和 = 54 → x = 17",
+      svg: _svg(440, 150, [17, 18, 19].map((v, i) => `<rect x="${30 + i * 130}" y="${70 - (i * 12)}" width="100" height="${60 + i * 12}" fill="${["#bfdbfe", "#a7f3d0", "#fde68a"][i]}" rx="6"/><text x="${80 + i * 130}" y="${100 - i * 12}" text-anchor="middle" font-weight="700">${["x", "x+1", "x+2"][i]}</text><text x="${80 + i * 130}" y="${120 - i * 12}" text-anchor="middle">${v}</text>`).join("") + `<text x="220" y="20" text-anchor="middle" font-weight="700">17 + 18 + 19 = 54</text>`) };
+    DIAGRAMS["math-s2-2"] = { cap: "雞兔同籠：頭 10、腳 28 → 雞 6、兔 4",
+      svg: _svg(440, 130, `<text x="20" y="40" font-size="22">🐔 × 6 → 6×2 = 12 隻腳</text><text x="20" y="85" font-size="22">🐇 × 4 → 4×4 = 16 隻腳</text><text x="20" y="120" font-size="13" font-weight="700">頭：6 + 4 = 10　腳：12 + 16 = 28 ✓</text>`) };
+    DIAGRAMS["math-s2-4"] = { cap: "平方差：99² − 1² = (99+1)(99−1) = 100 × 98",
+      svg: _svg(380, 170, `<rect x="30" y="20" width="250" height="100" fill="#bfdbfe" stroke="#1d4ed8"/><text x="155" y="76" text-anchor="middle" font-weight="700" font-size="16">100 × 98 = 9,800</text><text x="155" y="140" text-anchor="middle">長 = a + b = 100</text><text x="295" y="75">闊 = a − b = 98</text>`) };
     function diagramHtml(q) {
       const d = DIAGRAMS[q.id];
       if (!d) return "";
@@ -3361,6 +3438,7 @@
         promptHtml = `
           <div class="q-prompt-zh bilingual-zh">${q.qZh}</div>
           <div class="q-prompt-en bilingual-en">${q.qEn}</div>
+          ${subject === "math" && q.bank && q.bank.v ? `<div class="q-figure">${q.bank.v}</div>` : ""}
         `;
       }
 
@@ -3385,6 +3463,8 @@
           <div class="answer-tip"><strong>${isEngSubject ? "Examiner Tip:" : "面試貼士："}</strong> ${q.tip}</div>
           ${diagramHtml(q)}
         `;
+      } else if (subject === "math") {
+        answerContentHtml = mathAnswerHtml(q);
       } else {
         const sciMathAnswerTts = q.answerEn
           ? `<div class="tts-group" style="margin-bottom:0.6rem;"><button class="tts-btn" onclick="speakText('${q.answerEn.replace(/\n/g, " ").replace(/'/g, "\\'").replace(/"/g, "&quot;")}', 'answer', ${isMathSub})">🔊 Listen to Answer (Female Voice)</button><button class="stop-btn" onclick="stopSpeech()" title="Stop Audio">⏹ Stop</button></div>`
@@ -3436,6 +3516,112 @@
         : (isEng ? "Show Model Answer" : "顯示作答示範");
     }
 
+
+    // ===== Math: clear step-flow diagrams, topic-grouped list =====
+    function mEsc(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function mathFlow(steps, ans, ansLabel, lastIsAns) {
+      let h = '<div class="flow">';
+      const n = steps.length;
+      steps.forEach((t, i) => {
+        const isAns = lastIsAns && i === n - 1 && !ans;
+        h += `<div class="${isAns ? "flow-ans" : "flow-step"}"><span class="flow-n">${isAns ? "✓" : i + 1}</span><div class="flow-t">${mEsc(t)}</div></div>`;
+        if (i < n - 1 || ans) h += '<div class="flow-arrow">▼</div>';
+      });
+      if (ans) h += `<div class="flow-ans"><span class="flow-n">✓</span><div class="flow-t">${ansLabel}${mEsc(ans)}</div></div>`;
+      return h + "</div>";
+    }
+    const _oldParseCache = {};
+    function parseOldMath(text) {
+      const parts = String(text || "").split(/\n*【(?:面試口述示範|口述示範|Oral Script)】\n?/);
+      let main = parts[0];
+      let oral = (parts[1] || "").replace(/【[^】]*】[\s\S]*$/, "").trim();
+      let extra = "";
+      const ex = main.match(/【(?:生活延伸|Science Link)】([\s\S]*)$/);
+      if (ex) { extra = ex[1].trim(); main = main.replace(/【(?:生活延伸|Science Link)】[\s\S]*$/, ""); }
+      main = main.replace(/^\s*【[^】]*】\s*\n?/, "");
+      const lines = main.split("\n").map(l => l.trim().replace(/^(?:[•·\-]|\d+\.)\s*/, "")).filter(Boolean);
+      return { lines, oral: oral.replace(/^[「"]|[」"]$/g, ""), extra };
+    }
+    function mathParts(q) {
+      if (q.bank) {
+        const b = q.bank;
+        const en = b.s.length ? b.s : [b.a];
+        const zh = b.sz.length ? b.sz : en;
+        const skip = en.length === 1 && en[0].trim() === String(b.a).trim();
+        return { zh: skip ? [] : zh, en: skip ? [] : en, ansZh: b.az || b.a, ansEn: b.a, sayEn: b.y, sayZh: b.yz, tts: en.join(". ") + ". " + (b.st || ""), lastIsAns: false };
+      }
+      const c = _oldParseCache[q.id] || (_oldParseCache[q.id] = { zh: parseOldMath(q.answerZh), en: parseOldMath(q.answerEn) });
+      return { zh: c.zh.lines, en: c.en.lines, ansZh: "", ansEn: "", sayEn: c.en.oral, sayZh: c.zh.oral, tts: c.en.lines.join(". "), lastIsAns: true };
+    }
+    function mathAnswerHtml(q) {
+      const m = mathParts(q);
+      const ttsTxt = m.tts.replace(/\n/g, " ").replace(/\\/g, "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+      const ttsBtn = `<div class="tts-group" style="margin-bottom:0.6rem;"><button class="tts-btn" onclick="speakText('${ttsTxt}', 'answer', true)">🔊 Listen to Answer (Female Voice)</button><button class="stop-btn" onclick="stopSpeech()" title="Stop Audio">⏹ Stop</button></div>`;
+      let h = `<div class="bilingual-zh"><div class="answer-section-title">📊 圖解解題（逐步）</div>${mathFlow(m.zh, m.ansZh, "<strong>答案：</strong>", m.lastIsAns)}</div>`;
+      h += `<div class="bilingual-en"><div class="answer-section-title">📊 Step-by-step diagram</div>${ttsBtn}${mathFlow(m.en, m.ansEn, "<strong>Answer: </strong>", m.lastIsAns)}</div>`;
+      if (q.old) {
+        const oral = m.sayZh || m.sayEn;
+        if (oral) h += `<div class="answer-tip"><strong>🎤 面試口述：</strong><span class="bilingual-zh"> ${mEsc(m.sayZh)}</span><span class="bilingual-en"><br>${mEsc(m.sayEn)}</span></div>`;
+        h += `<div class="answer-tip"><strong>解題重點：</strong> ${q.tip}</div>`;
+      } else if (m.sayZh || m.sayEn) {
+        h += `<div class="answer-tip"><strong>🎤 面試口述：</strong><span class="bilingual-zh"> ${mEsc(m.sayZh)}</span><span class="bilingual-en"><br>${mEsc(m.sayEn)}</span></div>`;
+      }
+      h += diagramHtml(q);
+      return h;
+    }
+    function mathItemsFor(unitId, query) {
+      let arr = DATA.math.filter(q => q.unitId === unitId);
+      if (query) {
+        arr = arr.filter(q => {
+          const hay = [q.qZh, q.qEn, q.topic, q.answerZh, q.answerEn, q.bank ? q.bank.s.join(" ") + " " + q.bank.sz.join(" ") + " " + q.bank.a : ""].filter(Boolean).join(" ").toLowerCase();
+          return hay.includes(query);
+        });
+      }
+      return arr.sort((a, b) => (a.old ? 0 : 1) - (b.old ? 0 : 1) || (a.bank && b.bank ? (a.bank.t - b.bank.t || a.id.localeCompare(b.id)) : 0));
+    }
+    function renderMathList(listEl) {
+      const topicSel = state.filters.math || "全部";
+      const lvl = state.mathLevel || "全部";
+      const query = state.search.math;
+      let html = "", total = 0;
+      MB.topics.forEach(t => {
+        if (topicSel !== "全部" && topicSel !== t.zh) return;
+        const units = MB.units.filter(u => u.t === t.id && (lvl === "全部" || LVL[u.g][1] === lvl)).sort((a, b) => a.g - b.g || a.id.localeCompare(b.id));
+        let tHtml = "", tCount = 0;
+        units.forEach(u => {
+          const items = mathItemsFor(u.id, query);
+          if (!items.length) return;
+          tCount += items.length;
+          const done = items.filter(q => practicedIds.has(q.id)).length;
+          const open = !!query || state.openUnits.has(u.id);
+          const lc = u.g === 6 ? "badge-level-p6" : u.g === 7 ? "badge-level-s1" : "badge-level-s2";
+          tHtml += `<details class="unit-box" data-unit="${u.id}" ${open ? "open" : ""} ontoggle="mathUnitToggle(this)"><summary><span class="badge ${lc}">${LVL[u.g][1]}</span><span>${u.zh}</span><span style="font-weight:500;color:#64748b;font-size:0.8rem;">${u.en}</span><span class="u-count" data-ucount="${u.id}">${done} / ${items.length}</span></summary><div class="unit-body" data-filled="${open ? 1 : 0}">${open ? items.map(q => buildQuestionCard(q, "math")).join("") : ""}</div></details>`;
+        });
+        if (tCount) { total += tCount; html += `<div class="topic-header"><span>${t.icon} ${t.zh} <small>${t.en}</small></span><small>${tCount} 題</small></div>` + tHtml; }
+      });
+      listEl.innerHTML = html || `<div class="empty-state">找不到符合條件的題目，請嘗試其他關鍵字或課題。</div>`;
+    }
+    function mathUnitToggle(el) {
+      const id = el.dataset.unit;
+      if (!state.search.math) { if (el.open) state.openUnits.add(id); else state.openUnits.delete(id); }
+      const body = el.querySelector(".unit-body");
+      if (el.open && body && body.dataset.filled !== "1") {
+        body.innerHTML = mathItemsFor(id, state.search.math).map(q => buildQuestionCard(q, "math")).join("");
+        body.dataset.filled = "1";
+      }
+    }
+    function setMathLevel(lvl, btn) {
+      state.mathLevel = lvl;
+      btn.parentElement.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b === btn));
+      renderSubjectList("math");
+    }
+    function updateMathCounts() {
+      document.querySelectorAll("[data-ucount]").forEach(el => {
+        const items = mathItemsFor(el.dataset.ucount, state.search.math);
+        el.textContent = `${items.filter(q => practicedIds.has(q.id)).length} / ${items.length}`;
+      });
+    }
+
     function renderSubjectList(subject) {
       const listEl = document.getElementById(`list-${subject}`);
       if (!currentUser) {
@@ -3448,6 +3634,7 @@
         `;
         return;
       }
+      if (subject === "math") { renderMathList(listEl); return; }
       const filterVal = state.filters[subject];
       const query = state.search[subject];
 
@@ -3750,9 +3937,8 @@
       }
       let pool = [];
       const subjects = mode === "all" ? ["chinese", "english", "math", "science"] : [mode];
-      subjects.forEach(sub => {
-        DATA[sub].forEach(q => pool.push({ q, sub }));
-      });
+      const chosenSub = subjects[Math.floor(Math.random() * subjects.length)];
+      DATA[chosenSub].forEach(q => pool.push({ q, sub: chosenSub }));
       const pick = pool[Math.floor(Math.random() * pool.length)];
       stage.innerHTML = buildQuestionCard(pick.q, pick.sub);
     }
