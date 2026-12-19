@@ -3312,7 +3312,7 @@
       "sci-phy-7": { cap: "慣性 Inertia：車停，身體仍保持向前運動",
         svg: _svg(460, 150, _arr + `<rect x="60" y="30" width="300" height="80" rx="10" fill="#e2e8f0" stroke="#64748b"/><circle cx="210" cy="55" r="10" fill="#fbbf24"/><line x1="210" y1="65" x2="225" y2="105" stroke="#334155" stroke-width="5"/>
         <line x1="240" y1="60" x2="330" y2="60" stroke="#dc2626" stroke-width="3" marker-end="url(#ah)"/><text x="245" y="50" fill="#dc2626">身體向前衝</text>
-        <line x1="400" y1="70" x2="400" y2="70" /><text x="60" y="135">巴士急煞 ← 車向前行，腳停咗，上身繼續向前</text>`) },
+        <line x1="400" y1="70" x2="400" y2="70" /><text x="60" y="135">巴士急煞 ← 車輛減速，雙腳停下，上身因慣性繼續向前</text>`) },
       "sci-bio-5": { cap: "食物鏈 Food chain（箭咀＝能量流向）",
         svg: _svg(520, 110, _arr + `<text x="50" y="55" font-size="44" text-anchor="middle">🌱</text><text x="260" y="55" font-size="44" text-anchor="middle">🐇</text><text x="470" y="55" font-size="44" text-anchor="middle">🐺</text>
         <line x1="90" y1="40" x2="215" y2="40" stroke="#334155" stroke-width="3" marker-end="url(#ah)"/><line x1="300" y1="40" x2="425" y2="40" stroke="#334155" stroke-width="3" marker-end="url(#ah)"/>
@@ -3376,14 +3376,14 @@
 
     const _bar = (vals, labels, colors, unit) => { const mx = Math.max(...vals.map(Math.abs)); let o = ""; vals.forEach((v, i) => { const h = Math.round(v / mx * 110), x = 40 + i * 110; o += `<rect x="${x}" y="${150 - h}" width="70" height="${h}" fill="${colors[i]}" rx="6"/><text x="${x + 35}" y="${144 - h}" text-anchor="middle" font-weight="700">${unit}${v}</text><text x="${x + 35}" y="170" text-anchor="middle" font-size="12">${labels[i]}</text>`; }); return o; };
     DIAGRAMS["math-p6-1"] = { cap: "連續折扣：先 8 折，再 9 折 → 共減價 28%", svg: _svg(420, 185, _bar([400, 320, 288], ["原價", "八折後", "再九折後"], ["#93c5fd", "#86efac", "#fcd34d"], "$")) };
-    DIAGRAMS["math-s1-5"] = { cap: "加 25% 再減 20%：價錢回到 $200（基數唔同）", svg: _svg(420, 185, _bar([200, 250, 200], ["原價", "加價 25%", "減價 20%"], ["#93c5fd", "#fca5a5", "#86efac"], "$")) };
+    DIAGRAMS["math-s1-5"] = { cap: "加 25% 再減 20%：價錢回到 $200（基數不同）", svg: _svg(420, 185, _bar([200, 250, 200], ["原價", "加價 25%", "減價 20%"], ["#93c5fd", "#fca5a5", "#86efac"], "$")) };
     DIAGRAMS["math-s1-1"] = { cap: "數線：−3 → +8 → −7，最後 −2°C",
       svg: (() => { const X = v => 40 + (v + 5) * 30; let o = _arr + `<line x1="30" y1="100" x2="410" y2="100" stroke="#334155" stroke-width="2"/>`; for (let v = -5; v <= 8; v++) o += `<line x1="${X(v)}" y1="95" x2="${X(v)}" y2="105" stroke="#334155"/><text x="${X(v)}" y="120" text-anchor="middle" font-size="11">${v}</text>`;
         o += `<path d="M${X(-3)},95 Q${(X(-3) + X(5)) / 2},35 ${X(5)},95" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#ah)"/><text x="${(X(-3) + X(5)) / 2}" y="45" text-anchor="middle" fill="#16a34a" font-weight="700">+8</text>`;
         o += `<path d="M${X(5)},105 Q${(X(5) + X(-2)) / 2},175 ${X(-2)},105" fill="none" stroke="#dc2626" stroke-width="3" marker-end="url(#ah)"/><text x="${(X(5) + X(-2)) / 2}" y="168" text-anchor="middle" fill="#dc2626" font-weight="700">−7</text>`;
         return _svg(430, 190, o); })() };
     DIAGRAMS["math-p6-2"] = { cap: "平均速率 = 總路程 ÷ 總時間（設單程 6 km）",
-      svg: _svg(440, 150, _arr + `<rect x="20" y="30" width="190" height="34" rx="8" fill="#fde68a"/><text x="115" y="52" text-anchor="middle">上山 6 km ÷ 3 = 2 小時</text><rect x="220" y="30" width="190" height="34" rx="8" fill="#bbf7d0"/><text x="315" y="52" text-anchor="middle">下山 6 km ÷ 6 = 1 小時</text><text x="220" y="105" text-anchor="middle" font-weight="700">12 km ÷ 3 h = 4 km/h（唔係 4.5！）</text>`) };
+      svg: _svg(440, 150, _arr + `<rect x="20" y="30" width="190" height="34" rx="8" fill="#fde68a"/><text x="115" y="52" text-anchor="middle">上山 6 km ÷ 3 = 2 小時</text><rect x="220" y="30" width="190" height="34" rx="8" fill="#bbf7d0"/><text x="315" y="52" text-anchor="middle">下山 6 km ÷ 6 = 1 小時</text><text x="220" y="105" text-anchor="middle" font-weight="700">12 km ÷ 3 h = 4 km/h（不是 4.5！）</text>`) };
     DIAGRAMS["math-s1-4"] = { cap: "LCM：12 的倍數 與 18 的倍數 首次相遇 = 36",
       svg: _svg(440, 130, `<line x1="20" y1="45" x2="420" y2="45" stroke="#334155"/><line x1="20" y1="95" x2="420" y2="95" stroke="#334155"/>` + [12, 24, 36].map(v => `<circle cx="${20 + v * 10}" cy="45" r="7" fill="#f59e0b"/><text x="${20 + v * 10}" y="30" text-anchor="middle">${v}</text>`).join("") + [18, 36].map(v => `<circle cx="${20 + v * 10}" cy="95" r="7" fill="#3b82f6"/><text x="${20 + v * 10}" y="118" text-anchor="middle">${v}</text>`).join("") + `<text x="395" y="49" font-size="11">每12秒</text><text x="395" y="99" font-size="11">每18秒</text><rect x="368" y="30" width="2" height="80" fill="#dc2626"/><text x="375" y="125" fill="#dc2626" font-weight="700" font-size="12">36 秒同時閃</text>`) };
     DIAGRAMS["math-p6-5"] = { cap: "平均數 × 次數 = 總分：440 − 340 = 100",
