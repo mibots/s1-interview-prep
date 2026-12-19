@@ -216,7 +216,26 @@
         (a.followUpQuestion ? '<div style="font-size:0.8rem;color:#B45309;margin-top:0.2rem;"><strong>追問：</strong>' + esc(a.followUpQuestion) + '</div>' : '') + '</div>';
     }).join("") || '<div class="empty-state" style="padding:1.5rem;">目前篩選條件下暫無 AI 作答紀錄。</div>';
 
+    var siProfiles = (dashCache.selfIntroProfiles || []).filter(function (p) {
+      return filterStu === "ALL" || String(p.studentId || "").toUpperCase() === filterStu.toUpperCase();
+    });
+    var siHtml = siProfiles.length ? siProfiles.map(function (p) {
+      var rEn = (p.redWordsEn || []).map(function (x) { return typeof x === "string" ? x : x.word; }).filter(Boolean);
+      var rZh = (p.redWordsZh || []).map(function (x) { return typeof x === "string" ? x : x.word; }).filter(Boolean);
+      return '<div class="s1-att-card" style="border-left-color:#0F766E;border-color:#99F6E4;">' +
+        '<div class="s1-att-head"><span>🪪 <strong>' + esc(p.studentId) + '</strong>' + (p.targetSchool ? ' · 🏫 心儀中學：<strong style="color:#0369A1;">' + esc(p.targetSchool) + '</strong>' : '') + ' · 最後更新：' + esc(p.updatedAt || p.lastReadDate || "—") + '</span>' +
+        '<span class="s1-score-pill">💮 ' + esc(p.stampCount || 0) + ' 日印章 ｜ EN 朗讀 ' + esc(p.totalReadsEn || 0) + ' 次 (' + esc(p.accEnPct || 0) + '%) ｜ ZH 朗讀 ' + esc(p.totalReadsZh || 0) + ' 次 (' + esc(p.accZhPct || 0) + '%)</span></div>' +
+        (p.scriptEn ? '<div style="font-size:0.83rem;background:#F8FAFC;padding:0.45rem 0.65rem;border-radius:7px;margin-bottom:0.32rem;"><strong>🇬🇧 英文講稿 (' + esc(p.wordCountEn || 0) + ' 字)：</strong>' + esc(p.scriptEn) + '</div>' : '') +
+        (p.scriptZh ? '<div style="font-size:0.83rem;background:#FFF1F2;padding:0.45rem 0.65rem;border-radius:7px;margin-bottom:0.32rem;"><strong>🇭🇰 中文講稿 (' + esc(p.charCountZh || 0) + ' 字)：</strong>' + esc(p.scriptZh) + '</div>' : '') +
+        ((rEn.length || rZh.length) ? '<div style="font-size:0.8rem;color:#991B1B;"><strong>🔴 待練紅字：</strong>' + (rEn.length ? 'EN: ' + esc(rEn.join(", ")) + ' ' : '') + (rZh.length ? '｜ ZH: ' + esc(rZh.join("、")) : '') + '</div>' : '') +
+      '</div>';
+    }).join("") : '<div class="empty-state" style="padding:1.2rem;">暫無學生儲存自我介紹講稿或打卡紀錄。</div>';
+
     extraRoot.innerHTML =
+      '<div class="tips-panel" style="margin-top:1.25rem;">' +
+        '<h3 style="margin-bottom:0.65rem;">🪪 學生中英文自我介紹天天練（心儀中學微調講稿・每日蓋印・綠／紅發音統計）</h3>' +
+        siHtml +
+      '</div>' +
       '<div class="tips-panel" style="margin-top:1.25rem;">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">' +
           '<h3 style="margin:0;">🎙️ 學生無限次作答逐字稿與 AI 考官獨特評語檢視</h3>' +

@@ -1,0 +1,182 @@
+/* ============================================================================
+ * S1 INTERVIEW PREP · DEDICATED SELF-INTRODUCTION STUDIO CSS (v4.2 EN + ZH)
+ * Default: Penguin Theme OFF (Clean Academic Sky-Blue & Teal matching mibots)
+ * Toggled ON: Emerald-Green Positive Penguin (正能量企鵝) Theme
+ * ============================================================================ */
+
+.nav-btn.active[data-page="selfintro"] {
+  background: #0F766E;
+  color: #FFFFFF;
+}
+
+.s1-si-studio {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.22s ease, border-color 0.22s ease;
+}
+
+/* Penguin Theme Gate — STRICTLY OFF BY DEFAULT */
+.s1-si-penguin-only { display: none !important; }
+.s1-si-studio[data-penguin="on"] {
+  background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 55%, #FFFFFF 100%);
+  border: 1.5px solid #6EE7B7;
+}
+.s1-si-studio[data-penguin="on"] .s1-si-penguin-only { display: flex !important; }
+.s1-si-studio[data-penguin="on"] .s1-si-academic-quote { display: none !important; }
+
+.s1-si-topbar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 0.7rem; padding-bottom: 0.9rem; border-bottom: 1px solid #E2E8F0; margin-bottom: 0.95rem;
+}
+
+.s1-si-lang-group {
+  display: inline-flex; flex-wrap: wrap; gap: 0.32rem;
+  background: #F1F5F9; padding: 0.26rem; border-radius: 11px; border: 1px solid #CBD5E1;
+}
+.s1-si-lang-btn {
+  appearance: none; border: none; background: transparent; color: #334155;
+  font-family: inherit; font-size: 0.84rem; font-weight: 700;
+  padding: 0.42rem 0.88rem; border-radius: 8px; cursor: pointer; transition: all 0.16s ease;
+}
+.s1-si-lang-btn.active {
+  background: #0F766E; color: #FFFFFF; box-shadow: 0 1px 4px rgba(15, 118, 110, 0.22);
+}
+
+.s1-si-dialect-group {
+  display: inline-flex; gap: 0.25rem; align-items: center;
+  background: #FFF1F2; border: 1px solid #FECDD3; padding: 0.22rem 0.35rem; border-radius: 999px;
+}
+.s1-si-dialect-btn {
+  appearance: none; border: none; background: transparent; color: #9F1239;
+  font-family: inherit; font-size: 0.76rem; font-weight: 700;
+  padding: 0.24rem 0.62rem; border-radius: 999px; cursor: pointer;
+}
+.s1-si-dialect-btn.active { background: #E11D48; color: #FFFFFF; }
+
+.s1-si-mission {
+  font-size: 0.79rem; font-weight: 700; padding: 0.28rem 0.7rem; border-radius: 999px;
+  background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;
+}
+.s1-si-mission.done { background: #DCFCE7; color: #15803D; border-color: #86EFAC; }
+
+.s1-si-toggle-btn {
+  appearance: none; border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155;
+  font-family: inherit; font-size: 0.78rem; font-weight: 700;
+  padding: 0.34rem 0.74rem; border-radius: 999px; cursor: pointer; transition: all 0.18s ease;
+}
+.s1-si-toggle-btn.active {
+  background: #16A34A; color: #FFFFFF; border-color: #15803D;
+}
+
+/* Penguin Hero Card (Visible ONLY when data-penguin="on") */
+.s1-si-penguin-hero {
+  align-items: center; gap: 1rem; background: #FFFFFF; border: 1.5px solid #86EFAC;
+  border-radius: 14px; padding: 0.85rem 1rem; margin-bottom: 0.9rem; flex-wrap: wrap;
+}
+.s1-si-mascot-box {
+  width: 84px; height: 84px; border-radius: 14px; background: #ECFDF5; border: 1px solid #A7F3D0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0; transition: transform 0.16s ease;
+}
+.s1-si-mascot-box:hover { transform: scale(1.05); }
+.s1-si-mascot-box img { width: 62px; height: 62px; object-fit: contain; }
+.s1-si-cheers { display: flex; flex-wrap: wrap; gap: 0.38rem; margin-top: 0.45rem; }
+.s1-cheer-chip {
+  appearance: none; border: 1px solid #86EFAC; background: #F0FDF4; color: #166534;
+  font-family: inherit; font-size: 0.75rem; font-weight: 700; padding: 0.22rem 0.58rem;
+  border-radius: 999px; cursor: pointer;
+}
+.s1-cheer-chip:hover { background: #DCFCE7; }
+
+.s1-si-academic-quote {
+  background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: 10px;
+  padding: 0.62rem 0.9rem; font-size: 0.84rem; color: #0F172A; margin-bottom: 0.9rem;
+}
+
+/* 5 Sub-tabs */
+.s1-si-tabs { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-bottom: 0.95rem; }
+.s1-si-tab {
+  appearance: none; border: 1px solid var(--border); background: #F8FAFC; color: var(--ink-muted);
+  font-family: inherit; font-size: 0.83rem; font-weight: 700; padding: 0.45rem 0.9rem;
+  border-radius: 9px; cursor: pointer; transition: all 0.16s ease;
+}
+.s1-si-tab:hover { background: #EFF6FF; color: var(--ink); }
+.s1-si-tab.active { background: #0F766E; color: #FFFFFF; border-color: #0F766E; }
+.s1-si-studio[data-penguin="on"] .s1-si-tab.active { background: #16A34A; border-color: #16A34A; }
+.s1-si-panel { display: none; }
+.s1-si-panel.active { display: block; animation: fadeIn 0.18s ease-out; }
+
+/* Word-by-Word / Char-by-Char Passage Board (Green / Red Highlighting) */
+.s1-si-board {
+  background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 12px;
+  padding: 1.1rem 1.2rem; min-height: 120px; line-height: 2.15; font-size: 1.05rem;
+}
+.s1-si-studio[data-penguin="on"] .s1-si-board { background: #FFFFFF; border-color: #86EFAC; }
+.si-tok {
+  display: inline-block; padding: 0.05rem 0.32rem; margin: 0.06rem 0.05rem;
+  border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.14s ease;
+  border-bottom: 2px solid transparent;
+}
+.si-tok.zh { padding: 0.04rem 0.16rem; margin: 0.04rem 0.02rem; font-size: 1.1rem; }
+.si-tok:hover { background: #E0F2FE; }
+.si-tok.green { background: #DCFCE7; color: #166534; border-bottom-color: #22C55E; }
+.si-tok.red { background: #FEE2E2; color: #991B1B; border-bottom: 2px wavy #EF4444; font-weight: 700; }
+
+.s1-si-inspector {
+  background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px;
+  padding: 0.68rem 0.9rem; margin-bottom: 0.78rem; font-size: 0.85rem;
+  display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.55rem;
+}
+.s1-si-inspector.open { display: flex; }
+
+/* School-Fit Script Polisher (Carbon Model) */
+.s1-skl-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
+.s1-skl-chip {
+  appearance: none; border: 1px solid #BAE6FD; background: #F0F9FF; color: #0369A1;
+  font-family: inherit; font-size: 0.76rem; font-weight: 600; padding: 0.24rem 0.6rem;
+  border-radius: 999px; cursor: pointer;
+}
+.s1-skl-chip:hover, .s1-skl-chip.active { background: #0369A1; color: #FFFFFF; border-color: #0369A1; }
+.s1-focus-chip {
+  appearance: none; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155;
+  font-family: inherit; font-size: 0.77rem; font-weight: 600; padding: 0.28rem 0.68rem;
+  border-radius: 999px; cursor: pointer;
+}
+.s1-focus-chip.active { background: #ECFDF5; color: #065F46; border-color: #10B981; font-weight: 700; }
+
+.s1-polish-result {
+  background: #F8FAFC; border: 1.5px solid #99F6E4; border-radius: 12px;
+  padding: 1rem 1.15rem; margin-top: 0.95rem;
+}
+.s1-diff-item {
+  background: #FFFFFF; border: 1px solid #E2E8F0; border-left: 4px solid #0D9488;
+  border-radius: 9px; padding: 0.6rem 0.8rem; margin-top: 0.5rem; font-size: 0.83rem;
+}
+
+/* OCR Dropzone & Editor */
+.s1-ocr-drop {
+  border: 1.5px dashed #38BDF8; background: #F0F9FF; border-radius: 11px;
+  padding: 0.78rem 1rem; margin-bottom: 0.78rem; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem;
+}
+.s1-si-studio[data-penguin="on"] .s1-ocr-drop { border-color: #34D399; background: #ECFDF5; }
+.s1-si-textarea {
+  width: 100%; min-height: 155px; border: 1px solid #CBD5E1; border-radius: 10px;
+  padding: 0.75rem 0.9rem; font-family: inherit; font-size: 0.95rem; line-height: 1.65; resize: vertical;
+}
+
+/* Red Word Drill Cards & 14-Day Stamp Grid */
+.s1-red-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 0.7rem; }
+.s1-red-card {
+  background: #FFF; border: 1px solid #FECACA; border-left: 4px solid #EF4444;
+  border-radius: 10px; padding: 0.75rem 0.9rem;
+}
+.s1-stamp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 0.55rem; margin-top: 0.65rem; }
+.s1-stamp-cell {
+  background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 10px;
+  padding: 0.5rem 0.35rem; text-align: center; font-size: 0.74rem; color: #64748B;
+}
+.s1-stamp-cell.stamped { background: #ECFDF5; border: 1.5px solid #34D399; color: #065F46; font-weight: 700; }

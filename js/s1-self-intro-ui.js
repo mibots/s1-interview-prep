@@ -1,0 +1,562 @@
+// ============================================================================
+// S1 INTERVIEW PREP · BILINGUAL SELF-INTRO UI & CARBON ACTIONS (v4.2 Part 2)
+// ============================================================================
+(function (W) {
+  "use strict";
+
+  var C = W.S1SelfIntroCore_;
+  var si = C.si, esc = C.esc;
+  var inspectedIdx = -1;
+  var selfAudioByLang = { en: "", zh: "" };
+
+  function ttsLang() { return si.lang === "zh" ? si.zhDialect : "en"; }
+  function countText(txt, langKey) {
+    var s = String(txt || "").trim();
+    if (!s) return 0;
+    return langKey === "zh" ? s.replace(/\s+/g, "").length : s.split(/\s+/).length;
+  }
+
+  function requireLogin(msg) {
+    var sess = W.S1UpgradeCore_ && W.S1UpgradeCore_.getSession ? W.S1UpgradeCore_.getSession() : null;
+    if (sess && sess.token) return sess;
+    if (W.openAuthModal) W.openAuthModal();
+    var m = document.getElementById("auth-msg");
+    if (m) m.textContent = msg || "請先登入學生帳戶以使用雲端同步及 AI 發音與改稿功能。";
+    return null;
+  }
+
+  function mountShell() {
+    var host = document.getElementById("s1-self-intro-mount");
+    if (!host || host.dataset.mounted === "1") return;
+    host.dataset.mounted = "1";
+    host.innerHTML =
+      '<div class="s1-si-studio" id="s1-si-studio" data-penguin="off">' +
+        '<div class="s1-si-topbar">' +
+          '<div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">' +
+            '<div class="s1-si-lang-group" role="group" aria-label="自我介紹語言">' +
+              '<button type="button" class="s1-si-lang-btn active" id="si-lbtn-en" onclick="S1SelfIntro.setLang(\'en\')">🇬🇧 英文自介 (English)</button>' +
+              '<button type="button" class="s1-si-lang-btn" id="si-lbtn-zh" onclick="S1SelfIntro.setLang(\'zh\')">🇭🇰 中文自介 (Chinese)</button>' +
+            '</div>' +
+            '<div class="s1-si-dialect-group" id="si-dialect-wrap" style="display:none;">' +
+              '<button type="button" class="s1-si-dialect-btn active" id="si-dbtn-yue" onclick="S1SelfIntro.setDialect(\'yue\')">粵語口試</button>' +
+              '<button type="button" class="s1-si-dialect-btn" id="si-dbtn-cmn" onclick="S1SelfIntro.setDialect(\'cmn\')">普通話口試</button>' +
+            '</div>' +
+            '<span class="s1-si-mission" id="s1-si-mission-pill">📅 今日打卡：未完成</span>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">' +
+            '<button type="button" class="s1-si-toggle-btn" id="s1-si-penguin-btn" onclick="S1SelfIntro.togglePenguin()">🐧 正能量企鵝主題: OFF</button>' +
+            '<button type="button" class="s1-si-toggle-btn active" id="s1-si-sfx-btn" onclick="S1SelfIntro.toggleSfx()">🔊 音效: ON</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="s1-si-penguin-only s1-si-penguin-hero">' +
+          '<div class="s1-si-mascot-box" onclick="S1SelfIntro.cheer(\'erai\')" title="點擊打氣！"><img id="s1-si-mascot-img" src="./assets/penguins/clover.png" alt="Positive Penguin"/><span style="font-size:0.66rem;font-weight:800;color:#15803D;">👆 Tap!</span></div>' +
+          '<div style="flex:1;min-width:220px;">' +
+            '<div style="font-size:0.76rem;font-weight:800;color:#15803D;" id="s1-si-tier-lbl">🍀 Lucky Clover Penguin</div>' +
+            '<div style="font-size:0.88rem;font-weight:800;color:#065F46;margin-top:0.15rem;" id="s1-si-qjp"></div>' +
+            '<div style="font-size:0.82rem;color:#1E293B;" id="s1-si-qen"></div>' +
+            '<div class="s1-si-cheers">' +
+              '<button type="button" class="s1-cheer-chip" onclick="S1SelfIntro.cheer(\'erai\')">💮 えら〜い！</button>' +
+              '<button type="button" class="s1-cheer-chip" onclick="S1SelfIntro.cheer(\'iko\')">🍀 いこ〜♪</button>' +
+              '<button type="button" class="s1-cheer-chip" onclick="S1SelfIntro.cheer(\'ouen\')">📣 応援してるよ！</button>' +
+              '<button type="button" class="s1-cheer-chip" onclick="S1SelfIntro.cheer(\'sugoi\')">✨ すご〜い！</button>' +
+              '<button type="button" class="s1-cheer-chip" onclick="S1SelfIntro.cheer(\'omajinai\')">🪄 おまじない〜</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="s1-si-academic-quote" id="s1-si-acad-q"></div>' +
+        '<div class="s1-si-tabs">' +
+          '<button type="button" class="s1-si-tab active" data-sitab="read" onclick="S1SelfIntro.setTab(\'read\')">🎙️ 朗讀發音批改</button>' +
+          '<button type="button" class="s1-si-tab" data-sitab="polish" onclick="S1SelfIntro.setTab(\'polish\')">🏫 心儀中學微調改稿</button>' +
+          '<button type="button" class="s1-si-tab" data-sitab="edit" onclick="S1SelfIntro.setTab(\'edit\')">✍️ 輸入／📸 OCR 講稿</button>' +
+          '<button type="button" class="s1-si-tab" data-sitab="red" onclick="S1SelfIntro.setTab(\'red\')">🎯 紅字獨立特訓 <span id="s1-si-red-cnt">(0)</span></button>' +
+          '<button type="button" class="s1-si-tab" data-sitab="stamps" onclick="S1SelfIntro.setTab(\'stamps\')">💮 每日印章簿 <span id="s1-si-stamp-cnt">(0)</span></button>' +
+        '</div>' +
+        '<div class="s1-si-panel active" id="s1-sipanel-read"></div>' +
+        '<div class="s1-si-panel" id="s1-sipanel-polish"></div>' +
+        '<div class="s1-si-panel" id="s1-sipanel-edit"></div>' +
+        '<div class="s1-si-panel" id="s1-sipanel-red"></div>' +
+        '<div class="s1-si-panel" id="s1-sipanel-stamps"></div>' +
+      '</div>';
+  }
+
+  function syncChrome() {
+    var studio = document.getElementById("s1-si-studio");
+    if (!studio) return;
+    studio.setAttribute("data-penguin", si.penguinOn ? "on" : "off");
+    var slot = C.curSlot();
+    var lEn = document.getElementById("si-lbtn-en"), lZh = document.getElementById("si-lbtn-zh");
+    if (lEn) lEn.classList.toggle("active", si.lang === "en");
+    if (lZh) lZh.classList.toggle("active", si.lang === "zh");
+    var dWrap = document.getElementById("si-dialect-wrap");
+    if (dWrap) dWrap.style.display = si.lang === "zh" ? "inline-flex" : "none";
+    var dYue = document.getElementById("si-dbtn-yue"), dCmn = document.getElementById("si-dbtn-cmn");
+    if (dYue) dYue.classList.toggle("active", si.zhDialect === "yue");
+    if (dCmn) dCmn.classList.toggle("active", si.zhDialect === "cmn");
+
+    var pBtn = document.getElementById("s1-si-penguin-btn");
+    if (pBtn) { pBtn.classList.toggle("active", si.penguinOn); pBtn.textContent = si.penguinOn ? "🐧 正能量企鵝主題: ON" : "🐧 正能量企鵝主題: OFF"; }
+    var sBtn = document.getElementById("s1-si-sfx-btn");
+    if (sBtn) { sBtn.classList.toggle("active", si.sfxOn); sBtn.textContent = si.sfxOn ? "🔊 音效: ON" : "🔇 音效: OFF"; }
+
+    var today = C.todayHkt(), todayStamp = (si.stampsByDate || {})[today];
+    var stCnt = Object.keys(si.stampsByDate || {}).length;
+    var mPill = document.getElementById("s1-si-mission-pill");
+    if (mPill) { mPill.classList.toggle("done", Boolean(todayStamp)); mPill.textContent = todayStamp ? ("✅ 今日已蓋印 (" + todayStamp.acc + "%)") : "📅 今日打卡：未完成"; }
+    var bTxt = document.getElementById("progress-text-selfintro"), bFill = document.getElementById("progress-fill-selfintro");
+    if (bTxt) bTxt.textContent = stCnt + " 日已蓋印";
+    if (bFill) bFill.style.width = Math.min(100, Math.round((stCnt / 14) * 100)) + "%";
+
+    var rCnt = document.getElementById("s1-si-red-cnt");
+    if (rCnt) rCnt.textContent = "(" + (slot.redWords || []).length + ")";
+    var sCntEl = document.getElementById("s1-si-stamp-cnt");
+    if (sCntEl) sCntEl.textContent = "(" + stCnt + ")";
+    var tier = C.activeTier();
+    var mImg = document.getElementById("s1-si-mascot-img"), tLbl = document.getElementById("s1-si-tier-lbl");
+    if (mImg) mImg.src = tier.img;
+    if (tLbl) tLbl.textContent = tier.name + "（已集齊 " + stCnt + " 個印章）";
+    C.renderHeroQuote();
+    document.querySelectorAll("#s1-si-studio .s1-si-tab").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-sitab") === si.tab); });
+    ["read", "polish", "edit", "red", "stamps"].forEach(function (k) {
+      var p = document.getElementById("s1-sipanel-" + k);
+      if (p) p.classList.toggle("active", si.tab === k);
+    });
+  }
+
+  function renderReadPanel() {
+    var box = document.getElementById("s1-sipanel-read");
+    if (!box) return;
+    var slot = C.curSlot(), isZh = si.lang === "zh";
+    var langLbl = isZh ? (si.zhDialect === "cmn" ? "中文（普通話）" : "中文（粵語）") : "英文 (English)";
+    if (!slot.scriptText.trim()) {
+      box.innerHTML = '<div style="text-align:center;padding:1.5rem 1rem;background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:12px;">' +
+        '<div style="font-size:1.02rem;font-weight:700;color:#0F172A;margin-bottom:0.35rem;">尚未設定你的' + langLbl + '自我介紹講稿</div>' +
+        '<div style="font-size:0.85rem;color:#475569;margin-bottom:0.9rem;">可直接打字輸入或拍照自動辨識工作紙講稿，亦可針對不同心儀中學作微調升級與逐字發音訓練。</div>' +
+        '<button type="button" class="primary-btn" onclick="S1SelfIntro.setTab(\'edit\')">✍️ 前往輸入／📸 拍照匯入' + (isZh ? "中文" : "英文") + '講稿 →</button></div>';
+      return;
+    }
+    var words = slot.tokens.filter(function (t) { return t.isWord; });
+    var gCnt = words.filter(function (t) { return t.status === "green"; }).length;
+    var rCnt = words.filter(function (t) { return t.status === "red"; }).length;
+    var boardHtml = slot.tokens.map(function (t, idx) {
+      if (!t.isWord) return esc(t.raw).replace(/\n/g, "<br/>");
+      return '<span class="si-tok ' + (t.isZh ? "zh " : "") + esc(t.status) + '" onclick="S1SelfIntro.inspectToken(' + idx + ')">' + esc(t.raw) + '</span>';
+    }).join("");
+    var tok = (inspectedIdx >= 0 && slot.tokens[inspectedIdx]) ? slot.tokens[inspectedIdx] : null;
+    var inspHtml = (tok && tok.isWord)
+      ? '<div class="s1-si-inspector open"><div><strong>🔤 ' + esc(tok.raw) + '</strong> · ' +
+        (tok.status === "green" ? '<span style="color:#15803D;font-weight:700;">🟢 發音清晰</span>' : tok.status === "red" ? '<span style="color:#B91C1C;font-weight:700;">🔴 建議微調</span>' : '<span style="color:#475569;">點擊右方聽示範或單字試讀</span>') +
+        (tok.tip ? '<div style="font-size:0.8rem;color:#92400E;margin-top:0.15rem;">💡 ' + esc(tok.tip) + '</div>' : '') + '</div>' +
+        '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;">' +
+          '<button type="button" class="tts-btn" onclick="S1SelfIntro.playWord(' + esc(JSON.stringify(tok.raw)) + ',this)">🔊 示範發音</button>' +
+          '<button type="button" class="action-btn-sm" id="si-insp-drill" onclick="S1SelfIntro.drillWord(' + esc(JSON.stringify(tok.raw)) + ',\'si-insp-drill\')">🎙️ 即練此字</button>' +
+        '</div></div>'
+      : "";
+    var audUrl = selfAudioByLang[si.lang] || "";
+    var modelLbl = isZh ? (si.zhDialect === "cmn" ? "🔊 聽標準普通話全篇示範" : "🔊 聽地道粵語全篇示範") : "🔊 聽純正英式全篇示範";
+    box.innerHTML =
+      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">' +
+          '<button type="button" class="s1-rec-btn" id="s1-si-rec-btn" onclick="S1SelfIntro.togglePassageRec()">🎙️ 開始朗讀' + (isZh ? "中文" : "英文") + '自介</button>' +
+          '<button type="button" class="tts-btn" onclick="S1SelfIntro.playFullModel(this)">' + modelLbl + '</button>' +
+          '<button type="button" class="action-btn-sm" onclick="S1Voice.stopAudio()">⏹ 停止</button>' +
+          '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.setTab(\'polish\')">🏫 針對心儀中學微調</button>' +
+          '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.setTab(\'edit\')">✍️ 修改講稿</button>' +
+        '</div>' +
+        '<div style="font-size:0.8rem;font-weight:700;display:flex;gap:0.55rem;flex-wrap:wrap;">' +
+          '<span style="color:#15803D;">🟢 清晰: ' + gCnt + '</span><span style="color:#B91C1C;">🔴 待練: ' + rCnt + '</span><span style="color:#0369A1;">📖 共 ' + words.length + ' 字</span>' +
+        '</div>' +
+      '</div>' +
+      '<div id="s1-si-rec-st" style="font-size:0.82rem;color:#334155;font-weight:600;margin-bottom:0.5rem;">點擊下方任何字詞即可聽示範發音；按「🎙️ 開始朗讀」即可逐字標示綠／紅發音並蓋今日印章。</div>' +
+      '<audio controls style="' + (audUrl ? "display:block;" : "display:none;") + 'width:100%;height:34px;margin-bottom:0.55rem;" src="' + esc(audUrl) + '"></audio>' +
+      (slot.coachNote ? '<div style="background:#ECFDF5;border:1px solid #86EFAC;border-radius:9px;padding:0.58rem 0.85rem;font-size:0.84rem;color:#065F46;margin-bottom:0.65rem;"><strong>👩‍🏫 發音教練回饋：</strong>' + esc(slot.coachNote) + '</div>' : '') +
+      inspHtml + '<div class="s1-si-board">' + boardHtml + '</div>';
+  }
+
+  function renderPolishPanel() {
+    var box = document.getElementById("s1-sipanel-polish");
+    if (!box) return;
+    var slot = C.curSlot(), isZh = si.lang === "zh";
+    if (!slot.scriptText.trim()) {
+      box.innerHTML = '<div style="text-align:center;padding:1.4rem;background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:12px;">' +
+        '<div style="font-weight:700;margin-bottom:0.4rem;">請先輸入或拍照匯入你目前的' + (isZh ? "中文" : "英文") + '自我介紹底稿</div>' +
+        '<button type="button" class="primary-btn" onclick="S1SelfIntro.setTab(\'edit\')">✍️ 前往輸入原稿 →</button></div>';
+      return;
+    }
+    var sklChips = C.SCHOOL_PRESETS.map(function (s) {
+      return '<button type="button" class="s1-skl-chip ' + (si.targetSchool === s ? "active" : "") + '" onclick="S1SelfIntro.pickSchool(' + esc(JSON.stringify(s)) + ')">' + esc(s.split(" (")[0]) + '</button>';
+    }).join("");
+    var focChips = C.FOCUS_TAGS.map(function (f) {
+      var on = si.selectedFocus.indexOf(f) !== -1;
+      return '<button type="button" class="s1-focus-chip ' + (on ? "active" : "") + '" onclick="S1SelfIntro.toggleFocus(' + esc(JSON.stringify(f)) + ')">' + (on ? "✓ " : "+ ") + esc(f) + '</button>';
+    }).join("");
+    var pr = slot.polishResult;
+    var resHtml = "";
+    if (pr && pr.refinedScript) {
+      var diffs = (pr.keyUpgrades || []).map(function (u) {
+        return '<div class="s1-diff-item"><div><span style="color:#991B1B;text-decoration:line-through;">' + esc(u.before) + '</span> → <strong style="color:#065F46;">' + esc(u.after) + '</strong></div>' +
+          '<div style="color:#475569;font-size:0.79rem;margin-top:0.15rem;">💡 ' + esc(u.reasonZh) + '</div></div>';
+      }).join("");
+      resHtml = '<div class="s1-polish-result">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">' +
+          '<strong style="color:#0F766E;font-size:0.95rem;">✨ 針對「' + esc(si.targetSchool || "心儀中學") + '」微調升級版本</strong>' +
+          '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;">' +
+            '<button type="button" class="tts-btn" onclick="S1SelfIntro.playRaw(' + esc(JSON.stringify(pr.refinedScript)) + ',this)">🔊 聽微調版示範</button>' +
+            '<button type="button" class="primary-btn" style="background:#0F766E;padding:0.4rem 0.85rem;font-size:0.82rem;" onclick="S1SelfIntro.applyPolished()">✅ 套用此版本到朗讀練習板</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="background:#FFF;border:1px solid #CBD5E1;border-radius:10px;padding:0.85rem 1rem;white-space:pre-wrap;font-size:0.95rem;line-height:1.75;color:#0F172A;">' + esc(pr.refinedScript) + '</div>' +
+        (pr.schoolFitNoteZh ? '<div style="margin-top:0.65rem;font-size:0.84rem;color:#065F46;background:#ECFDF5;padding:0.55rem 0.8rem;border-radius:8px;"><strong>🏫 扣連中學亮點：</strong>' + esc(pr.schoolFitNoteZh) + '</div>' : '') +
+        (diffs ? '<div style="margin-top:0.7rem;"><strong style="font-size:0.84rem;color:#334155;">🔍 精準微調對照（保留你原有經歷與語氣）：</strong>' + diffs + '</div>' : '') +
+        (pr.predictedFollowUp ? '<div class="s1-fu-box" style="margin-top:0.75rem;"><div><strong>🎯 考官聽完極可能即場追問：</strong>' + esc(pr.predictedFollowUp) + ' <button type="button" class="tts-btn" style="margin-left:0.35rem;" onclick="S1SelfIntro.playRaw(' + esc(JSON.stringify(pr.predictedFollowUp)) + ',this)">🔊 聽追問</button></div>' +
+          (pr.predictedFollowUpTipZh ? '<div style="font-size:0.8rem;color:#92400E;margin-top:0.22rem;">💡 高分回應貼士：' + esc(pr.predictedFollowUpTipZh) + '</div>' : '') + '</div>' : '') +
+      '</div>';
+    }
+    box.innerHTML =
+      '<div style="background:#F0FDFA;border:1px solid #99F6E4;border-radius:11px;padding:0.85rem 1rem;margin-bottom:0.8rem;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;">' +
+          '<strong style="font-size:0.9rem;color:#0F766E;">🏫 針對不同心儀中學作精準微調（保留你現有精煉原稿 85%–90% 內容與個人故事）</strong>' +
+          (slot.backupScript ? '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.restoreBackup()">↩️ 還原套用前原稿</button>' : '') +
+        '</div>' +
+        '<div style="margin-top:0.65rem;">' +
+          '<label style="font-size:0.8rem;font-weight:700;color:#334155;display:block;margin-bottom:0.28rem;">1. 輸入或點選報讀中學名稱（可自由輸入全港任何中學）：</label>' +
+          '<input type="text" class="search-input" id="s1-si-skl-in" style="width:100%;" placeholder="例如：聖公會林護紀念中學 / 英華書院 / 荃灣官立中學…" value="' + esc(si.targetSchool) + '" oninput="S1SelfIntro.setSchoolInput(this.value)" />' +
+          '<div class="s1-skl-chips">' + sklChips + '</div>' +
+        '</div>' +
+        '<div style="margin-top:0.75rem;">' +
+          '<label style="font-size:0.8rem;font-weight:700;color:#334155;display:block;margin-bottom:0.32rem;">2. 點選該校重視的面試焦點（可多選）：</label>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:0.38rem;">' + focChips + '</div>' +
+        '</div>' +
+        '<div style="margin-top:0.85rem;display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">' +
+          '<button type="button" class="primary-btn" id="s1-si-polish-btn" style="background:#0F766E;" onclick="S1SelfIntro.reviseForSchool()">✨ 針對此中學微調推高' + (isZh ? "中文" : "英文") + '講稿</button>' +
+          '<span id="s1-si-polish-st" style="font-size:0.82rem;color:#334155;font-weight:600;">不會推倒重寫，只會在你現有底稿上精準推高用詞與扣連該校特色。</span>' +
+        '</div>' +
+      '</div>' + resHtml;
+  }
+
+  function renderEditPanel() {
+    var box = document.getElementById("s1-sipanel-edit");
+    if (!box) return;
+    var slot = C.curSlot(), isZh = si.lang === "zh";
+    var cnt = countText(slot.scriptText, si.lang);
+    var estSec = isZh ? Math.round(cnt / 3.8) : Math.round(cnt / 2.1);
+    var starters = isZh
+      ? '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.insertStarter(\'校長、各位老師早晨！\')">☀️ 校長、各位老師早晨</button>' +
+        '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.insertStarter(\'校長、各位老師午安！\')">🌤️ 校長、各位老師午安</button>'
+      : '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.insertStarter(\'Good morning, \')">☀️ Good morning</button>' +
+        '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.insertStarter(\'Good afternoon, \')">🌤️ Good afternoon</button>';
+    box.innerHTML =
+      '<div class="s1-ocr-drop" onclick="document.getElementById(\'s1-si-ocr-file\').click()">' +
+        '<div><strong style="font-size:0.88rem;color:#0369A1;">📸 拍照或上傳' + (isZh ? "中文" : "英文") + '自我介紹工作紙／手寫稿（自動 OCR 辨識文字）</strong>' +
+        '<div id="s1-si-ocr-st" style="font-size:0.78rem;color:#475569;margin-top:0.15rem;">支援 iPad 即場影相或相簿圖片</div></div>' +
+        '<span class="action-btn-sm">📷 選擇相片</span>' +
+      '</div>' +
+      '<input type="file" id="s1-si-ocr-file" accept="image/*" style="display:none;" onchange="S1SelfIntro.handleOcrFile(this.files[0])" />' +
+      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.45rem;margin-bottom:0.45rem;">' +
+        '<div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;"><span style="font-size:0.79rem;font-weight:700;color:#475569;">開場問候語：</span>' + starters + '</div>' +
+        '<span id="s1-si-wc" style="font-size:0.79rem;color:#475569;font-weight:600;">目前字數：' + cnt + ' 字（約 ' + estSec + ' 秒｜一分鐘建議 ' + (isZh ? "210–280" : "115–145") + ' 字）</span>' +
+      '</div>' +
+      '<textarea class="s1-si-textarea" id="s1-si-ta" placeholder="請輸入你的個人一分鐘' + (isZh ? "中文" : "英文") + '自我介紹講稿…" oninput="S1SelfIntro.updateWc()">' + esc(slot.scriptText) + '</textarea>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.6rem;">' +
+        '<button type="button" class="primary-btn" style="background:#0F766E;" onclick="S1SelfIntro.saveScript(\'read\')">💾 儲存並前往朗讀練習 →</button>' +
+        '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.saveScript(\'polish\')">🏫 儲存並針對心儀中學微調 →</button>' +
+        '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.clearDraft()">🗑️ 清空</button>' +
+      '</div>';
+  }
+
+  function renderRedPanel() {
+    var box = document.getElementById("s1-sipanel-red");
+    if (!box) return;
+    var slot = C.curSlot();
+    if (!slot.redWords.length) {
+      box.innerHTML = '<div style="text-align:center;padding:1.25rem;background:#F0FDF4;border:1px solid #86EFAC;border-radius:12px;color:#166534;font-weight:600;font-size:0.9rem;">🎉 目前沒有待練紅字！去「🎙️ 朗讀發音批改」讀一次全篇，有需要微調咬字嘅字詞會自動加入呢度獨立特訓。</div>';
+      return;
+    }
+    box.innerHTML = '<div style="font-size:0.83rem;color:#475569;margin-bottom:0.65rem;">逐個字詞先聽示範發音、再按「🎙️ 讀出過關」；讀準後講稿上嘅紅字會即時轉為 🟢 綠色！</div>' +
+      '<div class="s1-red-grid">' + slot.redWords.map(function (rw, idx) {
+        var w = typeof rw === "string" ? rw : rw.word;
+        var tip = (typeof rw === "object" && rw.tip) ? rw.tip : "留意重音及咬字清晰度。";
+        var bid = "s1-red-btn-" + idx;
+        return '<div class="s1-red-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem;"><strong style="font-size:1.08rem;color:#991B1B;">' + esc(w) + '</strong><span style="font-size:0.73rem;color:#B91C1C;font-weight:700;">🔴 待過關</span></div>' +
+          '<div style="font-size:0.79rem;color:#475569;margin-bottom:0.55rem;" id="' + bid + '-tip">💡 ' + esc(tip) + '</div>' +
+          '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;">' +
+            '<button type="button" class="tts-btn" onclick="S1SelfIntro.playWord(' + esc(JSON.stringify(w)) + ',this)">🔊 示範發音</button>' +
+            '<button type="button" class="action-btn-sm" id="' + bid + '" style="border-color:#FCA5A5;color:#991B1B;font-weight:700;" onclick="S1SelfIntro.drillWord(' + esc(JSON.stringify(w)) + ',\'' + bid + '\')">🎙️ 讀出過關</button>' +
+          '</div></div>';
+      }).join("") + '</div>';
+  }
+
+  function renderStampsPanel() {
+    var box = document.getElementById("s1-sipanel-stamps");
+    if (!box) return;
+    var days = [];
+    for (var d = 13; d >= 0; d--) days.push(new Date(Date.now() + 8 * 3600000 - d * 86400000).toISOString().slice(0, 10));
+    var stCnt = Object.keys(si.stampsByDate || {}).length;
+    var cells = days.map(function (dt) {
+      var s = (si.stampsByDate || {})[dt];
+      var mark = s
+        ? (si.penguinOn ? '<img src="./assets/penguins/hanamaru.png" alt="stamp" style="width:34px;height:34px;object-fit:contain;margin:0.15rem auto;display:block;"/>' : '<div style="font-size:1.25rem;color:#16A34A;margin:0.1rem 0;">★</div>') + '<div style="font-size:0.7rem;">' + esc(s.acc) + '%</div>'
+        : '<div style="font-size:1.1rem;color:#CBD5E1;margin:0.2rem 0;">○</div><div style="font-size:0.68rem;">未打卡</div>';
+      return '<div class="s1-stamp-cell ' + (s ? "stamped" : "") + '"><div>' + esc(dt.slice(5)) + '</div>' + mark + '</div>';
+    }).join("");
+    var friends = '<div class="s1-si-penguin-only" style="margin-top:0.85rem;gap:0.6rem;flex-wrap:wrap;">' +
+      C.TIERS.map(function (t) {
+        var un = stCnt >= t.min;
+        return '<div style="flex:1;min-width:140px;background:#FFF;border:1px solid ' + (un ? "#6EE7B7" : "#E2E8F0") + ';border-radius:10px;padding:0.55rem;text-align:center;opacity:' + (un ? "1" : "0.5") + ';">' +
+          '<img src="' + t.img + '" alt="" style="width:44px;height:44px;object-fit:contain;"/><div style="font-size:0.75rem;font-weight:700;color:#065F46;">' + esc(t.name) + '</div>' +
+          '<div style="font-size:0.7rem;color:#64748B;">' + (un ? "✅ 已解鎖" : "集齊 " + t.min + " 日解鎖") + '</div></div>';
+      }).join("") + '</div>';
+    box.innerHTML = '<div style="font-size:0.85rem;font-weight:700;color:#0F172A;">💮 累計打卡：' + stCnt + ' 日 ｜ 英文朗讀：' + si.en.totalReads + ' 次（準確率 ' + (si.en.lastAccPct || 0) + '%） ｜ 中文朗讀：' + si.zh.totalReads + ' 次（準確率 ' + (si.zh.lastAccPct || 0) + '%）</div>' +
+      '<div class="s1-stamp-grid">' + cells + '</div>' + friends;
+  }
+
+  function renderAll() {
+    mountShell(); syncChrome(); renderReadPanel(); renderPolishPanel(); renderEditPanel(); renderRedPanel(); renderStampsPanel();
+  }
+  C.setRenderAll(renderAll);
+
+  async function togglePassageRec() {
+    var sess = requireLogin("請先登入學生帳戶以使用 AI 逐字語音批改及雲端進度同步。");
+    if (!sess) return;
+    var slot = C.curSlot(), btn = document.getElementById("s1-si-rec-btn"), st = document.getElementById("s1-si-rec-st");
+    if (W.S1Voice.isRecording() && si.recMode === "passage") {
+      si.recMode = null;
+      if (btn) { btn.classList.remove("recording"); btn.disabled = true; btn.textContent = "⏳ AI 逐字辨識批改中…"; }
+      if (st) st.textContent = "正在使用語音模型逐字分析清晰度（綠字／紅字）…";
+      var clip = await W.S1Voice.stopRecording();
+      if (!clip || !clip.audioBase64) { if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始朗讀"; } if (st) st.textContent = "未錄到聲音，請重試。"; return; }
+      selfAudioByLang[si.lang] = "data:audio/wav;base64," + clip.audioBase64;
+      var wordIdxs = [], payloadTokens = [];
+      slot.tokens.forEach(function (t, i) { if (t.isWord) { wordIdxs.push(i); payloadTokens.push({ clean: t.clean }); } });
+      try {
+        var res = await W.S1UpgradeCore_.apiPost({
+          action: "s1_self_intro_grade_audio", token: sess.token,
+          lang: si.lang, zhDialect: si.zhDialect,
+          audioBase64: clip.audioBase64, mimeType: clip.mimeType, tokens: payloadTokens
+        });
+        if (!res || !res.ok) { if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始朗讀"; } if (st) st.textContent = "⚠️ 語音批改暫時繁忙，請再試一次。"; return; }
+        var statuses = res.wordStatuses || [], tips = res.tipsByIndex || {}, redMap = {}, gCnt = 0, rCnt = 0;
+        wordIdxs.forEach(function (tIdx, k) {
+          var isGreen = statuses[k] === "green";
+          slot.tokens[tIdx].status = isGreen ? "green" : "red";
+          slot.tokens[tIdx].tip = tips[String(k)] || (isGreen ? (si.lang === "zh" ? "咬字清晰自然！" : "Clear & natural!") : (si.lang === "zh" ? "留意聲母及尾音咬字。" : "Watch vowel & ending sound."));
+          if (isGreen) gCnt++; else { rCnt++; if (!redMap[slot.tokens[tIdx].raw]) redMap[slot.tokens[tIdx].raw] = slot.tokens[tIdx].tip; }
+        });
+        if (Array.isArray(res.redDrills) && res.redDrills.length) {
+          slot.redWords = res.redDrills.filter(function (x) { return x && x.word; }).slice(0, 24);
+        } else {
+          slot.redWords = Object.keys(redMap).slice(0, 24).map(function (w) { return { word: w, tip: redMap[w] }; });
+        }
+        var acc = Math.round((gCnt / Math.max(1, wordIdxs.length)) * 100);
+        var today = C.todayHkt(), prevAcc = (si.stampsByDate[today] && si.stampsByDate[today].acc) || 0;
+        si.stampsByDate[today] = { acc: Math.max(prevAcc, acc), ts: Date.now() };
+        slot.totalReads = (slot.totalReads || 0) + 1;
+        slot.lastAccPct = acc;
+        si.lastReadDate = today;
+        slot.coachNote = res.coachNote || ("是次準確率 " + acc + "%（🟢 " + gCnt + " 字清晰 · 🔴 " + rCnt + " 字待微調）。");
+        if (si.penguinOn) C.playPenguinCheer(acc >= 85 ? "sugoi" : "erai"); else C.playChime("stamp");
+        renderAll();
+        C.pushToCloud("passage_read_" + si.lang, gCnt);
+      } catch (_) { if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始朗讀"; } if (st) st.textContent = "⚠️ 網絡逾時，請再試一次。"; }
+      return;
+    }
+    var ok = await W.S1Voice.startRecording(function (sec) {
+      if (btn) btn.textContent = "⏹ 讀完按此批改 (" + sec + "s)";
+      if (sec >= 95) togglePassageRec();
+    }, function (err) { if (st) st.textContent = err; });
+    if (ok) {
+      si.recMode = "passage";
+      if (btn) { btn.classList.add("recording"); btn.textContent = "⏹ 讀完按此批改 (0s)"; }
+      if (st) st.textContent = "🔴 錄音中… 請自然流暢朗讀下方講稿，讀完再按紅色按鈕。";
+    }
+  }
+
+  async function reviseForSchool() {
+    var sess = requireLogin("請先登入學生帳戶以使用 Carbon 模型名校針對性微調改稿。");
+    if (!sess) return;
+    var slot = C.curSlot(), btn = document.getElementById("s1-si-polish-btn"), st = document.getElementById("s1-si-polish-st");
+    var sklIn = document.getElementById("s1-si-skl-in");
+    if (sklIn) si.targetSchool = sklIn.value.trim();
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ 正在針對心儀中學微調推高…"; }
+    if (st) st.textContent = "正在保留你原有經歷與語氣，精準扣連「" + (si.targetSchool || "心儀中學") + "」特色…";
+    try {
+      var res = await W.S1UpgradeCore_.apiPost({
+        action: "s1_self_intro_revise", token: sess.token,
+        lang: si.lang, zhDialect: si.zhDialect,
+        scriptText: slot.scriptText, targetSchool: si.targetSchool,
+        schoolFocus: si.selectedFocus.join("；")
+      });
+      if (btn) { btn.disabled = false; btn.textContent = "✨ 重新微調講稿"; }
+      if (!res || !res.ok || !res.refinedScript) {
+        if (st) st.textContent = "⚠️ " + ((res && res.message) || "微調暫時繁忙，請再試一次。");
+        return;
+      }
+      slot.polishResult = res;
+      C.pushToCloud("school_polish_" + si.lang);
+      renderPolishPanel();
+    } catch (_) {
+      if (btn) { btn.disabled = false; btn.textContent = "✨ 重新微調講稿"; }
+      if (st) st.textContent = "⚠️ 網絡逾時，請再試一次。";
+    }
+  }
+
+  async function drillWord(word, btnId) {
+    var btn = document.getElementById(btnId), slot = C.curSlot(), modeKey = "word:" + btnId;
+    if (W.S1Voice.isRecording() && si.recMode === modeKey) {
+      si.recMode = null;
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ 驗證中…"; }
+      var clip = await W.S1Voice.stopRecording();
+      if (!clip || !clip.audioBase64) { if (btn) { btn.disabled = false; btn.textContent = "🎙️ 讀出過關"; } return; }
+      try {
+        var res = await W.S1UpgradeCore_.apiPost({
+          action: "s1_self_intro_verify_word", lang: si.lang, zhDialect: si.zhDialect,
+          audioBase64: clip.audioBase64, mimeType: clip.mimeType, target: word
+        });
+        if (res && res.ok && res.clear) {
+          slot.tokens.forEach(function (t) {
+            if (!t.isWord) return;
+            var hit = si.lang === "zh" ? (word.indexOf(t.raw) !== -1) : (t.clean === word.toLowerCase());
+            if (hit) { t.status = "green"; t.tip = "發音已過關！"; }
+          });
+          slot.redWords = slot.redWords.filter(function (r) { return (typeof r === "string" ? r : r.word).toLowerCase() !== word.toLowerCase(); });
+          if (si.penguinOn) C.playPenguinCheer("sugoi"); else C.playChime("word");
+          renderAll(); C.pushToCloud("red_word_mastered_" + si.lang);
+          return;
+        }
+        var tipEl = document.getElementById(btnId + "-tip");
+        if (tipEl && res && res.tip) tipEl.textContent = "💡 " + res.tip + (res.transcript ? "（聽到：" + res.transcript + "）" : "");
+      } catch (_) {}
+      if (btn) { btn.disabled = false; btn.textContent = "🎙️ 再試一次"; }
+      return;
+    }
+    var ok = await W.S1Voice.startRecording(function (sec) {
+      if (btn) btn.textContent = "⏹ 讀完按此 (" + sec + "s)";
+      if (sec >= 6) drillWord(word, btnId);
+    }, function (err) { alert(err); });
+    if (ok) { si.recMode = modeKey; if (btn) btn.textContent = "⏹ 讀完按此 (0s)"; }
+  }
+
+  function handleOcrFile(file) {
+    if (!file) return;
+    var st = document.getElementById("s1-si-ocr-st");
+    if (st) st.textContent = "⏳ 正在壓縮相片並辨識講稿文字…";
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = async function () {
+        var maxD = 1360, w = img.width, h = img.height;
+        if (w > maxD || h > maxD) { if (w > h) { h = Math.round(h * maxD / w); w = maxD; } else { w = Math.round(w * maxD / h); h = maxD; } }
+        var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        var b64 = cv.toDataURL("image/jpeg", 0.85).split(",")[1];
+        try {
+          var res = await W.S1UpgradeCore_.apiPost({ action: "s1_self_intro_ocr", lang: si.lang, imageBase64: b64, mimeType: "image/jpeg" });
+          if (res && res.ok && res.text) {
+            var ta = document.getElementById("s1-si-ta");
+            if (ta) { ta.value = res.text.trim(); W.S1SelfIntro.updateWc(); }
+            if (st) st.textContent = "✅ 已成功辨識相片文字！請檢查下方講稿後按儲存。";
+          } else if (st) st.textContent = "⚠️ 未能清晰辨識文字，請重拍清晰相片或直接打字。";
+        } catch (_) { if (st) st.textContent = "⚠️ 網絡逾時，請重試。"; }
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  W.S1SelfIntro = {
+    init: function () { mountShell(); C.syncFromCloud(); },
+    onUserChange: function () { mountShell(); C.syncFromCloud(); },
+    openStudio: function (langKey, tab) {
+      if (W.switchPage) W.switchPage("selfintro");
+      if (langKey === "zh" || langKey === "en") si.lang = langKey;
+      inspectedIdx = -1;
+      var slot = C.curSlot();
+      si.tab = tab || (slot.scriptText.trim() ? "read" : "edit");
+      renderAll();
+    },
+    setLang: function (l) { W.S1Voice.stopAudio(); si.lang = l === "zh" ? "zh" : "en"; inspectedIdx = -1; renderAll(); },
+    setDialect: function (d) { W.S1Voice.stopAudio(); si.zhDialect = d === "cmn" ? "cmn" : "yue"; renderAll(); },
+    togglePenguin: function () {
+      si.penguinOn = !si.penguinOn;
+      localStorage.setItem(C.PENGUIN_KEY, si.penguinOn ? "on" : "off");
+      if (si.penguinOn) C.playPenguinCheer("iko");
+      renderAll();
+    },
+    toggleSfx: function () { si.sfxOn = !si.sfxOn; localStorage.setItem(C.SFX_KEY, si.sfxOn ? "on" : "off"); syncChrome(); },
+    setTab: function (t) { si.tab = t; renderAll(); },
+    cheer: function (k) { C.playPenguinCheer(k); },
+    inspectToken: function (idx) {
+      inspectedIdx = idx;
+      var t = C.curSlot().tokens[idx];
+      renderReadPanel();
+      if (t && t.isWord) {
+        var spk = (si.lang === "zh" && t.raw.length <= 4) ? (t.raw + "。") : t.raw;
+        W.S1Voice.playCloudTts({ text: spk, langMode: ttsLang(), voiceRole: "model" });
+      }
+    },
+    playWord: function (w, btn) {
+      var spk = (si.lang === "zh" && String(w).length <= 4) ? (w + "。") : w;
+      W.S1Voice.playCloudTts({ text: spk, langMode: ttsLang(), voiceRole: "model", btn: btn });
+    },
+    playRaw: function (txt, btn) { W.S1Voice.playCloudTts({ text: txt, langMode: ttsLang(), voiceRole: "model", btn: btn }); },
+    playFullModel: function (btn) { W.S1Voice.playCloudTts({ text: C.curSlot().scriptText, langMode: ttsLang(), voiceRole: "model", btn: btn }); },
+    togglePassageRec: togglePassageRec,
+    drillWord: drillWord,
+    handleOcrFile: handleOcrFile,
+    setSchoolInput: function (v) { si.targetSchool = v; },
+    pickSchool: function (s) { si.targetSchool = s; renderPolishPanel(); },
+    toggleFocus: function (f) {
+      var i = si.selectedFocus.indexOf(f);
+      if (i === -1) si.selectedFocus.push(f); else if (si.selectedFocus.length > 1) si.selectedFocus.splice(i, 1);
+      renderPolishPanel();
+    },
+    reviseForSchool: reviseForSchool,
+    applyPolished: function () {
+      var slot = C.curSlot();
+      if (!slot.polishResult || !slot.polishResult.refinedScript) return;
+      slot.backupScript = slot.scriptText;
+      slot.scriptText = slot.polishResult.refinedScript;
+      inspectedIdx = -1;
+      C.tokenizeSlot(si.lang);
+      si.tab = "read";
+      renderAll();
+      C.pushToCloud("apply_polished_" + si.lang);
+    },
+    restoreBackup: function () {
+      var slot = C.curSlot();
+      if (!slot.backupScript) return;
+      slot.scriptText = slot.backupScript;
+      slot.backupScript = "";
+      C.tokenizeSlot(si.lang);
+      renderAll();
+      C.pushToCloud("restore_backup_" + si.lang);
+    },
+    updateWc: function () {
+      var ta = document.getElementById("s1-si-ta"), el = document.getElementById("s1-si-wc");
+      if (!ta || !el) return;
+      var isZh = si.lang === "zh", cnt = countText(ta.value, si.lang);
+      el.textContent = "目前字數：" + cnt + " 字（約 " + (isZh ? Math.round(cnt / 3.8) : Math.round(cnt / 2.1)) + " 秒｜一分鐘建議 " + (isZh ? "210–280" : "115–145") + " 字）";
+    },
+    insertStarter: function (g) {
+      var ta = document.getElementById("s1-si-ta");
+      if (!ta) return;
+      var cur = ta.value.replace(/^(Good morning,?\s*|Good afternoon,?\s*|校長、各位老師早晨[！!，,]?\s*|校長、各位老師午安[！!，,]?\s*)/i, "");
+      ta.value = g + cur;
+      ta.focus();
+      W.S1SelfIntro.updateWc();
+    },
+    saveScript: function (nextTab) {
+      var ta = document.getElementById("s1-si-ta"), slot = C.curSlot();
+      slot.scriptText = (ta ? ta.value : "").trim();
+      inspectedIdx = -1;
+      C.tokenizeSlot(si.lang);
+      si.tab = nextTab || "read";
+      renderAll();
+      C.pushToCloud("script_save_" + si.lang);
+    },
+    clearDraft: function () {
+      var ta = document.getElementById("s1-si-ta");
+      if (ta) { ta.value = ""; W.S1SelfIntro.updateWc(); ta.focus(); }
+    }
+  };
+})(window);

@@ -99,6 +99,7 @@
       W.initFilters();
       W.renderCurrentLists();
       W.updateAllProgress();
+      if (W.S1SelfIntro) W.S1SelfIntro.onUserChange();
     } catch (_) {}
   }
 
@@ -135,6 +136,7 @@
       W.renderCurrentLists();
       W.updateAllProgress();
       W.closeAuthModal();
+      if (W.S1SelfIntro) W.S1SelfIntro.onUserChange();
       if (res.role === "admin") {
         W.switchPage("teacher");
         if (W.S1CloudTeacher) W.S1CloudTeacher.load();
@@ -156,6 +158,7 @@
     W.renderCurrentLists();
     W.updateAllProgress();
     W.closeAuthModal();
+    if (W.S1SelfIntro) W.S1SelfIntro.onUserChange();
     if (W.getAppState_().currentPage === "teacher") W.switchPage("home");
   }
 
@@ -231,7 +234,10 @@
     var aiId = "aidw-" + uid + "-" + qid;
     var gifId = "gifdw-" + uid + "-" + qid;
 
+    var isSelfIntroQ = qid === "eng-1" || qid === "chi-1";
+    var siLang = qid === "chi-1" ? "zh" : "en";
     var btnsHtml =
+      (isSelfIntroQ ? '<button type="button" class="toggle-answer-btn" style="background:#ECFDF5;border-color:#6EE7B7;color:#065F46;" onclick="S1SelfIntro.openStudio(\'' + siLang + '\',\'read\')">🪪 自我介紹改稿與逐字發音專區</button>' : '') +
       '<button type="button" class="toggle-answer-btn s1-ai-btn" onclick="S1Upgrade.toggleBox(\'' + aiId + '\')">🎙️ AI 考官練習' + (atts.length ? ' (' + atts.length + ')' : '') + '</button>' +
       (hasHiDpiGif ? '<button type="button" class="toggle-answer-btn s1-gif-btn" onclick="S1Upgrade.toggleBox(\'' + gifId + '\')">📊 超清動態圖解</button>' : '');
 
@@ -313,6 +319,7 @@
       initCartoonToggle();
       loadSavedCloudSession();
       renderSubjectNotesAccordions();
+      if (W.S1SelfIntro) W.S1SelfIntro.init();
       bootstrapCloud();
     },
     toggleCartoon: toggleCartoon,

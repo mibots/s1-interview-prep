@@ -1015,14 +1015,14 @@
 
     /* === M3–M8 Surgical Add-on Styles (Zero Layout Shift) === */
     html { scrollbar-gutter: stable; }
-    @media (min-width: 1100px) {
-      .header-inner { max-width: 1256px; flex-wrap: nowrap; gap: 0.42rem; padding: 0.64rem 0.85rem; }
-      .brand { flex-shrink: 0; }
+    @media (min-width: 1140px) {
+      .header-inner { max-width: 1272px; flex-wrap: nowrap; gap: 0.36rem; padding: 0.62rem 0.72rem; }
+      .brand { flex-shrink: 0; gap: 0.55rem; }
       .brand-text { white-space: nowrap; }
-      .nav-tabs { flex-wrap: nowrap; }
-      .nav-btn { font-size: 0.785rem; padding: 0.36rem 0.56rem; white-space: nowrap; }
-      .header-right { flex-wrap: nowrap; gap: 0.35rem; flex-shrink: 0; }
-      .account-pill { white-space: nowrap; font-size: 0.76rem; padding: 0.35rem 0.56rem; }
+      .nav-tabs { flex-wrap: nowrap; gap: 0.18rem; padding: 0.22rem; }
+      .nav-btn { font-size: 0.755rem; padding: 0.35rem 0.48rem; white-space: nowrap; }
+      .header-right { flex-wrap: nowrap; gap: 0.3rem; flex-shrink: 0; }
+      .account-pill { white-space: nowrap; font-size: 0.74rem; padding: 0.34rem 0.5rem; }
     }
     .cartoon-pill.on { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
     .s1-chii-badge {
@@ -1088,6 +1088,7 @@
     .s1-ncard { background: #FFF; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 0.95rem; }
 
   </style>
+  <link rel="stylesheet" href="css/s1-self-intro.css?v=20261219si2" />
 </head>
 <body>
   <header class="site-header">
@@ -1101,6 +1102,7 @@
       </a>
       <nav class="nav-tabs" aria-label="題目分類導覽">
         <button class="nav-btn active" data-page="home" onclick="switchPage('home')">總覽指南</button>
+        <button class="nav-btn" data-page="selfintro" onclick="switchPage('selfintro')">自我介紹</button>
         <button class="nav-btn" data-page="chinese" onclick="switchPage('chinese')">中文面試</button>
         <button class="nav-btn" data-page="english" onclick="switchPage('english')">英文面試</button>
         <button class="nav-btn" data-page="math" onclick="switchPage('math')">數學 (小六至中二)</button>
@@ -1261,6 +1263,27 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ==================== SELF-INTRODUCTION PAGE (EN + ZH) ==================== -->
+    <section id="page-selfintro" class="page-section">
+      <div class="page-banner">
+        <div class="page-banner-info">
+          <h2>個人一分鐘自我介紹專區：中英雙語改稿與發音訓練<br /><span style="font-size:0.82em;font-weight:600;color:var(--ink-muted);">(1-Minute Self-Introduction Studio: English &amp; Chinese)</span></h2>
+          <p>匯入你現有的中英文自我介紹底稿，按不同心儀中學特色作精準微調推高，並配合逐字綠／紅發音辨識與紅字特訓，每天打卡建立流暢自信。</p>
+        </div>
+        <div class="progress-pill-box">
+          <div class="progress-label">
+            <span>每日自介蓋印</span>
+            <span id="progress-text-selfintro">0 日已蓋印</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill-selfintro" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s1-self-intro-mount"></div>
     </section>
 
     <!-- ==================== CHINESE PAGE ==================== -->
@@ -1494,11 +1517,14 @@
   <script src="md/md-p6.js"></script>
   <script src="md/md-s1.js"></script>
   <script src="md/md-s2.js"></script>
-  <script src="js/s1-voice.js?v=20261219m8"></script>
-  <script src="js/visual-diagrams.js?v=20261219m8"></script>
-  <script src="js/s1-notes-bank.js?v=20261219m8"></script>
-  <script src="js/s1-cloud-upgrade.js?v=20261219m8"></script>
-  <script src="js/s1-cloud-teacher.js?v=20261219m8"></script>
+  <script src="js/s1-voice.js?v=20261219si2"></script>
+  <script src="js/visual-diagrams.js?v=20261219si2"></script>
+  <script src="js/s1-notes-bank.js?v=20261219si2"></script>
+  <script src="js/koupen-voices.js?v=20261219si2"></script>
+  <script src="js/s1-self-intro.js?v=20261219si2"></script>
+  <script src="js/s1-self-intro-ui.js?v=20261219si2"></script>
+  <script src="js/s1-cloud-upgrade.js?v=20261219si2"></script>
+  <script src="js/s1-cloud-teacher.js?v=20261219si2"></script>
   <script>
     // ==================== DATA BANK ====================
     const DATA = window.DATA = {
