@@ -1,0 +1,261 @@
+// ============================================================================
+// S1 INTERVIEW PREP · M3 AI EXAMINER SUBMISSION & M7 CLOUD BACKDOOR (v4.0)
+// ============================================================================
+(function (W) {
+  "use strict";
+
+  var U = W.S1UpgradeCore_;
+  var esc = U.esc;
+  var activeRecBox = null;
+  var dashCache = null;
+  var showPw = false;
+  var filterStu = "ALL";
+  var filterSub = "ALL";
+
+  // ---------- M3: Voice Recording & Typed Attempt Submission ----------
+  function setFollowUp(qid, promptStr) {
+    U.followUpByQ[qid] = promptStr;
+    document.querySelectorAll('[id^="aidw-"][id$="-' + qid + '-fu"]').forEach(function (el) {
+      el.style.display = "block";
+      el.innerHTML = '🎯 正在回答考官追問：「' + esc(promptStr) + '」 <button type="button" class="action-btn-sm" style="margin-left:0.4rem;padding:0.12rem 0.45rem;" onclick="S1Upgrade.clearFollowUp(\'' + esc(qid) + '\')">返回原題</button>';
+    });
+  }
+
+  function clearFollowUp(qid) {
+    delete U.followUpByQ[qid];
+    document.querySelectorAll('[id^="aidw-"][id$="-' + qid + '-fu"]').forEach(function (el) { el.style.display = "none"; });
+  }
+
+  async function submitAttemptPayload(qid, subject, aiId, extra) {
+    var sess = U.getSession();
+    if (!sess || !sess.token) {
+      W.openAuthModal();
+      var m = document.getElementById("auth-msg");
+      if (m) m.textContent = "請先登入學生帳戶以使用 AI 考官批改及雲端同步功能。";
+      return;
+    }
+    var found = U.findQuestion(qid);
+    if (!found) return;
+    var q = found.q;
+    var st = document.getElementById(aiId + "-st");
+    var fu = U.followUpByQ[qid] || "";
+    var hint = q.bank ? (q.bank.s.join("; ") + " Ans: " + q.bank.a) : (q.answer || q.answerEn || q.answerZh || "");
+
+    try {
+      var res = await U.apiPost(Object.assign({
+        action: "s1_submit_attempt",
+        token: sess.token,
+        subject: subject,
+        questionId: qid,
+        category: q.category || q.levelBadge || q.topic || "",
+        questionPrompt: (q.qZh && q.qEn) ? (q.qZh + " / " + q.qEn) : (q.qEn || q.qZh),
+        modelAnswerHint: hint,
+        isFollowUp: Boolean(fu),
+        followUpPrompt: fu
+      }, extra));
+
+      if (!res || !res.ok) {
+        if (st) st.textContent = "⚠️ " + ((res && res.message) || "批改暫時繁忙，請再試一次。");
+        return;
+      }
+      clearFollowUp(qid);
+      if (!U.attemptsByQ[qid]) U.attemptsByQ[qid] = [];
+      U.attemptsByQ[qid].push(res);
+      if (res.transcript && W.markQuestionPracticedFromAi_) W.markQuestionPracticedFromAi_(qid);
+      var hist = document.getElementById(aiId + "-hist");
+      if (hist) {
+        hist.innerHTML = U.attemptsByQ[qid].slice().reverse().map(function (a) { return U.buildAttemptHtml(qid, a); }).join("");
+      }
+      var cardEl = document.getElementById(aiId);
+      if (cardEl && cardEl.parentElement) {
+        var ab = cardEl.parentElement.querySelector(".s1-ai-btn");
+        if (ab) ab.textContent = "🎙️ AI 考官練習 (" + U.attemptsByQ[qid].length + ")";
+      }
+      if (st) st.textContent = "✅ 已完成第 #" + res.attemptNumber + " 次批改！再答一次考官會自動對比你的進步！";
+    } catch (_) {
+      if (st) st.textContent = "⚠️ 網絡連線逾時，請再試一次。";
+    }
+  }
+
+  async function toggleMic(qid, subject, aiId) {
+    var btn = document.getElementById(aiId + "-rec");
+    var st = document.getElementById(aiId + "-st");
+    var aud = document.getElementById(aiId + "-aud");
+
+    if (W.S1Voice.isRecording() && activeRecBox === aiId) {
+      btn.classList.remove("recording");
+      btn.disabled = true;
+      btn.textContent = "⏳ AI 考官批改中…";
+      if (st) st.textContent = "AI 考官正在細聽你的發音與邏輯並撰寫獨特評語…";
+      var clip = await W.S1Voice.stopRecording();
+      activeRecBox = null;
+      if (!clip || !clip.audioBase64) {
+        btn.disabled = false;
+        btn.textContent = "🎙️ 開始錄音作答";
+        if (st) st.textContent = "未錄到聲音，請重試。";
+        return;
+      }
+      if (aud) { aud.src = "data:audio/wav;base64," + clip.audioBase64; aud.style.display = "block"; }
+      await submitAttemptPayload(qid, subject, aiId, {
+        audioBase64: clip.audioBase64, mimeType: clip.mimeType, durationSec: clip.durationSec
+      });
+      btn.disabled = false;
+      btn.textContent = "🎙️ 再錄一次挑戰更高分";
+      return;
+    }
+
+    var ok = await W.S1Voice.startRecording(function (sec) {
+      if (st) st.textContent = "🔴 錄音中 (" + sec + "s)… 講完請按紅色按鈕提交批改！";
+      if (sec >= 75) toggleMic(qid, subject, aiId);
+    }, function (errMsg) {
+      if (st) st.textContent = errMsg;
+    });
+    if (ok) {
+      activeRecBox = aiId;
+      btn.classList.add("recording");
+      btn.textContent = "⏹ 完成錄音並交由 AI 批改";
+    }
+  }
+
+  async function submitText(qid, subject, aiId) {
+    var ta = document.getElementById(aiId + "-ta");
+    var st = document.getElementById(aiId + "-st");
+    var txt = (ta && ta.value || "").trim();
+    if (!txt) {
+      if (st) st.textContent = "請先輸入作答內容，或按上方藍色按鈕錄音作答。";
+      return;
+    }
+    if (st) st.textContent = "⏳ AI 考官正在批改你的作答並對比過往表現…";
+    await submitAttemptPayload(qid, subject, aiId, { textAnswer: txt });
+    if (ta) ta.value = "";
+  }
+
+  W.S1Upgrade.toggleMic = toggleMic;
+  W.S1Upgrade.submitText = submitText;
+  W.S1Upgrade.setFollowUp = setFollowUp;
+  W.S1Upgrade.clearFollowUp = clearFollowUp;
+
+  // ---------- M7: Dual-Admin Cloud Backdoor (teacher & mi.aibots@gmail.com) ----------
+  async function loadTeacherCloud() {
+    var sess = U.getSession();
+    var tbody = document.getElementById("teacher-table-body");
+    var extraRoot = document.getElementById("teacher-cloud-extra");
+    if (!tbody) return;
+    if (!sess || sess.role !== "admin") {
+      tbody.innerHTML = '<tr><td colspan="9" style="padding:1rem;text-align:center;">請先以老師或共同管理員帳號（teacher / mi.aibots@gmail.com）登入。</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '<tr><td colspan="9" style="padding:1rem;text-align:center;">⏳ 正在從 Google Sheet 雲端資料庫同步全班實時數據…</td></tr>';
+    try {
+      var res = await U.apiPost({ action: "s1_teacher_dashboard", token: sess.token });
+      if (!res || !res.ok) {
+        tbody.innerHTML = '<tr><td colspan="9" style="padding:1rem;color:#B91C1C;">無法讀取雲端資料：' + esc((res && res.message) || "") + '</td></tr>';
+        return;
+      }
+      dashCache = res;
+      renderTeacherCloud();
+    } catch (_) {
+      tbody.innerHTML = '<tr><td colspan="9" style="padding:1rem;color:#B91C1C;">網絡連線異常，請按「🔄 即時同步」重試。</td></tr>';
+    }
+  }
+
+  function renderTeacherCloud() {
+    if (!dashCache) return;
+    var tbody = document.getElementById("teacher-table-body");
+    var summaryEl = document.getElementById("teacher-summary-stat");
+    var sheetLink = document.getElementById("teacher-sheet-link");
+    var pwBtn = document.getElementById("toggle-pw-btn");
+    var extraRoot = document.getElementById("teacher-cloud-extra");
+    if (pwBtn) pwBtn.textContent = showPw ? "🙈 隱藏密碼" : "👁 顯示預設密碼";
+    if (sheetLink && dashCache.sheetUrl) sheetLink.href = dashCache.sheetUrl;
+
+    var D = W.DATA;
+    var totalQ = D.chinese.length + D.english.length + D.math.length + D.science.length;
+    var activeCount = 0, totalDoneSum = 0;
+    var students = dashCache.students || [];
+
+    tbody.innerHTML = students.map(function (s) {
+      var set = new Set(s.practicedIds || []);
+      var chi = D.chinese.filter(function (q) { return set.has(q.id); }).length;
+      var eng = D.english.filter(function (q) { return set.has(q.id); }).length;
+      var math = D.math.filter(function (q) { return set.has(q.id); }).length;
+      var sci = D.science.filter(function (q) { return set.has(q.id); }).length;
+      var done = chi + eng + math + sci;
+      var pct = totalQ ? Math.round((done / totalQ) * 100) : 0;
+      if (done > 0 || s.totalAttempts > 0) activeCount++;
+      totalDoneSum += done;
+      return '<tr style="border-bottom:1px solid var(--border);">' +
+        '<td style="padding:0.55rem 0.5rem;font-weight:700;"><a href="javascript:void(0)" style="color:#0369A1;" onclick="S1CloudTeacher.filter(\'' + esc(s.studentId) + '\',null)">' + esc(s.studentId) + '</a></td>' +
+        '<td style="padding:0.55rem 0.5rem;font-family:monospace;">' + (showPw ? esc(s.passcode) : "••••") + '</td>' +
+        '<td style="padding:0.55rem 0.5rem;">' + chi + '/' + D.chinese.length + '</td>' +
+        '<td style="padding:0.55rem 0.5rem;">' + eng + '/' + D.english.length + '</td>' +
+        '<td style="padding:0.55rem 0.5rem;">' + math + '/' + D.math.length + '</td>' +
+        '<td style="padding:0.55rem 0.5rem;">' + sci + '/' + D.science.length + '</td>' +
+        '<td style="padding:0.55rem 0.5rem;font-weight:700;color:#1D4ED8;">' + esc(s.totalAttempts) + ' 次</td>' +
+        '<td style="padding:0.55rem 0.5rem;font-weight:700;color:#15803D;">' + (s.avgScore15 !== null ? esc(s.avgScore15) + '/15' : '—') + '</td>' +
+        '<td style="padding:0.55rem 0.5rem;"><div style="display:flex;align-items:center;gap:0.5rem;"><div style="flex:1;height:8px;background:var(--surface-alt);border-radius:999px;overflow:hidden;"><div style="width:' + pct + '%;height:100%;background:var(--success);"></div></div><span style="font-size:0.78rem;font-weight:600;min-width:56px;">' + done + '/' + totalQ + '</span></div></td>' +
+      '</tr>';
+    }).join("");
+
+    if (summaryEl) {
+      summaryEl.textContent = "管理員：" + dashCache.adminUser + "（共管：" + dashCache.coAdminEmail + "）｜ 活躍帳號：" + activeCount + " 人 ｜ 累計 AI 批改：" + dashCache.totalAttemptsCount + " 次";
+    }
+    if (!extraRoot) return;
+
+    var stuOpts = '<option value="ALL">全部學生</option>' + students.map(function (s) {
+      return '<option value="' + esc(s.studentId) + '" ' + (filterStu === s.studentId ? "selected" : "") + '>' + esc(s.studentId) + '</option>';
+    }).join("");
+    var atts = (dashCache.recentAttempts || []).filter(function (a) {
+      return (filterStu === "ALL" || a.studentId.toUpperCase() === filterStu.toUpperCase()) && (filterSub === "ALL" || a.subject === filterSub);
+    });
+    var attHtml = atts.slice(0, 50).map(function (a) {
+      return '<div class="s1-att-card"><div class="s1-att-head"><span>🎓 <strong>' + esc(a.studentId) + '</strong> · [' + esc(a.subject.toUpperCase()) + ' ' + esc(a.questionId) + '] 第 #' + esc(a.attemptNumber) + ' 次 (' + esc(a.timestamp) + ')</span><span class="s1-score-pill">' + esc(a.scoreTotal) + ' / 15</span></div>' +
+        '<div style="font-size:0.8rem;color:#64748B;margin-bottom:0.28rem;">題目：' + esc(a.questionPrompt) + '</div>' +
+        '<div style="font-size:0.83rem;background:#F8FAFC;padding:0.42rem 0.6rem;border-radius:7px;margin-bottom:0.32rem;"><strong>學生逐字稿：</strong>' + esc(a.transcript) + '</div>' +
+        '<div style="font-size:0.85rem;"><strong>AI 考官獨特評語：</strong>' + esc(a.uniqueComment) + '</div>' +
+        (a.followUpQuestion ? '<div style="font-size:0.8rem;color:#B45309;margin-top:0.2rem;"><strong>追問：</strong>' + esc(a.followUpQuestion) + '</div>' : '') + '</div>';
+    }).join("") || '<div class="empty-state" style="padding:1.5rem;">目前篩選條件下暫無 AI 作答紀錄。</div>';
+
+    extraRoot.innerHTML =
+      '<div class="tips-panel" style="margin-top:1.25rem;">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">' +
+          '<h3 style="margin:0;">🎙️ 學生無限次作答逐字稿與 AI 考官獨特評語檢視</h3>' +
+          '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;">' +
+            '<select class="search-input" style="min-width:130px;" onchange="S1CloudTeacher.filter(this.value,null)">' + stuOpts + '</select>' +
+            '<select class="search-input" style="min-width:130px;" onchange="S1CloudTeacher.filter(null,this.value)"><option value="ALL">全部科目</option><option value="english" ' + (filterSub === "english" ? "selected" : "") + '>英文</option><option value="chinese" ' + (filterSub === "chinese" ? "selected" : "") + '>中文</option><option value="math" ' + (filterSub === "math" ? "selected" : "") + '>數學</option><option value="science" ' + (filterSub === "science" ? "selected" : "") + '>科學</option></select>' +
+          '</div>' +
+        '</div>' + attHtml +
+      '</div>' +
+      '<div class="s1-notes-grid" style="margin-top:1.25rem;">' +
+        '<div class="tips-panel" style="margin-bottom:0;"><h3>📝 新增雲端升中／科學筆記</h3>' +
+          '<form onsubmit="S1CloudTeacher.saveNote(event)"><div class="auth-field"><label>分類</label><input id="ct-ncat" placeholder="例：英華面試貼士" required/></div><div class="auth-field"><label>標題</label><input id="ct-ntitle" required/></div><div class="auth-field"><label>重點摘要</label><input id="ct-nsum" required/></div><button type="submit" class="primary-btn" style="width:100%;padding:0.5rem;">☁️ 儲存至雲端筆記</button></form></div>' +
+        '<div class="tips-panel" style="margin-bottom:0;"><h3>➕ 新增雲端自訂面試題目</h3>' +
+          '<form onsubmit="S1CloudTeacher.saveQ(event)"><div class="auth-field"><label>科目</label><select id="ct-qsub" class="search-input" style="width:100%;"><option value="english">英文</option><option value="chinese">中文</option><option value="science">科學</option><option value="math">數學</option></select></div><div class="auth-field"><label>題目（中／英）</label><input id="ct-qprompt" required/></div><div class="auth-field"><label>作答示範</label><input id="ct-qans" required/></div><button type="submit" class="primary-btn" style="width:100%;padding:0.5rem;">☁️ 新增至雲端題庫</button></form></div>' +
+      '</div>';
+  }
+
+  W.S1CloudTeacher = {
+    load: loadTeacherCloud,
+    togglePw: function () { showPw = !showPw; renderTeacherCloud(); },
+    filter: function (stu, sub) { if (stu !== null) filterStu = stu; if (sub !== null) filterSub = sub; renderTeacherCloud(); },
+    saveNote: async function (ev) {
+      ev.preventDefault();
+      var res = await U.apiPost({
+        action: "s1_save_note", token: U.getSession().token,
+        note: { subject: "chinese", category: document.getElementById("ct-ncat").value.trim(), titleZh: document.getElementById("ct-ntitle").value.trim(), summaryZh: document.getElementById("ct-nsum").value.trim() }
+      });
+      if (res && res.ok) { dashCache.notes = res.notes || []; U.setNotes(dashCache.notes); renderTeacherCloud(); }
+    },
+    saveQ: async function (ev) {
+      ev.preventDefault();
+      var sub = document.getElementById("ct-qsub").value;
+      var pr = document.getElementById("ct-qprompt").value.trim();
+      var ans = document.getElementById("ct-qans").value.trim();
+      var res = await U.apiPost({
+        action: "s1_save_question", token: U.getSession().token,
+        question: { subject: sub, category: sub === "science" ? "科學探究 Scientific Inquiry" : "老師精選", level: "S1", qZh: pr, qEn: pr, answer: ans, answerZh: ans, answerEn: ans, tip: "老師雲端新增題目" }
+      });
+      if (res && res.ok) { dashCache.customQuestions = res.customQuestions || []; U.setCustomQs(dashCache.customQuestions); renderTeacherCloud(); }
+    }
+  };
+})(window);
