@@ -145,7 +145,7 @@
 
   function tokenizeData(slotObj, langKey) {
     var prevMap = {};
-    (slotObj.tokens || []).forEach(function (t) { if (t.isWord) prevMap[t.clean] = { status: t.status, tip: t.tip }; });
+    (slotObj.tokens || []).forEach(function (t) { if (t.isWord && t.status !== "neutral") prevMap[t.clean] = { status: t.status, tip: t.tip }; });
     var redLookup = {};
     (slotObj.redWords || []).forEach(function (rw) {
       var w = String(typeof rw === "string" ? rw : (rw.word || "")).trim();
@@ -154,12 +154,13 @@
       if (langKey === "zh") Array.from(w).forEach(function (ch) { if (/[\u3400-\u9FFF]/.test(ch)) redLookup[ch] = tp; });
       else redLookup[w.toLowerCase()] = tp;
     });
+    var defSt = (Number(slotObj.totalReads || 0) > 0 && Number(slotObj.lastAccPct || 0) > 0) ? "green" : "neutral";
     var text = String(slotObj.scriptText || ""), out = [];
     if (langKey === "zh") {
       (text.match(/[\u3400-\u9FFF]|[A-Za-z0-9]+|\s+|[^\u3400-\u9FFFA-Za-z0-9\s]+/g) || []).forEach(function (seg) {
         if (/^[\u3400-\u9FFF]$/.test(seg) || /^[A-Za-z0-9]+$/.test(seg)) {
           var ck = /^[A-Za-z0-9]+$/.test(seg) ? seg.toLowerCase() : seg;
-          out.push({ raw: seg, clean: ck, isWord: true, isZh: /^[\u3400-\u9FFF]$/.test(seg), status: redLookup.hasOwnProperty(ck) ? "red" : (prevMap[ck] ? prevMap[ck].status : "neutral"), tip: redLookup[ck] || (prevMap[ck] ? prevMap[ck].tip : "") });
+          out.push({ raw: seg, clean: ck, isWord: true, isZh: /^[\u3400-\u9FFF]$/.test(seg), status: redLookup.hasOwnProperty(ck) ? "red" : (prevMap[ck] ? prevMap[ck].status : defSt), tip: redLookup[ck] || (prevMap[ck] ? prevMap[ck].tip : "") });
         } else out.push({ raw: seg, clean: "", isWord: false, isZh: false, status: "neutral", tip: "" });
       });
     } else {
@@ -168,7 +169,7 @@
         if (/^\s+$/.test(seg)) { out.push({ raw: seg, clean: "", isWord: false, status: "neutral", tip: "" }); return; }
         var cl = seg.replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, "").toLowerCase();
         if (!cl) out.push({ raw: seg, clean: "", isWord: false, status: "neutral", tip: "" });
-        else out.push({ raw: seg, clean: cl, isWord: true, status: redLookup.hasOwnProperty(cl) ? "red" : (prevMap[cl] ? prevMap[cl].status : "neutral"), tip: redLookup[cl] || (prevMap[cl] ? prevMap[cl].tip : "") });
+        else out.push({ raw: seg, clean: cl, isWord: true, status: redLookup.hasOwnProperty(cl) ? "red" : (prevMap[cl] ? prevMap[cl].status : defSt), tip: redLookup[cl] || (prevMap[cl] ? prevMap[cl].tip : "") });
       });
     }
     slotObj.tokens = out;
@@ -263,15 +264,19 @@
         var p = res.profile;
         if (p.scriptEn) si.base.en.scriptText = p.scriptEn;
         if (p.scriptZh) si.base.zh.scriptText = p.scriptZh;
-        if (Array.isArray(p.redWordsEn) && p.redWordsEn.length) si.base.en.redWords = p.redWordsEn.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; });
-        if (Array.isArray(p.redWordsZh) && p.redWordsZh.length) si.base.zh.redWords = p.redWordsZh.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; });
+        if (Array.isArray(p.redWordsEn)) si.base.en.redWords = p.redWordsEn.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; });
+        if (Array.isArray(p.redWordsZh)) si.base.zh.redWords = p.redWordsZh.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; });
         si.base.en.totalReads = Math.max(si.base.en.totalReads, Number(p.totalReadsEn || 0));
         si.base.zh.totalReads = Math.max(si.base.zh.totalReads, Number(p.totalReadsZh || 0));
         si.base.en.lastAccPct = Number(p.accEnPct || si.base.en.lastAccPct || 0);
         si.base.zh.lastAccPct = Number(p.accZhPct || si.base.zh.lastAccPct || 0);
         if (p.schoolSlots && typeof p.schoolSlots === "object") hydrateSchoolSlots(p.schoolSlots);
         else if (p.targetSchool && !si.schoolSlots.A.schoolName) si.schoolSlots.A.schoolName = p.targetSchool;
-        si.stampsByDate = Object.assign({}, si.stampsByDate, p.stampsByDate || {});
+        var incSt = p.stampsByDate || {};
+        Object.keys(incSt).forEach(function (dt) {
+          var cur = si.stampsByDate[dt], incA = Number((incSt[dt] && incSt[dt].acc) || 0);
+          si.stampsByDate[dt] = { acc: cur ? Math.max(Number(cur.acc || 0), incA) : incA, ts: (incSt[dt] && incSt[dt].ts) || (cur && cur.ts) || 0 };
+        });
         si.lastReadDate = p.lastReadDate || si.lastReadDate;
         tokenizeAll();
         saveLocal();

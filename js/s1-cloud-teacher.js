@@ -142,20 +142,20 @@
     var extraRoot = document.getElementById("teacher-cloud-extra");
     if (!tbody) return;
     if (!sess || sess.role !== "admin") {
-      tbody.innerHTML = '<tr><td colspan="9" style="padding:1rem;text-align:center;">請先以老師或共同管理員帳號（teacher / mi.aibots@gmail.com）登入。</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="padding:1rem;text-align:center;">請先以老師或共同管理員帳號（teacher / mi.aibots@gmail.com）登入。</td></tr>';
       return;
     }
-    tbody.innerHTML = '<tr><td colspan="9" style="padding:1rem;text-align:center;">⏳ 正在從 Google Sheet 雲端資料庫同步全班實時數據…</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" style="padding:1rem;text-align:center;">⏳ 正在從 Google Sheet 雲端資料庫同步全班實時數據…</td></tr>';
     try {
       var res = await U.apiPost({ action: "s1_teacher_dashboard", token: sess.token });
       if (!res || !res.ok) {
-        tbody.innerHTML = '<tr><td colspan="9" style="padding:1rem;color:#B91C1C;">無法讀取雲端資料：' + esc((res && res.message) || "") + '</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" style="padding:1rem;color:#B91C1C;">無法讀取雲端資料：' + esc((res && res.message) || "") + '</td></tr>';
         return;
       }
       dashCache = res;
       renderTeacherCloud();
     } catch (_) {
-      tbody.innerHTML = '<tr><td colspan="9" style="padding:1rem;color:#B91C1C;">網絡連線異常，請按「🔄 即時同步」重試。</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="padding:1rem;color:#B91C1C;">網絡連線異常，請按「🔄 即時同步」重試。</td></tr>';
     }
   }
 
@@ -171,22 +171,34 @@
 
     var D = W.DATA;
     var totalQ = D.chinese.length + D.english.length + D.math.length + D.science.length;
-    var activeCount = 0, totalDoneSum = 0;
+    var activeCount = 0, totalDoneSum = 0, siActiveCount = 0;
     var students = dashCache.students || [];
+    var siByStu = {};
+    (dashCache.selfIntroProfiles || []).forEach(function (p) {
+      if (p && p.studentId) siByStu[String(p.studentId).toUpperCase()] = p;
+    });
 
     tbody.innerHTML = students.map(function (s) {
       var set = new Set(s.practicedIds || []);
+      var sp = siByStu[String(s.studentId || "").toUpperCase()] || null;
+      var hasSiPrac = Boolean(sp && (sp.totalReads > 0 || sp.stampCount > 0));
+      var hasSiDraft = Boolean(sp && (sp.wordCountEn > 0 || sp.charCountZh > 0));
+      if (hasSiPrac || hasSiDraft) siActiveCount++;
       var chi = D.chinese.filter(function (q) { return set.has(q.id); }).length;
       var eng = D.english.filter(function (q) { return set.has(q.id); }).length;
       var math = D.math.filter(function (q) { return set.has(q.id); }).length;
       var sci = D.science.filter(function (q) { return set.has(q.id); }).length;
       var done = chi + eng + math + sci;
       var pct = totalQ ? Math.round((done / totalQ) * 100) : 0;
-      if (done > 0 || s.totalAttempts > 0) activeCount++;
+      if (done > 0 || s.totalAttempts > 0 || hasSiPrac || hasSiDraft) activeCount++;
       totalDoneSum += done;
+      var siCell = hasSiPrac
+        ? '<span style="background:#ECFDF5;color:#065F46;border:1px solid #86EFAC;padding:0.14rem 0.48rem;border-radius:999px;font-size:0.76rem;font-weight:700;white-space:nowrap;">💮 ' + esc(sp.stampCount) + '印·' + esc(sp.totalReads) + '讀' + (sp.accEnPct ? ' (' + esc(sp.accEnPct) + '%)' : '') + '</span>'
+        : (hasSiDraft ? '<span style="background:#EFF6FF;color:#1D4ED8;padding:0.14rem 0.48rem;border-radius:999px;font-size:0.76rem;font-weight:700;white-space:nowrap;">📝 已存稿 (' + esc(sp.wordCountEn || sp.charCountZh) + '字)</span>' : '—');
       return '<tr style="border-bottom:1px solid var(--border);">' +
         '<td style="padding:0.55rem 0.5rem;font-weight:700;"><a href="javascript:void(0)" style="color:#0369A1;" onclick="S1CloudTeacher.filter(\'' + esc(s.studentId) + '\',null)">' + esc(s.studentId) + '</a></td>' +
         '<td style="padding:0.55rem 0.5rem;font-family:monospace;">' + (showPw ? esc(s.passcode) : "••••") + '</td>' +
+        '<td style="padding:0.55rem 0.5rem;">' + siCell + '</td>' +
         '<td style="padding:0.55rem 0.5rem;">' + chi + '/' + D.chinese.length + '</td>' +
         '<td style="padding:0.55rem 0.5rem;">' + eng + '/' + D.english.length + '</td>' +
         '<td style="padding:0.55rem 0.5rem;">' + math + '/' + D.math.length + '</td>' +
@@ -198,7 +210,7 @@
     }).join("");
 
     if (summaryEl) {
-      summaryEl.textContent = "管理員：" + dashCache.adminUser + "（共管：" + dashCache.coAdminEmail + "）｜ 活躍帳號：" + activeCount + " 人 ｜ 累計 AI 批改：" + dashCache.totalAttemptsCount + " 次";
+      summaryEl.textContent = "管理員：" + dashCache.adminUser + "（共管：" + dashCache.coAdminEmail + "）｜ 活躍帳號：" + activeCount + " 人（自介已同步：" + siActiveCount + " 人）｜ 累計 AI 批改：" + dashCache.totalAttemptsCount + " 次";
     }
     if (!extraRoot) return;
 
@@ -248,7 +260,10 @@
 
     extraRoot.innerHTML =
       '<div class="tips-panel" style="margin-top:1.25rem;">' +
-        '<h3 style="margin-bottom:0.65rem;">🪪 學生中英文自我介紹天天練（心儀中學微調講稿・每日蓋印・綠／紅發音統計）</h3>' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">' +
+          '<h3 style="margin:0;">🪪 學生中英文自我介紹天天練（心儀中學微調講稿・每日蓋印・綠／紅發音統計）</h3>' +
+          '<button type="button" class="action-btn-sm" id="ct-mig-btn" onclick="S1CloudTeacher.migrate6D()">🔄 從 6D 舊自介庫同步最新進度</button>' +
+        '</div>' +
         siHtml +
       '</div>' +
       '<div class="tips-panel" style="margin-top:1.25rem;">' +
@@ -270,6 +285,14 @@
 
   W.S1CloudTeacher = {
     load: loadTeacherCloud,
+    migrate6D: async function () {
+      var btn = document.getElementById("ct-mig-btn");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ 正在同步 6D 自介進度…"; }
+      try {
+        await U.apiPost({ action: "s1_migrate_self_intro", token: U.getSession().token });
+      } catch (_) {}
+      await loadTeacherCloud();
+    },
     togglePw: function () { showPw = !showPw; renderTeacherCloud(); },
     filter: function (stu, sub) { if (stu !== null) filterStu = stu; if (sub !== null) filterSub = sub; renderTeacherCloud(); },
     saveNote: async function (ev) {
