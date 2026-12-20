@@ -310,6 +310,49 @@
     } catch (_) {}
   }
 
+  var ACADEMIC_MEDALS = [
+    { min: 0, icon: "🌱", title: "勇敢開口徽章 · Confident Starter", desc: "踏出第一步開口朗讀，已經贏咗最關鍵嘅起跑線！" },
+    { min: 3, icon: "🥉", title: "清晰咬字銅章 · Clear Speaker", desc: "累積 3 日蓋印！尾音與節奏越來越穩定自然！" },
+    { min: 7, icon: "🥈", title: "從容演說銀章 · Poised Communicator", desc: "累積 7 日蓋印！一分鐘自介流暢淡定、毫不死背！" },
+    { min: 14, icon: "👑", title: "升中面試金章 · S1 Interview Master", desc: "累積 14 日蓋印！中英雙語自信閃耀，隨時準備好入場！" }
+  ];
+
+  function prevYmd(ymd) {
+    var m = String(ymd || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return "";
+    var dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
+    dt.setUTCDate(dt.getUTCDate() - 1);
+    return dt.toISOString().slice(0, 10);
+  }
+
+  function computeStampStats() {
+    var map = si.stampsByDate || {};
+    var dates = Object.keys(map).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort();
+    var today = todayHkt();
+    var stampedToday = Boolean(map[today]);
+    var streak = 0;
+    var cur = stampedToday ? today : prevYmd(today);
+    while (cur && map[cur] && streak < 3650) {
+      streak++;
+      cur = prevYmd(cur);
+    }
+    var cnt = dates.length;
+    var curMedal = ACADEMIC_MEDALS[0], nextMedal = null;
+    ACADEMIC_MEDALS.forEach(function (md) {
+      if (cnt >= md.min) curMedal = md;
+      else if (!nextMedal) nextMedal = md;
+    });
+    return {
+      dates: dates,
+      totalStamps: cnt,
+      streak: streak,
+      stampedToday: stampedToday,
+      todayAcc: stampedToday ? Number(map[today].acc || 0) : 0,
+      curMedal: curMedal,
+      nextMedal: nextMedal
+    };
+  }
+
   function activeTier() {
     var cnt = Object.keys(si.stampsByDate || {}).length, pick = TIERS[0];
     TIERS.forEach(function (t) { if (cnt >= t.min) pick = t; });
@@ -330,6 +373,7 @@
     si: si, SLOT_KEYS: SLOT_KEYS, getSlotData: getSlotData, curSlot: curSlot,
     shortSchool: shortSchool, slotLabel: slotLabel,
     totalReadsLang: totalReadsLang, bestAccLang: bestAccLang,
+    ACADEMIC_MEDALS: ACADEMIC_MEDALS, computeStampStats: computeStampStats,
     esc: esc, todayHkt: todayHkt,
     QUOTES: QUOTES, TIERS: TIERS, SCHOOL_PRESETS: SCHOOL_PRESETS, FOCUS_TAGS: FOCUS_TAGS,
     PENGUIN_KEY: PENGUIN_KEY, SFX_KEY: SFX_KEY,

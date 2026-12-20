@@ -8,6 +8,7 @@
   var si = C.si, esc = C.esc;
   var inspectedIdx = -1;
   var selfAudioMap = {};
+  var justStampedInfo = null;
 
   function ttsLang() { return si.lang === "zh" ? si.zhDialect : "en"; }
   function audKey() { return si.lang + "_" + si.activeSlot; }
@@ -60,6 +61,7 @@
             '<button type="button" class="s1-si-toggle-btn active" id="s1-si-sfx-btn" onclick="S1SelfIntro.toggleSfx()">🔊 音效: ON</button>' +
           '</div>' +
         '</div>' +
+        '<div id="s1-stamp-hero-mount"></div>' +
         '<div class="s1-si-penguin-only s1-si-penguin-hero">' +
           '<div class="s1-si-mascot-box" onclick="S1SelfIntro.cheer(\'erai\')" title="點擊打氣！"><img id="s1-si-mascot-img" src="./assets/penguins/clover.png" alt="Positive Penguin"/><span style="font-size:0.66rem;font-weight:800;color:#15803D;">👆 Tap!</span></div>' +
           '<div style="flex:1;min-width:220px;">' +
@@ -75,13 +77,12 @@
             '</div>' +
           '</div>' +
         '</div>' +
-        '<div class="s1-si-academic-quote" id="s1-si-acad-q"></div>' +
         '<div class="s1-si-tabs">' +
           '<button type="button" class="s1-si-tab active" data-sitab="read" onclick="S1SelfIntro.setTab(\'read\')">🎙️ 朗讀發音批改</button>' +
           '<button type="button" class="s1-si-tab" data-sitab="polish" onclick="S1SelfIntro.setTab(\'polish\')">🏫 心儀中學微調 (A/B)</button>' +
           '<button type="button" class="s1-si-tab" data-sitab="edit" onclick="S1SelfIntro.setTab(\'edit\')">✍️ 輸入／📸 OCR 講稿</button>' +
           '<button type="button" class="s1-si-tab" data-sitab="red" onclick="S1SelfIntro.setTab(\'red\')">🎯 紅字獨立特訓 <span id="s1-si-red-cnt">(0)</span></button>' +
-          '<button type="button" class="s1-si-tab" data-sitab="stamps" onclick="S1SelfIntro.setTab(\'stamps\')">💮 每日印章簿 <span id="s1-si-stamp-cnt">(0)</span></button>' +
+          '<button type="button" class="s1-si-tab" data-sitab="stamps" onclick="S1SelfIntro.setTab(\'stamps\')">💮 自信印章護照 <span id="s1-si-stamp-cnt">(0)</span></button>' +
         '</div>' +
         '<div class="s1-si-panel active" id="s1-sipanel-read"></div>' +
         '<div class="s1-si-panel" id="s1-sipanel-polish"></div>' +
@@ -108,13 +109,64 @@
     if (pBtn) { pBtn.classList.toggle("active", si.penguinOn); pBtn.textContent = si.penguinOn ? "🐧 正能量企鵝主題: ON" : "🐧 正能量企鵝主題: OFF"; }
     var sBtn = document.getElementById("s1-si-sfx-btn");
     if (sBtn) { sBtn.classList.toggle("active", si.sfxOn); sBtn.textContent = si.sfxOn ? "🔊 音效: ON" : "🔇 音效: OFF"; }
-    var today = C.todayHkt(), todayStamp = (si.stampsByDate || {})[today];
-    var stCnt = Object.keys(si.stampsByDate || {}).length;
+    var stStats = C.computeStampStats();
+    var stCnt = stStats.totalStamps;
+    var allReads = C.totalReadsLang("en") + C.totalReadsLang("zh");
     var mPill = document.getElementById("s1-si-mission-pill");
-    if (mPill) { mPill.classList.toggle("done", Boolean(todayStamp)); mPill.textContent = todayStamp ? ("✅ 今日已蓋印 (" + todayStamp.acc + "%)") : "📅 今日打卡：未完成"; }
+    if (mPill) {
+      mPill.classList.toggle("done", stStats.stampedToday);
+      mPill.textContent = stStats.stampedToday
+        ? ("✅ 今日已蓋印" + (stStats.todayAcc ? (" (" + stStats.todayAcc + "%)") : " 💮"))
+        : ("📅 今日未蓋印" + (stStats.streak > 0 ? (" · 延續 " + stStats.streak + " 日連勝！") : " · 讀一次即蓋印！"));
+    }
     var bTxt = document.getElementById("progress-text-selfintro"), bFill = document.getElementById("progress-fill-selfintro");
-    if (bTxt) bTxt.textContent = stCnt + " 日已蓋印";
+    if (bTxt) bTxt.textContent = stCnt + " 枚印章" + (stStats.streak > 0 ? (" · 🔥" + stStats.streak + "日連勝") : "");
     if (bFill) bFill.style.width = Math.min(100, Math.round((stCnt / 14) * 100)) + "%";
+    var homeBtn = document.getElementById("home-si-cta-btn");
+    if (homeBtn) {
+      homeBtn.textContent = stStats.stampedToday
+        ? ("✅ 今日自介已蓋印（累計 " + stCnt + " 枚）")
+        : (stCnt > 0 ? ("💮 今日自介打卡（已儲 " + stCnt + " 枚印章）") : "💮 每日自我介紹蓋印打卡");
+    }
+    var heroMount = document.getElementById("s1-stamp-hero-mount");
+    if (heroMount) {
+      var cheerLine = stStats.stampedToday
+        ? ("🎉 太好啦！今日自信印章已蓋妥" + (stStats.todayAcc ? ("（最佳準確率 " + stStats.todayAcc + "%）") : "") + "！" + (stStats.nextMedal ? ("再集 " + (stStats.nextMedal.min - stCnt) + " 枚即解鎖「" + stStats.nextMedal.icon + " " + stStats.nextMedal.title.split(" ·")[0] + "」！") : "你已達成 14 日金章面試大師榮譽，繼續保持自信語感！"))
+        : (stCnt > 0
+            ? ("🔥 你已累積 " + stCnt + " 枚自信印章" + (stStats.streak > 0 ? ("（連續 " + stStats.streak + " 日打卡中）") : "") + "！今日開口朗讀一次即可蓋上第 " + (stCnt + 1) + " 枚印章！")
+            : "🌟 每日開口朗讀一次一分鐘自我介紹即可獲蓋自信印章！毋須怕讀錯，勇敢讀出第一遍已經係最大進步！");
+      var chapBase = Math.floor((stCnt > 0 && stStats.stampedToday ? (stCnt - 1) : stCnt) / 7) * 7;
+      var miniSeals = "";
+      for (var ms = 0; ms < 7; ms++) {
+        var idx = chapBase + ms;
+        if (idx < stCnt) {
+          var dKey = stStats.dates[idx] || "";
+          miniSeals += '<span class="s1-mini-seal done" title="Day ' + (idx + 1) + ' (' + esc(dKey) + ') 已蓋印">★</span>';
+        } else if (idx === stCnt && !stStats.stampedToday) {
+          miniSeals += '<span class="s1-mini-seal next" onclick="S1SelfIntro.setTab(\'read\')" title="今日朗讀一次即可蓋印！">+</span>';
+        } else {
+          miniSeals += '<span class="s1-mini-seal">' + (idx + 1) + '</span>';
+        }
+      }
+      heroMount.innerHTML =
+        '<div class="s1-stamp-hero ' + (stStats.stampedToday ? "stamped-today" : "") + '">' +
+          '<div style="display:flex;align-items:center;gap:0.8rem;flex:1;min-width:260px;">' +
+            '<div class="s1-stamp-rank-badge" onclick="S1SelfIntro.setTab(\'stamps\')" style="cursor:pointer;" title="查看自信印章護照">' + stStats.curMedal.icon + '</div>' +
+            '<div style="flex:1;">' +
+              '<div style="font-size:0.8rem;font-weight:800;color:#0F766E;">' + esc(stStats.curMedal.title) + '</div>' +
+              '<div style="font-size:0.84rem;color:#0F172A;font-weight:600;margin-top:0.1rem;">' + esc(cheerLine) + '</div>' +
+              '<div class="s1-mini-track">' + miniSeals +
+                '<button type="button" class="action-btn-sm" style="padding:0.18rem 0.58rem;font-size:0.74rem;margin-left:0.25rem;" onclick="S1SelfIntro.setTab(\'stamps\')">💮 打開印章護照 →</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="s1-stamp-kpis">' +
+            '<div class="s1-skpi"><span>💮 累計印章</span><strong>' + stCnt + ' 枚</strong></div>' +
+            '<div class="s1-skpi"><span>🔥 連續打卡</span><strong>' + stStats.streak + ' 日</strong></div>' +
+            '<div class="s1-skpi"><span>🎙️ 累計朗讀</span><strong>' + allReads + ' 次</strong></div>' +
+          '</div>' +
+        '</div>';
+    }
     var rCnt = document.getElementById("s1-si-red-cnt");
     if (rCnt) rCnt.textContent = "(" + ((slot && slot.redWords) ? slot.redWords.length : 0) + ")";
     var sCntEl = document.getElementById("s1-si-stamp-cnt");
@@ -170,7 +222,17 @@
     var fuHtml = (pm && pm.predictedFollowUp)
       ? '<div class="s1-fu-box" style="margin-top:0.8rem;"><div><strong>🎯 此中學考官聽完極可能即場追問：</strong>' + esc(pm.predictedFollowUp) + ' <button type="button" class="tts-btn" style="margin-left:0.35rem;" onclick="S1SelfIntro.playRaw(' + esc(JSON.stringify(pm.predictedFollowUp)) + ',this)">🔊 聽追問</button></div>' +
         (pm.predictedFollowUpTipZh ? '<div style="font-size:0.8rem;color:#92400E;margin-top:0.2rem;">💡 回應貼士：' + esc(pm.predictedFollowUpTipZh) + '</div>' : '') + '</div>' : "";
-    box.innerHTML = vBar +
+    var celebHtml = justStampedInfo
+      ? '<div class="s1-stamp-celebrate">' +
+          '<div style="display:flex;align-items:center;gap:0.65rem;">' +
+            '<div class="s1-wax-seal" style="margin:0;width:42px;height:42px;"><span>STAMP</span><strong>★</strong></div>' +
+            '<div><strong style="color:#065F46;font-size:0.92rem;">🎉 ' + (justStampedInfo.isNew ? ("成功獲得第 #" + justStampedInfo.num + " 枚自信印章！") : ("今日印章紀錄再刷新！（累計 " + justStampedInfo.num + " 枚）")) + '</strong>' +
+            '<div style="font-size:0.8rem;color:#334155;">是次朗讀準確率 ' + justStampedInfo.acc + '% —— 每一次開口練習都令你入場更淡定自然！</div></div>' +
+          '</div>' +
+          '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.setTab(\'stamps\')">💮 查看印章護照 →</button>' +
+        '</div>'
+      : "";
+    box.innerHTML = vBar + celebHtml +
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">' +
         '<div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">' +
           '<button type="button" class="s1-rec-btn" id="s1-si-rec-btn" onclick="S1SelfIntro.togglePassageRec()">🎙️ 開始朗讀（' + esc(C.slotLabel(si.activeSlot)) + '）</button>' +
@@ -320,25 +382,80 @@
   function renderStampsPanel() {
     var box = document.getElementById("s1-sipanel-stamps");
     if (!box) return;
-    var days = [];
-    for (var d = 13; d >= 0; d--) days.push(new Date(Date.now() + 8 * 3600000 - d * 86400000).toISOString().slice(0, 10));
-    var stCnt = Object.keys(si.stampsByDate || {}).length;
-    var cells = days.map(function (dt) {
-      var s = (si.stampsByDate || {})[dt];
-      var mark = s
-        ? (si.penguinOn ? '<img src="./assets/penguins/hanamaru.png" alt="stamp" style="width:34px;height:34px;object-fit:contain;margin:0.15rem auto;display:block;"/>' : '<div style="font-size:1.25rem;color:#16A34A;margin:0.1rem 0;">★</div>') + '<div style="font-size:0.7rem;">' + esc(s.acc) + '%</div>'
-        : '<div style="font-size:1.1rem;color:#CBD5E1;margin:0.2rem 0;">○</div><div style="font-size:0.68rem;">未打卡</div>';
-      return '<div class="s1-stamp-cell ' + (s ? "stamped" : "") + '"><div>' + esc(dt.slice(5)) + '</div>' + mark + '</div>';
-    }).join("");
-    var friends = '<div class="s1-si-penguin-only" style="margin-top:0.85rem;gap:0.6rem;flex-wrap:wrap;">' +
+    var st = C.computeStampStats();
+    var stCnt = st.totalStamps;
+    var allReads = C.totalReadsLang("en") + C.totalReadsLang("zh");
+    var bestAll = Math.max(C.bestAccLang("en"), C.bestAccLang("zh"));
+    var totalSlots = Math.max(14, Math.ceil((stCnt + 1) / 7) * 7);
+    var milestones = { 3: "🥉 3日銅章", 7: "🥈 7日銀章", 10: "💎 10日突破", 14: "👑 14日金章" };
+
+    var cells = [];
+    for (var i = 0; i < totalSlots; i++) {
+      var dayNum = i + 1;
+      if (i < stCnt) {
+        var ymd = st.dates[i];
+        var rec = (si.stampsByDate || {})[ymd] || {};
+        var shortDt = ymd.slice(5).replace("-", "/");
+        var rot = (i % 2 === 0 ? -5 : 4);
+        var sealGraphic = si.penguinOn
+          ? '<img src="./assets/penguins/hanamaru.png" alt="Hanamaru" style="width:46px;height:46px;object-fit:contain;margin:0.2rem auto;display:block;"/>'
+          : '<div class="s1-wax-seal" style="transform:rotate(' + rot + 'deg);"><span>GREAT</span><strong>★</strong></div>';
+        cells.push(
+          '<div class="s1-stamp-cell stamped">' +
+            '<div style="font-size:0.72rem;color:#0F766E;font-weight:800;">Day ' + dayNum + ' · ' + esc(shortDt) + '</div>' +
+            sealGraphic +
+            '<div style="font-size:0.73rem;color:#15803D;font-weight:800;">' + (rec.acc ? ("💮 準確率 " + esc(rec.acc) + "%") : "💮 已蓋自信印") + '</div>' +
+          '</div>'
+        );
+      } else if (i === stCnt && !st.stampedToday) {
+        cells.push(
+          '<div class="s1-stamp-cell next-goal" onclick="S1SelfIntro.setTab(\'read\')" title="立即前往朗讀蓋印">' +
+            '<div style="font-size:0.73rem;font-weight:800;">Day ' + dayNum + ' · 今日目標</div>' +
+            '<div style="font-size:1.55rem;margin:0.28rem 0;">✨</div>' +
+            '<div style="font-size:0.72rem;font-weight:800;">按此朗讀蓋印 →</div>' +
+          '</div>'
+        );
+      } else {
+        var msTag = milestones[dayNum] || "自信累積";
+        cells.push(
+          '<div class="s1-stamp-cell">' +
+            '<div style="font-size:0.72rem;font-weight:700;">Day ' + dayNum + '</div>' +
+            '<div style="font-size:1.25rem;color:#CBD5E1;margin:0.32rem 0;">☆</div>' +
+            '<div style="font-size:0.69rem;color:#64748B;">' + esc(msTag) + '</div>' +
+          '</div>'
+        );
+      }
+    }
+
+    var medalsHtml = '<div style="margin-top:1.1rem;"><strong style="font-size:0.88rem;color:#0F172A;">🏅 升中面試自信榮譽徽章（每讀一日即向前邁進一步）：</strong>' +
+      '<div class="s1-medals-grid">' + C.ACADEMIC_MEDALS.map(function (md) {
+        var un = stCnt >= md.min;
+        return '<div class="s1-medal-card ' + (un ? "unlocked" : "locked") + '">' +
+          '<div style="font-size:1.85rem;flex-shrink:0;">' + md.icon + '</div>' +
+          '<div><div style="font-size:0.82rem;font-weight:800;color:' + (un ? "#065F46" : "#475569") + ';">' + esc(md.title) + '</div>' +
+          '<div style="font-size:0.74rem;color:#475569;margin-top:0.1rem;">' + esc(un ? ("✅ 已解鎖 · " + md.desc) : ("再儲 " + (md.min - stCnt) + " 枚印章解鎖（共需 " + md.min + " 枚）")) + '</div></div></div>';
+      }).join("") + '</div></div>';
+
+    var friends = '<div class="s1-si-penguin-only" style="margin-top:0.95rem;gap:0.6rem;flex-wrap:wrap;">' +
       C.TIERS.map(function (t) {
         var un = stCnt >= t.min;
         return '<div style="flex:1;min-width:140px;background:#FFF;border:1px solid ' + (un ? "#6EE7B7" : "#E2E8F0") + ';border-radius:10px;padding:0.55rem;text-align:center;opacity:' + (un ? "1" : "0.5") + ';">' +
           '<img src="' + t.img + '" alt="" style="width:44px;height:44px;object-fit:contain;"/><div style="font-size:0.75rem;font-weight:700;color:#065F46;">' + esc(t.name) + '</div>' +
-          '<div style="font-size:0.7rem;color:#64748B;">' + (un ? "✅ 已解鎖" : "集齊 " + t.min + " 日解鎖") + '</div></div>';
+          '<div style="font-size:0.7rem;color:#64748B;">' + (un ? "✅ 已解鎖" : "集齊 " + t.min + " 枚解鎖") + '</div></div>';
       }).join("") + '</div>';
-    box.innerHTML = '<div style="font-size:0.85rem;font-weight:700;color:#0F172A;">💮 累計打卡：' + stCnt + ' 日 ｜ 英文累計朗讀：' + C.totalReadsLang("en") + ' 次（最高準確率 ' + C.bestAccLang("en") + '%） ｜ 中文累計朗讀：' + C.totalReadsLang("zh") + ' 次（最高準確率 ' + C.bestAccLang("zh") + '%）</div>' +
-      '<div class="s1-stamp-grid">' + cells + '</div>' + friends;
+
+    box.innerHTML =
+      '<div class="s1-passport-kpis">' +
+        '<div class="s1-pkpi-card"><span>💮 累計自信印章</span><strong>' + stCnt + ' 枚</strong></div>' +
+        '<div class="s1-pkpi-card"><span>🔥 連續練習連勝</span><strong>' + st.streak + ' 日</strong></div>' +
+        '<div class="s1-pkpi-card"><span>🎙️ 中英累計朗讀</span><strong>' + allReads + ' 次</strong></div>' +
+        '<div class="s1-pkpi-card"><span>🌟 最高發音準確率</span><strong>' + (bestAll ? bestAll + "%" : "—") + '</strong></div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;">' +
+        '<strong style="font-size:0.9rem;color:#0F172A;">💮 每日自我介紹自信印章卡（只計累積進步，絕不倒扣！）</strong>' +
+        (!st.stampedToday ? '<button type="button" class="primary-btn" style="background:#0F766E;padding:0.36rem 0.85rem;font-size:0.8rem;" onclick="S1SelfIntro.setTab(\'read\')">🎙️ 立即朗讀蓋今日印章 →</button>' : '<span style="font-size:0.8rem;font-weight:800;color:#15803D;">✅ 今日已成功蓋印！明天繼續累積！</span>') +
+      '</div>' +
+      '<div class="s1-stamp-grid">' + cells.join("") + '</div>' + medalsHtml + friends;
   }
 
   function renderAll() {
@@ -377,11 +494,12 @@
           ? res.redDrills.filter(function (x) { return x && x.word; }).slice(0, 24)
           : Object.keys(redMap).slice(0, 24).map(function (w) { return { word: w, tip: redMap[w] }; });
         var acc = Math.round((gCnt / Math.max(1, wordIdxs.length)) * 100);
-        var today = C.todayHkt(), prevAcc = (si.stampsByDate[today] && si.stampsByDate[today].acc) || 0;
+        var today = C.todayHkt(), hadToday = Boolean(si.stampsByDate[today]), prevAcc = (si.stampsByDate[today] && si.stampsByDate[today].acc) || 0;
         si.stampsByDate[today] = { acc: Math.max(prevAcc, acc), ts: Date.now() };
         slot.totalReads = (slot.totalReads || 0) + 1;
         slot.lastAccPct = acc;
         si.lastReadDate = today;
+        justStampedInfo = { num: Object.keys(si.stampsByDate).length, acc: acc, isNew: !hadToday };
         slot.coachNote = res.coachNote || ("是次準確率 " + acc + "%（🟢 " + gCnt + " 字清晰 · 🔴 " + rCnt + " 字待微調）。");
         if (si.penguinOn) C.playPenguinCheer(acc >= 85 ? "sugoi" : "erai"); else C.playChime("stamp");
         renderAll();

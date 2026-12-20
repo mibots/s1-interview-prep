@@ -199,15 +199,118 @@
   padding: 0.75rem 0.9rem; font-family: inherit; font-size: 0.95rem; line-height: 1.65; resize: vertical;
 }
 
-/* Red Word Drill Cards & 14-Day Stamp Grid */
+/* Always-Visible Encouraging Daily Stamp Momentum Banner */
+.s1-stamp-hero {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0.9rem; background: linear-gradient(135deg, #F0FDFA 0%, #EFF6FF 60%, #FFFBEB 100%);
+  border: 1.5px solid #99F6E4; border-radius: 14px;
+  padding: 0.88rem 1.1rem; margin-bottom: 0.95rem;
+}
+.s1-stamp-hero.stamped-today {
+  background: linear-gradient(135deg, #ECFDF5 0%, #F0FDFA 60%, #FEFCE8 100%);
+  border-color: #34D399;
+}
+.s1-stamp-rank-badge {
+  width: 54px; height: 54px; border-radius: 14px;
+  background: linear-gradient(135deg, #0F766E 0%, #0D9488 100%);
+  color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+  font-size: 1.55rem; flex-shrink: 0; box-shadow: 0 4px 10px rgba(15, 118, 110, 0.2);
+}
+.s1-stamp-kpis {
+  display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;
+}
+.s1-skpi {
+  background: #FFFFFF; border: 1px solid #BAE6FD; border-radius: 10px;
+  padding: 0.35rem 0.68rem; text-align: center; min-width: 82px;
+}
+.s1-skpi span { display: block; font-size: 0.68rem; font-weight: 700; color: #64748B; }
+.s1-skpi strong { font-size: 0.92rem; font-weight: 800; color: #0F172A; }
+
+.s1-mini-track {
+  display: flex; align-items: center; gap: 0.32rem; flex-wrap: wrap; margin-top: 0.42rem;
+}
+.s1-mini-seal {
+  width: 28px; height: 28px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px dashed #CBD5E1; background: #FFFFFF; color: #94A3B8;
+}
+.s1-mini-seal.done {
+  border: 1.5px solid #10B981; background: #DCFCE7; color: #047857;
+  box-shadow: 0 1px 3px rgba(16, 185, 129, 0.22);
+}
+.s1-mini-seal.next {
+  border: 1.5px solid #F59E0B; background: #FEF3C7; color: #B45309; cursor: pointer;
+}
+
+@keyframes stampPopIn {
+  0% { transform: scale(1.7) rotate(-14deg); opacity: 0; }
+  65% { transform: scale(0.94) rotate(-4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+}
+.s1-stamp-celebrate {
+  background: linear-gradient(90deg, #ECFDF5 0%, #FEFCE8 100%);
+  border: 1.5px solid #34D399; border-radius: 12px;
+  padding: 0.7rem 1rem; margin-bottom: 0.75rem;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem;
+  animation: fadeIn 0.24s ease-out;
+}
+
+/* Red Word Drill Cards & Cumulative Encouraging Stamp Passport */
 .s1-red-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 0.7rem; }
 .s1-red-card {
   background: #FFF; border: 1px solid #FECACA; border-left: 4px solid #EF4444;
   border-radius: 10px; padding: 0.75rem 0.9rem;
 }
-.s1-stamp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 0.55rem; margin-top: 0.65rem; }
-.s1-stamp-cell {
-  background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 10px;
-  padding: 0.5rem 0.35rem; text-align: center; font-size: 0.74rem; color: #64748B;
+.s1-passport-kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.65rem; margin-bottom: 0.95rem;
 }
-.s1-stamp-cell.stamped { background: #ECFDF5; border: 1.5px solid #34D399; color: #065F46; font-weight: 700; }
+.s1-pkpi-card {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  border: 1px solid #BAE6FD; border-radius: 12px; padding: 0.72rem 0.9rem; text-align: center;
+}
+.s1-pkpi-card span { display: block; font-size: 0.76rem; font-weight: 700; color: #475569; }
+.s1-pkpi-card strong { font-size: 1.32rem; font-weight: 800; color: #0F766E; }
+
+.s1-stamp-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 0.65rem; margin-top: 0.65rem;
+}
+.s1-stamp-cell {
+  background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 12px;
+  padding: 0.62rem 0.45rem; text-align: center; font-size: 0.75rem; color: #64748B;
+  position: relative; transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.s1-stamp-cell.stamped {
+  background: linear-gradient(180deg, #FFFFFF 0%, #ECFDF5 100%);
+  border: 1.5px solid #34D399; color: #065F46; font-weight: 700;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.1);
+}
+.s1-stamp-cell.stamped:hover { transform: translateY(-2px); }
+.s1-stamp-cell.next-goal {
+  background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+  border: 1.5px solid #F59E0B; color: #92400E; font-weight: 700; cursor: pointer;
+}
+.s1-wax-seal {
+  width: 48px; height: 48px; margin: 0.25rem auto; border-radius: 999px;
+  background: radial-gradient(circle at 32% 30%, #EF4444 0%, #DC2626 65%, #991B1B 100%);
+  border: 2.5px double #FDE68A; color: #FFFFFF;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 3px 8px rgba(220, 38, 38, 0.25);
+  transform: rotate(-5deg); animation: stampPopIn 0.32s ease-out;
+}
+.s1-wax-seal span { font-size: 0.54rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1; opacity: 0.95; }
+.s1-wax-seal strong { font-size: 0.95rem; line-height: 1.05; }
+
+.s1-medals-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: 0.68rem; margin-top: 0.75rem;
+}
+.s1-medal-card {
+  background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 12px;
+  padding: 0.78rem 0.9rem; display: flex; align-items: center; gap: 0.7rem;
+}
+.s1-medal-card.unlocked {
+  border-color: #6EE7B7; background: linear-gradient(135deg, #FFFFFF 0%, #F0FDF4 100%);
+}
+.s1-medal-card.locked { opacity: 0.58; background: #F8FAFC; }
