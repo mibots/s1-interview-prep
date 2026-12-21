@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>升中面試全科溫習室 | S1 Admission Interview Prep</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%23FFFFFF'%3ES1%3C/text%3E%3C/svg%3E" />
   <meta name="description" content="香港升中面試自學溫習網頁：涵蓋中文面試、英文面試、小六至中二中英雙語數學題目、小學至初中化學與生物科學題目，附詳細作答示範與模擬面試計時。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1088,7 +1089,7 @@
     .s1-ncard { background: #FFF; border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 0.95rem; }
 
   </style>
-  <link rel="stylesheet" href="css/s1-self-intro.css?v=20261220stamp" />
+  <link rel="stylesheet" href="css/s1-self-intro.css?v=20261221gap" />
 </head>
 <body>
   <header class="site-header">
@@ -1505,7 +1506,7 @@
   </main>
 
   <div class="modal-backdrop" id="s1-lightbox" onclick="this.classList.remove('open')">
-    <img id="s1-lightbox-img" src="" alt="1920x1040 HiDPI Concept Diagram" style="max-width:95vw;max-height:88vh;border-radius:12px;background:#FFF;box-shadow:0 20px 50px rgba(0,0,0,0.45);" />
+    <img id="s1-lightbox-img" src="" alt="Concept Diagram" style="max-width:95vw;max-height:88vh;border-radius:12px;background:#FFF;box-shadow:0 20px 50px rgba(0,0,0,0.45);" />
   </div>
   <div class="s1-chii-badge" onclick="S1Upgrade.toggleCartoon()" title="點擊可關閉卡通小夥伴">
     <img src="./assets/chiikawa/chii_cheer.png" alt="Study Buddy" />
@@ -1519,14 +1520,14 @@
   <script src="md/md-p6.js"></script>
   <script src="md/md-s1.js"></script>
   <script src="md/md-s2.js"></script>
-  <script src="js/s1-voice.js?v=20261220stamp"></script>
-  <script src="js/visual-diagrams.js?v=20261220stamp"></script>
-  <script src="js/s1-notes-bank.js?v=20261220stamp"></script>
-  <script src="js/koupen-voices.js?v=20261220stamp"></script>
-  <script src="js/s1-self-intro.js?v=20261220stamp"></script>
-  <script src="js/s1-self-intro-ui.js?v=20261220stamp"></script>
-  <script src="js/s1-cloud-upgrade.js?v=20261220stamp"></script>
-  <script src="js/s1-cloud-teacher.js?v=20261220stamp"></script>
+  <script src="js/s1-voice.js?v=20261221gap"></script>
+  <script src="js/visual-diagrams.js?v=20261221gap"></script>
+  <script src="js/s1-notes-bank.js?v=20261221gap"></script>
+  <script src="js/koupen-voices.js?v=20261221gap"></script>
+  <script src="js/s1-self-intro.js?v=20261221gap"></script>
+  <script src="js/s1-self-intro-ui.js?v=20261221gap"></script>
+  <script src="js/s1-cloud-upgrade.js?v=20261221gap"></script>
+  <script src="js/s1-cloud-teacher.js?v=20261221gap"></script>
   <script>
     // ==================== DATA BANK ====================
     const DATA = window.DATA = {
@@ -3052,6 +3053,7 @@
 
     // ==================== NAVIGATION ====================
     function switchPage(page) {
+      if (window.S1Voice) window.S1Voice.stopAudio();
       state.currentPage = page;
       document.querySelectorAll(".nav-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.page === page);
@@ -3116,7 +3118,7 @@
       list.querySelectorAll(".answer-box").forEach(box => {
         box.classList.toggle("open", open);
       });
-      list.querySelectorAll(".toggle-answer-btn").forEach(btn => {
+      list.querySelectorAll(".toggle-answer-btn:not(.s1-ai-btn):not(.s1-gif-btn):not(.s1-si-jump-btn)").forEach(btn => {
         const isEng = subject === "english";
         btn.textContent = open
           ? (isEng ? "Hide Model Answer" : "收起作答示範")
@@ -3363,12 +3365,16 @@
       } else if (subject === "math") {
         answerContentHtml = mathAnswerHtml(q);
       } else {
+        const sciZhAnswerTts = q.answerZh
+          ? `<div class="tts-group" style="margin-bottom:0.6rem;"><button class="tts-btn" onclick="S1Upgrade.speakByQid(this, '${q.id}', 'yue', 'a')">🔊 粵語示範朗讀</button><button class="stop-btn" onclick="stopSpeech()" title="停止朗讀">⏹ 停止</button></div>`
+          : "";
         const sciMathAnswerTts = q.answerEn
           ? `<div class="tts-group" style="margin-bottom:0.6rem;"><button class="tts-btn" onclick="S1Upgrade.speakByQid(this, '${q.id}', 'en', 'a')">🔊 Listen to Answer (Female Voice)</button><button class="stop-btn" onclick="stopSpeech()" title="Stop Audio">⏹ Stop</button></div>`
           : "";
         answerContentHtml = `
           <div class="bilingual-zh">
             <div class="answer-section-title">中文作答示範</div>
+            ${sciZhAnswerTts}
             <div class="answer-text">${q.answerZh}</div>
           </div>
           <div class="bilingual-en">
@@ -3457,9 +3463,9 @@
     }
     function mathAnswerHtml(q) {
       const m = mathParts(q);
-      const ttsTxt = m.tts.replace(/\n/g, " ").replace(/\\/g, "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+      const zhTtsBtn = `<div class="tts-group" style="margin-bottom:0.6rem;"><button class="tts-btn" onclick="S1Upgrade.speakByQid(this, '${q.id}', 'yue', 'a')">🔊 粵語解題朗讀</button><button class="stop-btn" onclick="stopSpeech()" title="停止朗讀">⏹ 停止</button></div>`;
       const ttsBtn = `<div class="tts-group" style="margin-bottom:0.6rem;"><button class="tts-btn" onclick="S1Upgrade.speakByQid(this, '${q.id}', 'en', 'a')">🔊 Listen to Answer (Female Voice)</button><button class="stop-btn" onclick="stopSpeech()" title="Stop Audio">⏹ Stop</button></div>`;
-      let h = `<div class="bilingual-zh"><div class="answer-section-title">📊 圖解解題（逐步）</div>${mathFlow(m.zh, m.ansZh, "<strong>答案：</strong>", m.lastIsAns)}</div>`;
+      let h = `<div class="bilingual-zh"><div class="answer-section-title">📊 圖解解題（逐步）</div>${zhTtsBtn}${mathFlow(m.zh, m.ansZh, "<strong>答案：</strong>", m.lastIsAns)}</div>`;
       h += `<div class="bilingual-en"><div class="answer-section-title">📊 Step-by-step diagram</div>${ttsBtn}${mathFlow(m.en, m.ansEn, "<strong>Answer: </strong>", m.lastIsAns)}</div>`;
       if (q.old) {
         const oral = m.sayZh || m.sayEn;
@@ -3712,6 +3718,9 @@
 
     function setTtsRate(rate, btnEl) {
       state.ttsRate = rate;
+      if (window.S1Voice) {
+        window.S1Voice.setRate(Math.min(1.08, Math.max(0.72, (rate || 0.72) + 0.16)));
+      }
       if (btnEl && btnEl.parentElement) {
         btnEl.parentElement.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
         btnEl.classList.add("active");

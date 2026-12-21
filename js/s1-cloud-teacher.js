@@ -77,43 +77,70 @@
     }
   }
 
+  var micBusyLock = false;
+
   async function toggleMic(qid, subject, aiId) {
+    if (micBusyLock) return;
     var btn = document.getElementById(aiId + "-rec");
     var st = document.getElementById(aiId + "-st");
     var aud = document.getElementById(aiId + "-aud");
 
     if (W.S1Voice.isRecording() && activeRecBox === aiId) {
-      btn.classList.remove("recording");
-      btn.disabled = true;
-      btn.textContent = "⏳ AI 考官批改中…";
-      if (st) st.textContent = "AI 考官正在細聽你的發音與邏輯並撰寫獨特評語…";
-      var clip = await W.S1Voice.stopRecording();
+      micBusyLock = true;
       activeRecBox = null;
-      if (!clip || !clip.audioBase64) {
-        btn.disabled = false;
-        btn.textContent = "🎙️ 開始錄音作答";
-        if (st) st.textContent = "未錄到聲音，請重試。";
-        return;
+      if (btn) {
+        btn.classList.remove("recording");
+        btn.disabled = true;
+        btn.textContent = "⏳ AI 考官批改中…";
       }
-      if (aud) { aud.src = "data:audio/wav;base64," + clip.audioBase64; aud.style.display = "block"; }
-      await submitAttemptPayload(qid, subject, aiId, {
-        audioBase64: clip.audioBase64, mimeType: clip.mimeType, durationSec: clip.durationSec
-      });
-      btn.disabled = false;
-      btn.textContent = "🎙️ 再錄一次挑戰更高分";
+      if (st) st.textContent = "AI 考官正在細聽你的發音與邏輯並撰寫獨特評語…";
+      try {
+        var clip = await W.S1Voice.stopRecording();
+        if (!clip || !clip.audioBase64) {
+          if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始錄音作答"; }
+          if (st) st.textContent = "未錄到聲音，請重試。";
+          return;
+        }
+        if (aud) {
+          if (aud.dataset.prevBlobUrl) {
+            try { URL.revokeObjectURL(aud.dataset.prevBlobUrl); } catch (_) {}
+          }
+          var pUrl = clip.blobUrl || ("data:" + (clip.mimeType || "audio/wav") + ";base64," + clip.audioBase64);
+          if (clip.blobUrl && clip.blobUrl.indexOf("blob:") === 0) aud.dataset.prevBlobUrl = clip.blobUrl;
+          else delete aud.dataset.prevBlobUrl;
+          aud.src = pUrl;
+          aud.style.display = "block";
+        }
+        if (clip.tooQuiet) {
+          if (btn) { btn.disabled = false; btn.textContent = "🎙️ 重新錄音作答"; }
+          if (st) st.textContent = "⚠️ 錄音音量極微（咪高峰可能已靜音或距離太遠），請檢查耳機／咪高峰靜音掣後再試一次！";
+          return;
+        }
+        await submitAttemptPayload(qid, subject, aiId, {
+          audioBase64: clip.audioBase64, mimeType: clip.mimeType, durationSec: clip.durationSec
+        });
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "🎙️ 再錄一次挑戰更高分";
+        }
+      } finally {
+        micBusyLock = false;
+      }
       return;
     }
 
     var ok = await W.S1Voice.startRecording(function (sec) {
       if (st) st.textContent = "🔴 錄音中 (" + sec + "s)… 講完請按紅色按鈕提交批改！";
-      if (sec >= 75) toggleMic(qid, subject, aiId);
+      if (sec >= 75 && activeRecBox === aiId && !micBusyLock) toggleMic(qid, subject, aiId);
     }, function (errMsg) {
       if (st) st.textContent = errMsg;
     });
     if (ok) {
       activeRecBox = aiId;
-      btn.classList.add("recording");
-      btn.textContent = "⏹ 完成錄音並交由 AI 批改";
+      if (btn) {
+        btn.classList.add("recording");
+        btn.textContent = "⏹ 完成錄音並交由 AI 批改";
+      }
     }
   }
 
@@ -240,10 +267,16 @@
         if (!so) return "";
         var sEn = so.en && so.en.scriptText ? String(so.en.scriptText).trim() : "";
         var sZh = so.zh && so.zh.scriptText ? String(so.zh.scriptText).trim() : "";
+        var gapsEn = (so.en && so.en.polishMeta && Array.isArray(so.en.polishMeta.identifiedGaps)) ? so.en.polishMeta.identifiedGaps : [];
+        var gapsZh = (so.zh && so.zh.polishMeta && Array.isArray(so.zh.polishMeta.identifiedGaps)) ? so.zh.polishMeta.identifiedGaps : [];
         var sn = String(so.schoolName || "").trim();
         if (!sn && !sEn && !sZh) return "";
+        var gSummary = [].concat(gapsEn, gapsZh).map(function (g) {
+          return g && g.areaZh ? ('<span style="display:inline-block;background:#FFF7ED;color:#9A3412;border:1px solid #FED7AA;border-radius:6px;padding:0.1rem 0.42rem;margin:0.12rem 0.2rem 0 0;font-size:0.74rem;">🔍 ' + esc(g.areaZh) + (g.enhancementTipZh ? ('：' + esc(g.enhancementTipZh)) : '') + '</span>') : '';
+        }).join("");
         return '<details style="margin-top:0.35rem;background:#F0FDFA;border:1px solid #99F6E4;border-radius:7px;padding:0.38rem 0.65rem;font-size:0.81rem;">' +
-          '<summary style="cursor:pointer;font-weight:700;color:#0F766E;">🏫 中學 ' + k + '：' + esc(sn || "已存微調稿") + (sEn ? ' · [EN ✓]' : '') + (sZh ? ' · [ZH ✓]' : '') + '</summary>' +
+          '<summary style="cursor:pointer;font-weight:700;color:#0F766E;">🏫 中學 ' + k + '：' + esc(sn || "已存微調稿") + (sEn ? ' · [EN ✓]' : '') + (sZh ? ' · [ZH ✓]' : '') + ((gapsEn.length || gapsZh.length) ? (' · [已診斷 ' + (gapsEn.length + gapsZh.length) + ' 項差距]') : '') + '</summary>' +
+          (gSummary ? '<div style="margin-top:0.35rem;">' + gSummary + '</div>' : '') +
           (sEn ? '<div style="margin-top:0.35rem;background:#FFF;padding:0.4rem 0.55rem;border-radius:6px;"><strong>🇬🇧 EN：</strong>' + esc(sEn) + '</div>' : '') +
           (sZh ? '<div style="margin-top:0.35rem;background:#FFF;padding:0.4rem 0.55rem;border-radius:6px;"><strong>🇭🇰 ZH：</strong>' + esc(sZh) + '</div>' : '') +
         '</details>';

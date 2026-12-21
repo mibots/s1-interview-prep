@@ -55,8 +55,8 @@
 
   function makeSchoolSlots() {
     return {
-      A: { schoolName: "", focusTags: [FOCUS_TAGS[0]], en: makeLangData(), zh: makeLangData() },
-      B: { schoolName: "", focusTags: [FOCUS_TAGS[1]], en: makeLangData(), zh: makeLangData() }
+      A: { schoolName: "", personalHighlights: "", focusTags: [FOCUS_TAGS[0]], en: makeLangData(), zh: makeLangData() },
+      B: { schoolName: "", personalHighlights: "", focusTags: [FOCUS_TAGS[1]], en: makeLangData(), zh: makeLangData() }
     };
   }
 
@@ -113,23 +113,10 @@
 
   function playChime(kind) {
     if (!si.sfxOn) return;
-    try {
-      var AC = W.AudioContext || W.webkitAudioContext;
-      if (!AC) return;
-      var ctx = new AC();
-      var notes = kind === "stamp" ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 880];
-      notes.forEach(function (freq, i) {
-        var osc = ctx.createOscillator(), g = ctx.createGain();
-        osc.type = "triangle"; osc.frequency.value = freq;
-        var t0 = ctx.currentTime + i * 0.09;
-        g.gain.setValueAtTime(0.001, t0);
-        g.gain.exponentialRampToValueAtTime(0.14, t0 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
-        osc.connect(g); g.connect(ctx.destination);
-        osc.start(t0); osc.stop(t0 + 0.3);
-      });
-      setTimeout(function () { try { ctx.close(); } catch (_) {} }, 900);
-    } catch (_) {}
+    if (W.S1Voice && W.S1Voice.playChime) {
+      W.S1Voice.playChime(kind);
+      return;
+    }
   }
 
   function playPenguinCheer(key) {
@@ -137,8 +124,9 @@
     renderHeroQuote();
     if (!si.sfxOn) return;
     var bank = W.__KOUPEN_SPEAKING_VOICES__;
-    if (si.penguinOn && bank && bank[key] && bank[key].src) {
-      try { var a = new Audio(bank[key].src); a.volume = 0.85; a.play().catch(function () {}); return; } catch (_) {}
+    if (si.penguinOn && bank && bank[key] && bank[key].src && W.S1Voice && W.S1Voice.playDataAudio) {
+      W.S1Voice.playDataAudio(bank[key].src, 0.85, function () { playChime("word"); });
+      return;
     }
     playChime("word");
   }
@@ -198,7 +186,13 @@
     var out = { activeSlot: si.activeSlot, polishSlot: si.polishSlot };
     SLOT_KEYS.forEach(function (sk) {
       var s = si.schoolSlots[sk];
-      out[sk] = { schoolName: s.schoolName || "", focusTags: s.focusTags || [FOCUS_TAGS[0]], en: packLang(s.en), zh: packLang(s.zh) };
+      out[sk] = {
+        schoolName: s.schoolName || "",
+        personalHighlights: s.personalHighlights || "",
+        focusTags: s.focusTags || [FOCUS_TAGS[0]],
+        en: packLang(s.en),
+        zh: packLang(s.zh)
+      };
     });
     return out;
   }
@@ -211,6 +205,7 @@
       var incoming = raw[sk];
       if (!incoming) return;
       si.schoolSlots[sk].schoolName = String(incoming.schoolName || si.schoolSlots[sk].schoolName || "");
+      si.schoolSlots[sk].personalHighlights = String(incoming.personalHighlights || si.schoolSlots[sk].personalHighlights || "");
       if (Array.isArray(incoming.focusTags) && incoming.focusTags.length) si.schoolSlots[sk].focusTags = incoming.focusTags;
       unpackLang(incoming.en, si.schoolSlots[sk].en);
       unpackLang(incoming.zh, si.schoolSlots[sk].zh);

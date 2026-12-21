@@ -75,7 +75,7 @@ window.MR_CHEUNG_6D_NOTES = {
     {
       num: "④",
       badge: "Method 4 · Past Personal Experience",
-      nameZh: "真實小學生活經歷（最有說服力！）",
+      nameZh: "真實小學生活經歷",
       color: "#D97706",
       bg: "#FFFBEB",
       patternEn: "For instance, last term in Primary Six, when I ...",
@@ -120,7 +120,7 @@ window.MR_CHEUNG_6D_NOTES = {
       zh: "呢條問題好值得思考，請問我可以花幾秒鐘組織一下答案嗎？"
     },
     {
-      situationZh: "數理／時事題唔肯定完整答案，先講已知部分搶分",
+      situationZh: "數理／時事題未肯定完整答案，先講已知分析步驟",
       en: "I am not completely sure about the final figure, yet my approach would be to first look at...",
       zh: "最後個數字我未必百分百肯定，不過我嘅推論方向會先由……開始分析。"
     }
@@ -135,7 +135,7 @@ window.MR_CHEUNG_6D_NOTES = {
       body: "採用「雙面平衡法」：先肯定措施／科技帶嚟嘅效率與便利，再指出潛在風險（如過度依賴、缺乏獨立思考），最後提出具體可行嘅自律使用方法。"
     },
     {
-      title: "中文小組討論三大高分時機",
+      title: "中文小組討論常用發言時機",
       body: "① 破冰定義（「各位同學好，不如我哋先界定題目重點…」）；② 禮貌承接與補充（「我好認同剛才同學提到…，我想從日常校園角度補充一點…」）；③ 整合分歧與總結時間。"
     }
   ]
@@ -164,7 +164,7 @@ window.MR_CHEUNG_6D_NOTES = {
       ],
       answerZh: "【中一幾何角推導】\n整個鐘面 360° 分成 12 大格，每大格 = 360° ÷ 12 = 30°。\n3:30 時分針指正 6 字（由 12 起計 6 × 30° = 180°）。\n時針並非停在 3 字，而是走到 3 與 4 正中間（3.5 格），角度 = 3.5 × 30° = 105°。\n兩針夾角 = 180° - 105° = 75°。\n\n【面試口述示範】\n「老師，答案是 75 度而非 90 度，因為半小時內時針亦向前移動了半格即 15 度，用 90 度減去 15 度便得出 75 度。」",
       answerEn: "【S1 Clock Geometry】\nEach hour mark on a 360° clock is 360° ÷ 12 = 30°.\nAt 3:30, the minute hand points at 6 (180°).\nThe hour hand is halfway between 3 and 4 (3.5 × 30° = 105°).\nAngle between hands = 180° - 105° = 75°.\n\n【Oral Script】\n\"The angle is 75 degrees, not 90 degrees, because in 30 minutes the hour hand also advances halfway toward 4, which is 15 degrees. Subtracting 15 degrees from 90 degrees gives 75 degrees.\"",
-      tip: "直資及官津名校極高頻心算口述題！一開口先點破「時針隨分鐘連續移動半格（15°）」，即刻展現嚴謹數理思維。"
+      tip: "口述時先點出「時針隨分鐘移動了半格（15°）」，再以 180° − 105° 計算。"
     },
     extraScienceInquiry: [
       {
@@ -187,7 +187,7 @@ window.MR_CHEUNG_6D_NOTES = {
         vocab: [{ en: "rusting", zh: "生鏽" }, { en: "dissolved oxygen", zh: "水中溶解氧" }, { en: "drying agent", zh: "乾燥劑" }],
         answerZh: "四支試管放入相同潔淨鐵釘：\n• A 管（有水無氧）：煮沸冷卻蒸餾水（趕走水中溶解氧）＋表面滴油（阻隔空氣氧氣重新溶入）→ 不生鏽。\n• B 管（有氧無水）：加無水氯化鈣乾燥劑並塞緊 → 不生鏽。\n• C 管（有水有氧）：自來水接觸空氣 → 生鏽。\n• D 管（鹽水有氧）：鹽水接觸空氣 → 生鏽最快！",
         answerEn: "• Tube A (Water, no O₂): Boiled water (drives out dissolved O₂) + oil layer (blocks air O₂) → No rust.\n• Tube B (O₂, no water): Drying agent + stopper → No rust.\n• Tube C (Water + O₂): Rusts.\n• Tube D (Salt water + O₂): Rusts fastest!",
-        tip: "答出「煮沸趕走水中溶解氧 (dissolved oxygen)，油層隔絕氧氣再溶入」即拿滿分！"
+        tip: "清楚說明「煮沸趕走水中溶解氧 (dissolved oxygen)，油層隔絕空氣中的氧氣再溶入」。"
       },
       {
         id: "sci-method-4",
@@ -209,7 +209,7 @@ window.MR_CHEUNG_6D_NOTES = {
         vocab: [{ en: "air resistance", zh: "空氣阻力" }, { en: "reaction-time error", zh: "人為按錶誤差" }, { en: "reliability", zh: "可靠性" }],
         answerZh: "1. 重複三次取平均：減少人手放傘與按秒錶的「反應時間隨機誤差 (random reaction-time error)」及微弱氣流影響，提高可靠性。\n2. 控制變項：釋放高度（如 2 m）、重物質量（20 g）、傘繩長度與條數、膠袋材質形狀及無風室內環境。",
         answerEn: "1. Averaging 3 trials reduces human stopwatch reaction-time random error and improves reliability.\n2. Controlled variables: Release height (2 m), payload mass, string length, canopy shape/material, and indoor draught-free air.",
-        tip: "主動說出「減低隨機誤差 (reduce random error) 與提高可靠性 (reliability)」極加分！"
+        tip: "可補充「減低隨機誤差 (reduce random error) 與提高結果可靠性 (reliability)」。"
       },
       {
         id: "sci-method-6",
@@ -231,7 +231,7 @@ window.MR_CHEUNG_6D_NOTES = {
         vocab: [{ en: "electromagnet", zh: "電磁鐵" }, { en: "coil turns", zh: "線圈圈數" }, { en: "switchable magnetism", zh: "可開關磁力" }],
         answerZh: "1. 獨立變項：銅線繞圈數（20、40、60 圈，同方向纏繞）。\n2. 應變項：吸起萬字夾最大數目。\n3. 控制變項：同一鐵釘、相同電池電壓、相同萬字夾。\n4. 兩大優點：① 通電有磁性、斷電即失磁（可隨時開關）；② 可藉電流或圈數調節磁力強弱。",
         answerEn: "1. Independent: Number of wire turns (20, 40, 60 wound in one direction).\n2. Dependent: Paper clips lifted.\n3. Controlled: Same iron nail, battery voltage, and clips.\n4. Advantages: Magnetism can be switched ON/OFF and strength is adjustable.",
-        tip: "提醒「銅線必須朝同一方向纏繞」以免磁場抵消，物理考官必定讚賞！"
+        tip: "注意銅線須朝同一方向纏繞，避免磁場互相抵消。"
       },
       {
         id: "sci-method-8",

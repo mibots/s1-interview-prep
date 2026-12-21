@@ -82,18 +82,22 @@
   }
 
   async function bootstrapCloud() {
+    var bootToken = cloudSession ? cloudSession.token : "";
     try {
-      var res = await apiPost({ action: "s1_bootstrap", token: cloudSession ? cloudSession.token : "" });
+      var res = await apiPost({ action: "s1_bootstrap", token: bootToken });
       if (!res || !res.ok) return;
       cloudNotes = res.notes || [];
       applyCustomQuestions(res.customQuestions || []);
-      if (cloudSession && !res.authenticated) {
-        cloudSession = null;
-        localStorage.removeItem(CLOUD_KEY);
-        W.setCurrentUserFromCloud_(null, null);
-      } else if (res.authenticated && res.role === "student") {
-        attemptsByQ = res.attemptsByQ || {};
-        W.setPracticedFromCloud_(res.practiced || []);
+      var curToken = cloudSession ? cloudSession.token : "";
+      if (curToken === bootToken) {
+        if (cloudSession && !res.authenticated) {
+          cloudSession = null;
+          localStorage.removeItem(CLOUD_KEY);
+          W.setCurrentUserFromCloud_(null, null);
+        } else if (res.authenticated && res.role === "student") {
+          attemptsByQ = res.attemptsByQ || {};
+          W.setPracticedFromCloud_(res.practiced || []);
+        }
       }
       renderSubjectNotesAccordions();
       W.initFilters();
@@ -151,6 +155,7 @@
 
   function logoutCloud() {
     W.S1Voice.stopAudio();
+    if (W.S1Voice.cancelRecording) W.S1Voice.cancelRecording();
     cloudSession = null;
     attemptsByQ = {};
     localStorage.removeItem(CLOUD_KEY);
@@ -209,21 +214,26 @@
       (a.methodsDetected ? '<div style="font-size:0.77rem;color:#1D4ED8;font-weight:700;margin-bottom:0.3rem;">✨ 識別技巧：' + esc(a.methodsDetected) + '</div>' : '') +
       '<div style="font-size:0.83rem;background:#F8FAFC;padding:0.42rem 0.62rem;border-radius:7px;margin-bottom:0.38rem;"><strong>你的作答：</strong>' + esc(a.transcript || "（未偵測到清晰語音）") + '</div>' +
       '<div style="font-size:0.87rem;color:#0F172A;margin-bottom:0.3rem;"><strong>👩‍🏫 AI 考官專屬評語：</strong>' + esc(a.uniqueComment) + '</div>' +
-      (a.strengths ? '<div style="font-size:0.81rem;color:#15803D;"><strong>👍 亮點：</strong>' + esc(a.strengths) + '</div>' : '') +
-      (a.roomToImprove ? '<div style="font-size:0.81rem;color:#B45309;margin-top:0.15rem;"><strong>🚀 下次升級建議：</strong>' + esc(a.roomToImprove) + '</div>' : '') +
+      (a.strengths ? '<div style="font-size:0.82rem;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;padding:0.38rem 0.62rem;border-radius:7px;margin-top:0.32rem;"><strong>👍 答得好的亮點：</strong>' + esc(a.strengths) + '</div>' : '') +
+      (a.roomToImprove ? '<div style="font-size:0.83rem;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;border-left:4px solid #EA580C;padding:0.44rem 0.65rem;border-radius:7px;margin-top:0.35rem;"><strong>🔍 錯處診斷與個人化升級建議：</strong>' + esc(a.roomToImprove) + '</div>' : '') +
       fu + '</div>';
   }
 
   function buildGifStageHtml(vis, boxId) {
-    var btns = '<button type="button" class="s1-vstep active" onclick="S1Upgrade.setStep(\'' + boxId + '\',0,this)">▶ 動態 GIF</button>' +
-      vis.steps.map(function (st) {
-        return '<button type="button" class="s1-vstep" onclick="S1Upgrade.setStep(\'' + boxId + '\',' + st.step + ',this)">Step ' + st.step + '</button>';
-      }).join("");
-    var meta = esc(JSON.stringify({ gif: vis.gif, takeawayZh: vis.interviewTakeawayZh, steps: vis.steps }));
-    return '<div class="s1-vis-box" id="' + boxId + '" data-vis="' + meta + '">' +
-      '<div class="s1-vis-head"><strong>🔬 1920×1040 超清四步動態圖解：' + esc(vis.titleZh) + '</strong><div style="display:flex;gap:0.25rem;flex-wrap:wrap;">' + btns + '</div></div>' +
-      '<div class="s1-vis-imgwrap" onclick="S1Upgrade.zoomImg(this.querySelector(\'img\').src)" title="點擊放大檢視 1920×1040 原圖"><img src="' + esc(vis.gif) + '" alt="' + esc(vis.titleZh) + '" loading="lazy"/></div>' +
-      '<div class="s1-vis-cap">' + (vis.keyFormula ? '<div style="font-family:monospace;font-weight:700;color:#0369A1;">' + esc(vis.keyFormula) + '</div>' : '') + '<div class="s1-vcap-txt">' + esc(vis.interviewTakeawayZh) + '</div></div></div>';
+    var stepsGrid = (vis.steps && vis.steps.length)
+      ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0.45rem;margin-top:0.55rem;">' +
+        vis.steps.map(function (st) {
+          return '<div style="background:#F8FAFC;border:1px solid #CBD5E1;border-left:3.5px solid #0284C7;border-radius:7px;padding:0.42rem 0.62rem;font-size:0.8rem;line-height:1.45;">' +
+            '<strong style="color:#0369A1;">' + esc(st.step) + '. </strong>' + esc(st.captionZh) +
+            (st.captionEn ? '<div style="font-size:0.74rem;color:#64748B;margin-top:0.12rem;">' + esc(st.captionEn) + '</div>' : '') +
+          '</div>';
+        }).join("") + '</div>'
+      : '';
+    return '<div class="s1-vis-box" id="' + boxId + '">' +
+      '<div class="s1-vis-head"><strong>📊 圖解：' + esc(vis.titleZh) + '</strong><span style="font-size:0.75rem;color:#475569;font-weight:600;">點擊圖片放大</span></div>' +
+      '<div class="s1-vis-imgwrap" onclick="S1Upgrade.zoomImg(this.querySelector(\'img\').src)" title="點擊放大檢視"><img src="' + esc(vis.gif) + '?v=20261221clean" alt="' + esc(vis.titleZh) + '" loading="lazy"/></div>' +
+      '<div class="s1-vis-cap">' + (vis.keyFormula ? '<div style="font-family:monospace;font-weight:700;color:#0369A1;">' + esc(vis.keyFormula) + '</div>' : '') + '<div class="s1-vcap-txt">' + esc(vis.interviewTakeawayZh) + '</div></div>' +
+      stepsGrid + '</div>';
   }
 
   function buildCardAddonsHtml(q, subject, uid) {
@@ -237,9 +247,9 @@
     var isSelfIntroQ = qid === "eng-1" || qid === "chi-1";
     var siLang = qid === "chi-1" ? "zh" : "en";
     var btnsHtml =
-      (isSelfIntroQ ? '<button type="button" class="toggle-answer-btn" style="background:#ECFDF5;border-color:#6EE7B7;color:#065F46;" onclick="S1SelfIntro.openStudio(\'' + siLang + '\',\'read\')">🪪 自我介紹改稿與逐字發音專區</button>' : '') +
+      (isSelfIntroQ ? '<button type="button" class="toggle-answer-btn s1-si-jump-btn" style="background:#ECFDF5;border-color:#6EE7B7;color:#065F46;" onclick="S1SelfIntro.openStudio(\'' + siLang + '\',\'read\')">🪪 自我介紹改稿與逐字發音專區</button>' : '') +
       '<button type="button" class="toggle-answer-btn s1-ai-btn" onclick="S1Upgrade.toggleBox(\'' + aiId + '\')">🎙️ AI 考官練習' + (atts.length ? ' (' + atts.length + ')' : '') + '</button>' +
-      (hasHiDpiGif ? '<button type="button" class="toggle-answer-btn s1-gif-btn" onclick="S1Upgrade.toggleBox(\'' + gifId + '\')">📊 超清動態圖解</button>' : '');
+      (hasHiDpiGif ? '<button type="button" class="toggle-answer-btn s1-gif-btn" onclick="S1Upgrade.toggleBox(\'' + gifId + '\')">📊 重點圖解</button>' : '');
 
     var drawersHtml =
       (hasHiDpiGif ? '<div class="s1-collapse-drawer" id="' + gifId + '">' + buildGifStageHtml(vis, "vstage-" + uid + "-" + qid) + '</div>' : '') +
@@ -277,38 +287,38 @@
     var cat = W.S1_VISUAL_LIST || [];
     var engSlot = document.getElementById("m5-notes-english");
     if (engSlot) {
-      engSlot.innerHTML = '<details class="s1-notes-acc"><summary>📘 展開 Mr Cheung 升中英文面試王牌筆記（一分鐘 5-Part ID Card・英語短答 6 個彩虹加長法・臨場救命句）</summary><div class="s1-notes-body">' +
-        '<h4 style="margin-bottom:0.55rem;">🪪 一分鐘自我介紹 5-Part ID Card 結構</h4><div class="s1-notes-grid">' +
+      engSlot.innerHTML = '<details class="s1-notes-acc"><summary>📘 英文面試答題筆記（自我介紹結構・短答延伸方法・常用應對句）</summary><div class="s1-notes-body">' +
+        '<h4 style="margin-bottom:0.55rem;">一分鐘自我介紹五段結構</h4><div class="s1-notes-grid">' +
         N.idCard5Parts.map(function (p) {
-          return '<div class="s1-ncard" style="border-top:3px solid ' + p.color + ';"><div style="font-size:0.74rem;font-weight:800;color:' + p.color + ';">' + esc(p.step) + ' · ' + esc(p.titleEn) + '</div><strong>' + esc(p.titleZh) + '</strong><p style="font-size:0.81rem;color:#475569;margin:0.25rem 0;">' + esc(p.guideZh) + '</p><div style="font-size:0.83rem;background:#F8FAFC;padding:0.45rem;border-radius:7px;margin-bottom:0.4rem;">“' + esc(p.sampleEn) + '”</div><button type="button" class="tts-btn" onclick="S1Upgrade.speakRaw(this,' + esc(JSON.stringify(p.sampleEn)) + ',\'en\',\'answer\')">🔊 British RP 示範</button></div>';
+          return '<div class="s1-ncard" style="border-top:3px solid ' + p.color + ';"><div style="font-size:0.74rem;font-weight:800;color:' + p.color + ';">' + esc(p.step) + ' · ' + esc(p.titleEn) + '</div><strong>' + esc(p.titleZh) + '</strong><p style="font-size:0.81rem;color:#475569;margin:0.25rem 0;">' + esc(p.guideZh) + '</p><div style="font-size:0.83rem;background:#F8FAFC;padding:0.45rem;border-radius:7px;margin-bottom:0.4rem;">“' + esc(p.sampleEn) + '”</div><button type="button" class="tts-btn" onclick="S1Upgrade.speakRaw(this,' + esc(JSON.stringify(p.sampleEn)) + ',\'en\',\'answer\')">🔊 聽示範</button></div>';
         }).join("") + '</div>' +
-        '<h4 style="margin:1rem 0 0.55rem;">🌈 英語短答 6 個彩虹加長法 (Direct → Expand → Wrap-up)</h4><div class="s1-notes-grid">' +
+        '<h4 style="margin:1rem 0 0.55rem;">英語短答 6 種延伸方法 (Direct → Expand → Wrap-up)</h4><div class="s1-notes-grid">' +
         N.rainbowMethods.map(function (m) {
-          return '<div class="s1-ncard" style="background:' + m.bg + ';border-left:4px solid ' + m.color + ';"><div style="font-size:0.75rem;font-weight:800;color:' + m.color + ';">' + esc(m.num) + ' ' + esc(m.nameZh) + '</div><div style="font-size:0.78rem;color:#991B1B;margin:0.2rem 0;">❌ 短答：' + esc(m.weakEn) + '</div><div style="font-size:0.83rem;background:#FFF;padding:0.45rem;border-radius:7px;margin-bottom:0.4rem;">✅ ' + esc(m.strongEn) + '</div><button type="button" class="tts-btn" onclick="S1Upgrade.speakRaw(this,' + esc(JSON.stringify(m.strongEn)) + ',\'en\',\'answer\')">🔊 British RP 示範</button></div>';
+          return '<div class="s1-ncard" style="background:' + m.bg + ';border-left:4px solid ' + m.color + ';"><div style="font-size:0.75rem;font-weight:800;color:' + m.color + ';">' + esc(m.num) + ' ' + esc(m.nameZh) + '</div><div style="font-size:0.78rem;color:#991B1B;margin:0.2rem 0;">簡短：' + esc(m.weakEn) + '</div><div style="font-size:0.83rem;background:#FFF;padding:0.45rem;border-radius:7px;margin-bottom:0.4rem;">延伸：' + esc(m.strongEn) + '</div><button type="button" class="tts-btn" onclick="S1Upgrade.speakRaw(this,' + esc(JSON.stringify(m.strongEn)) + ',\'en\',\'answer\')">🔊 聽示範</button></div>';
         }).join("") + '</div>' +
-        '<h4 style="margin:1rem 0 0.55rem;">🛟 臨場聽唔清／爭取 5 秒思考救命句</h4><div class="s1-notes-grid">' +
+        '<h4 style="margin:1rem 0 0.55rem;">聽不清楚或需要思考時的禮貌應對句</h4><div class="s1-notes-grid">' +
         N.rescuePhrases.map(function (r) {
-          return '<div class="s1-ncard"><strong>' + esc(r.situationZh) + '</strong><div style="font-size:0.83rem;color:#1D4ED8;margin:0.25rem 0;">“' + esc(r.en) + '”</div><button type="button" class="tts-btn" onclick="S1Upgrade.speakRaw(this,' + esc(JSON.stringify(r.en)) + ',\'en\',\'answer\')">🔊 British RP</button></div>';
+          return '<div class="s1-ncard"><strong>' + esc(r.situationZh) + '</strong><div style="font-size:0.83rem;color:#1D4ED8;margin:0.25rem 0;">“' + esc(r.en) + '”</div><button type="button" class="tts-btn" onclick="S1Upgrade.speakRaw(this,' + esc(JSON.stringify(r.en)) + ',\'en\',\'answer\')">🔊 聽示範</button></div>';
         }).join("") + '</div></div></details>';
     }
     var chiSlot = document.getElementById("m5-notes-chinese");
     if (chiSlot) {
       var cNotes = cloudNotes.map(function (n) {
-        return '<div class="s1-ncard"><div style="font-size:0.73rem;color:#0369A1;font-weight:700;">☁️ 老師補充 · ' + esc(n.category) + '</div><strong>' + esc(n.titleZh) + '</strong><p style="font-size:0.82rem;margin-top:0.2rem;">' + esc(n.summaryZh) + '</p></div>';
+        return '<div class="s1-ncard"><div style="font-size:0.73rem;color:#0369A1;font-weight:700;">老師補充 · ' + esc(n.category) + '</div><strong>' + esc(n.titleZh) + '</strong><p style="font-size:0.82rem;margin-top:0.2rem;">' + esc(n.summaryZh) + '</p></div>';
       }).join("");
-      chiSlot.innerHTML = '<details class="s1-notes-acc"><summary>📘 展開中文個人面試與小組討論三大思辨框架（連老師雲端同步筆記）</summary><div class="s1-notes-body"><div class="s1-notes-grid">' +
+      chiSlot.innerHTML = '<details class="s1-notes-acc"><summary>📘 中文面試與小組討論答題框架</summary><div class="s1-notes-body"><div class="s1-notes-grid">' +
         N.chineseFrameworks.map(function (f) { return '<div class="s1-ncard"><strong>' + esc(f.title) + '</strong><p style="font-size:0.82rem;color:#334155;margin-top:0.25rem;">' + esc(f.body) + '</p></div>'; }).join("") + cNotes + '</div></div></details>';
     }
     var sciSlot = document.getElementById("m5-notes-science");
     if (sciSlot) {
       var sGifs = cat.filter(function (g) { return g.domain === "science"; });
-      sciSlot.innerHTML = '<details class="s1-notes-acc"><summary>📘 展開初中綜合科學 12 大超清 (1920×1040) 四步動態原理圖解筆記（浮力・折射・串並聯・對流・燃燒・粒子・滲透・光合・酸鹼・壓強・隔熱・公平測試）</summary><div class="s1-notes-body">' +
+      sciSlot.innerHTML = '<details class="s1-notes-acc"><summary>📘 初中科學重點圖解筆記（浮力・折射・電路・對流・燃燒・粒子・滲透・光合・酸鹼・壓強・熱傳遞・公平測試）</summary><div class="s1-notes-body">' +
         sGifs.map(function (g) { return buildGifStageHtml(g, "m5sci-" + g.id); }).join("") + '</div></details>';
     }
     var mathSlot = document.getElementById("m5-notes-math");
     if (mathSlot) {
       var mGifs = cat.filter(function (g) { return g.domain === "math"; });
-      mathSlot.innerHTML = '<details class="s1-notes-acc"><summary>📘 展開升中數學口述解題 4 大超清 (1920×1040) 四步動態圖解筆記（連續百分數陷阱・餘下分數棒形圖・單車與三輪車雙解法・蜂巢正六邊形密鋪）</summary><div class="s1-notes-body">' +
+      mathSlot.innerHTML = '<details class="s1-notes-acc"><summary>📘 數學口述解題圖解筆記（連續百分數・餘下分數・假設法與方程・正六邊形密鋪）</summary><div class="s1-notes-body">' +
         mGifs.map(function (g) { return buildGifStageHtml(g, "m5math-" + g.id); }).join("") + '</div></details>';
     }
   }

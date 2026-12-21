@@ -79,7 +79,7 @@
         '</div>' +
         '<div class="s1-si-tabs">' +
           '<button type="button" class="s1-si-tab active" data-sitab="read" onclick="S1SelfIntro.setTab(\'read\')">🎙️ 朗讀發音批改</button>' +
-          '<button type="button" class="s1-si-tab" data-sitab="polish" onclick="S1SelfIntro.setTab(\'polish\')">🏫 心儀中學微調 (A/B)</button>' +
+          '<button type="button" class="s1-si-tab" data-sitab="polish" onclick="S1SelfIntro.setTab(\'polish\')">🏫 心儀中學差距診斷與升級 (A/B)</button>' +
           '<button type="button" class="s1-si-tab" data-sitab="edit" onclick="S1SelfIntro.setTab(\'edit\')">✍️ 輸入／📸 OCR 講稿</button>' +
           '<button type="button" class="s1-si-tab" data-sitab="red" onclick="S1SelfIntro.setTab(\'red\')">🎯 紅字獨立特訓 <span id="s1-si-red-cnt">(0)</span></button>' +
           '<button type="button" class="s1-si-tab" data-sitab="stamps" onclick="S1SelfIntro.setTab(\'stamps\')">💮 自信印章護照 <span id="s1-si-stamp-cnt">(0)</span></button>' +
@@ -283,13 +283,42 @@
     var pm = sLang.polishMeta || {};
     var resHtml = "";
     if (sLang.scriptText && sLang.scriptText.trim()) {
+      var schoolExpHtml = pm.schoolExpectationZh
+        ? '<div class="s1-school-exp"><strong>🏫 「' + esc(C.shortSchool(sObj.schoolName) || ("心儀中學 " + sk)) + '」面試重點期望：</strong>' + esc(pm.schoolExpectationZh) + '</div>'
+        : "";
+      var matchedHtml = (Array.isArray(pm.matchedStrengths) && pm.matchedStrengths.length)
+        ? '<div class="s1-match-box"><strong style="font-size:0.84rem;color:#065F46;display:block;margin-bottom:0.32rem;">✅ 你原稿已具備並切合該校的個人亮點：</strong>' +
+          '<ul style="margin:0;padding-left:1.15rem;font-size:0.82rem;color:#14532D;line-height:1.6;">' +
+          pm.matchedStrengths.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join("") + '</ul></div>'
+        : "";
+      var gapsHtml = (Array.isArray(pm.identifiedGaps) && pm.identifiedGaps.length)
+        ? '<div style="margin-top:0.75rem;">' +
+            '<strong style="font-size:0.88rem;color:#9A3412;display:block;margin-bottom:0.42rem;">🔍 你的原稿與「' + esc(C.shortSchool(sObj.schoolName) || ("心儀中學 " + sk)) + '」的差距診斷及個人化提升建議：</strong>' +
+            '<div class="s1-gap-grid">' +
+              pm.identifiedGaps.map(function (g, gi) {
+                return '<div class="s1-gap-card">' +
+                  '<div class="s1-gap-badge">差距 #' + (gi + 1) + ' · ' + esc(g.areaZh || "提升重點") + '</div>' +
+                  (g.inYourScriptZh ? '<div style="font-size:0.8rem;color:#475569;margin-top:0.28rem;"><strong>📄 你原稿目前寫法：</strong>' + esc(g.inYourScriptZh) + '</div>' : '') +
+                  (g.gapWithSchoolZh ? '<div style="font-size:0.81rem;color:#991B1B;margin-top:0.22rem;"><strong>⚠️ 與此校期望的差距：</strong>' + esc(g.gapWithSchoolZh) + '</div>' : '') +
+                  (g.enhancementTipZh ? '<div class="s1-gap-tip"><strong>💡 針對你的個人化提升建議：</strong>' + esc(g.enhancementTipZh) + '</div>' : '') +
+                '</div>';
+              }).join("") +
+            '</div>' +
+          '</div>'
+        : "";
+      var actionNoteHtml = pm.individualActionNoteZh
+        ? '<div style="margin-top:0.7rem;background:#EFF6FF;border:1px solid #BFDBFE;border-left:4px solid #2563EB;border-radius:9px;padding:0.58rem 0.82rem;font-size:0.82rem;color:#1E3A8A;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">' +
+            '<div style="flex:1;min-width:220px;"><strong>🧭 個人化補充建議：</strong>' + esc(pm.individualActionNoteZh) + '</div>' +
+            '<button type="button" class="action-btn-sm" onclick="var el=document.getElementById(\'s1-si-personal-in\');if(el){el.focus();el.scrollIntoView({behavior:\'smooth\',block:\'center\'});}">➕ 補充個人經歷再升級</button>' +
+          '</div>'
+        : "";
       var diffs = (pm.keyUpgrades || []).map(function (u) {
         return '<div class="s1-diff-item"><div><span style="color:#991B1B;text-decoration:line-through;">' + esc(u.before) + '</span> → <strong style="color:#065F46;">' + esc(u.after) + '</strong></div>' +
           '<div style="color:#475569;font-size:0.79rem;margin-top:0.15rem;">💡 ' + esc(u.reasonZh) + '</div></div>';
       }).join("");
       resHtml = '<div class="s1-polish-result">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">' +
-          '<strong style="color:#0F766E;font-size:0.95rem;">✅ 已存入「心儀中學 ' + sk + '：' + esc(C.shortSchool(sObj.schoolName) || "專屬版本") + '」</strong>' +
+          '<strong style="color:#0F766E;font-size:0.95rem;">📊 「心儀中學 ' + sk + '：' + esc(C.shortSchool(sObj.schoolName) || "專屬版本") + '」個人化差距診斷與升級報告</strong>' +
           '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;">' +
             '<button type="button" class="tts-btn" onclick="S1SelfIntro.playRaw(' + esc(JSON.stringify(sLang.scriptText)) + ',this)">🔊 聽此版本示範</button>' +
             '<button type="button" class="primary-btn" style="background:#0F766E;padding:0.4rem 0.85rem;font-size:0.82rem;" onclick="S1SelfIntro.selectActiveSlot(\'' + sk + '\',\'read\')">🎙️ 切換至「中學 ' + sk + '」朗讀練習 →</button>' +
@@ -297,33 +326,42 @@
             '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.clearSchoolSlot(\'' + sk + '\')">🗑️ 清空此槽</button>' +
           '</div>' +
         '</div>' +
+        schoolExpHtml +
+        matchedHtml +
+        gapsHtml +
+        actionNoteHtml +
+        '<div style="margin-top:0.8rem;font-size:0.84rem;font-weight:800;color:#0F766E;margin-bottom:0.35rem;">📝 已為你修補上述差距的專屬升級講稿（保留你真實經歷與自然語氣）：</div>' +
         '<div style="background:#FFF;border:1px solid #CBD5E1;border-radius:10px;padding:0.85rem 1rem;white-space:pre-wrap;font-size:0.95rem;line-height:1.75;color:#0F172A;">' + esc(sLang.scriptText) + '</div>' +
-        (pm.schoolFitNoteZh ? '<div style="margin-top:0.65rem;font-size:0.84rem;color:#065F46;background:#ECFDF5;padding:0.55rem 0.8rem;border-radius:8px;"><strong>🏫 扣連中學亮點：</strong>' + esc(pm.schoolFitNoteZh) + '</div>' : '') +
-        (diffs ? '<div style="margin-top:0.7rem;"><strong style="font-size:0.84rem;color:#334155;">🔍 與通用原稿的微調對照：</strong>' + diffs + '</div>' : '') +
-        (pm.predictedFollowUp ? '<div class="s1-fu-box" style="margin-top:0.75rem;"><div><strong>🎯 考官聽完極可能即場追問：</strong>' + esc(pm.predictedFollowUp) + ' <button type="button" class="tts-btn" style="margin-left:0.35rem;" onclick="S1SelfIntro.playRaw(' + esc(JSON.stringify(pm.predictedFollowUp)) + ',this)">🔊 聽追問</button></div>' +
-          (pm.predictedFollowUpTipZh ? '<div style="font-size:0.8rem;color:#92400E;margin-top:0.22rem;">💡 高分回應貼士：' + esc(pm.predictedFollowUpTipZh) + '</div>' : '') + '</div>' : '') +
+        (pm.schoolFitNoteZh ? '<div style="margin-top:0.65rem;font-size:0.84rem;color:#065F46;background:#ECFDF5;padding:0.55rem 0.8rem;border-radius:8px;"><strong>🏫 整體扣連總結：</strong>' + esc(pm.schoolFitNoteZh) + '</div>' : '') +
+        (diffs ? '<div style="margin-top:0.7rem;"><strong style="font-size:0.84rem;color:#334155;">✨ 逐句個人化改寫對照（原稿 → 升級版）：</strong>' + diffs + '</div>' : '') +
+        (pm.predictedFollowUp ? '<div class="s1-fu-box" style="margin-top:0.75rem;"><div><strong>🎯 此中學考官聽完你這份講稿後最可能即場追問：</strong>' + esc(pm.predictedFollowUp) + ' <button type="button" class="tts-btn" style="margin-left:0.35rem;" onclick="S1SelfIntro.playRaw(' + esc(JSON.stringify(pm.predictedFollowUp)) + ',this)">🔊 聽追問</button></div>' +
+          (pm.predictedFollowUpTipZh ? '<div style="font-size:0.8rem;color:#92400E;margin-top:0.22rem;">💡 個人化回應建議：' + esc(pm.predictedFollowUpTipZh) + '</div>' : '') + '</div>' : '') +
       '</div>';
     }
     box.innerHTML =
-      '<div style="font-size:0.83rem;font-weight:700;color:#334155;margin-bottom:0.45rem;">自行分配階段最多報考兩間中學——點選下方「心儀中學 A」或「心儀中學 B」，可同時儲低兩間不同風格中學的專屬微調稿（底本均取自你的「📌 通用原稿」，互不覆蓋）：</div>' +
+      '<div style="font-size:0.83rem;font-weight:700;color:#334155;margin-bottom:0.45rem;">輸入你報考的「心儀中學 A / B」後，AI 會逐句比對你的「📌 通用原稿」與該中學的面試期望，找出你講稿目前欠缺的差距（Gaps），並針對你的個人經歷提供度身升級建議與專屬講稿：</div>' +
       '<div class="s1-abc-grid">' + abcCards + '</div>' +
       '<div style="background:#F0FDFA;border:1px solid #99F6E4;border-radius:11px;padding:0.88rem 1.05rem;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;">' +
-          '<strong style="font-size:0.92rem;color:#0F766E;">🛠️ 設定「心儀中學 ' + sk + '」專屬' + (isZh ? "中文" : "英文") + '微調稿（底本：📌 通用原稿 ' + countText(baseSlot.scriptText, si.lang) + ' 字）</strong>' +
+          '<strong style="font-size:0.92rem;color:#0F766E;">🛠️ 診斷「心儀中學 ' + sk + '」講稿差距並度身升級（底本：📌 通用原稿 ' + countText(baseSlot.scriptText, si.lang) + ' 字）</strong>' +
           '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.selectActiveSlot(\'base\',\'edit\')">📄 檢視／修改通用原稿</button>' +
         '</div>' +
         '<div style="margin-top:0.65rem;">' +
-          '<label style="font-size:0.8rem;font-weight:700;color:#334155;display:block;margin-bottom:0.28rem;">1. 輸入或點選「心儀中學 ' + sk + '」名稱（全港任何中學皆可）：</label>' +
-          '<input type="text" class="search-input" id="s1-si-skl-in" style="width:100%;" placeholder="例如：聖公會林護紀念中學 / 荃灣官立中學 / 英華書院…" value="' + esc(sObj.schoolName) + '" oninput="S1SelfIntro.setSchoolInput(this.value)" />' +
+          '<label style="font-size:0.8rem;font-weight:700;color:#334155;display:block;margin-bottom:0.28rem;">1. 輸入或點選你報考的「心儀中學 ' + sk + '」名稱（全港任何中學皆可）：</label>' +
+          '<input type="text" class="search-input" id="s1-si-skl-in" style="width:100%;" placeholder="請輸入或點選心儀中學，例如：聖公會林護紀念中學 / 荃灣官立中學 / 英華書院…" value="' + esc(sObj.schoolName) + '" oninput="S1SelfIntro.setSchoolInput(this.value)" />' +
           '<div class="s1-skl-chips">' + sklChips + '</div>' +
         '</div>' +
         '<div style="margin-top:0.75rem;">' +
-          '<label style="font-size:0.8rem;font-weight:700;color:#334155;display:block;margin-bottom:0.32rem;">2. 點選「心儀中學 ' + sk + '」重視的面試焦點（可多選）：</label>' +
+          '<label style="font-size:0.8rem;font-weight:700;color:#334155;display:block;margin-bottom:0.32rem;">2. 點選此中學重視的面試方向（可多選，AI 亦會自動結合該校真實校風分析）：</label>' +
           '<div style="display:flex;flex-wrap:wrap;gap:0.38rem;">' + focChips + '</div>' +
         '</div>' +
+        '<div style="margin-top:0.75rem;">' +
+          '<label style="font-size:0.8rem;font-weight:700;color:#334155;display:block;margin-bottom:0.28rem;">3. 補充未寫入原稿的個人真實經歷／強項（選填 —— 讓 AI 用你真實的事例修補差距）：</label>' +
+          '<input type="text" class="search-input" id="s1-si-personal-in" style="width:100%;background:#FFFFFF;" placeholder="選填，例如：P.5 參加過英文話劇／常識做過濾水實驗／擔任圖書館領袖生／喜歡閱讀科普書…" value="' + esc(sObj.personalHighlights || "") + '" oninput="S1SelfIntro.setPersonalInput(this.value)" />' +
+        '</div>' +
         '<div style="margin-top:0.85rem;display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">' +
-          '<button type="button" class="primary-btn" id="s1-si-polish-btn" style="background:#0F766E;" onclick="S1SelfIntro.reviseForSchool()">✨ 由通用原稿微調生成並存入「中學 ' + sk + '」</button>' +
-          '<span id="s1-si-polish-st" style="font-size:0.82rem;color:#334155;font-weight:600;">保留原稿 85%–90% 個人經歷與語氣，精準扣連「中學 ' + sk + '」特色。</span>' +
+          '<button type="button" class="primary-btn" id="s1-si-polish-btn" style="background:#0F766E;" onclick="S1SelfIntro.reviseForSchool()">🔍 診斷原稿與「中學 ' + sk + '」的差距 ＋ 度身升級講稿</button>' +
+          '<span id="s1-si-polish-st" style="font-size:0.82rem;color:#334155;font-weight:600;">逐句找出你的原稿與該校面試要求之間的差距，並按你個人經歷提供專屬強化方案。</span>' +
         '</div>' +
       '</div>' + resHtml;
   }
@@ -463,26 +501,49 @@
   }
   C.setRenderAll(renderAll);
 
+  var recBusyLock = false;
+
   async function togglePassageRec() {
+    if (recBusyLock) return;
     var sess = requireLogin("請先登入學生帳戶以使用 AI 逐字語音批改及雲端進度同步。");
     if (!sess) return;
     var slot = C.curSlot(), btn = document.getElementById("s1-si-rec-btn"), st = document.getElementById("s1-si-rec-st");
     if (W.S1Voice.isRecording() && si.recMode === "passage") {
+      recBusyLock = true;
       si.recMode = null;
       if (btn) { btn.classList.remove("recording"); btn.disabled = true; btn.textContent = "⏳ AI 逐字辨識批改中…"; }
       if (st) st.textContent = "正在逐字分析清晰度（綠字／紅字）…";
-      var clip = await W.S1Voice.stopRecording();
-      if (!clip || !clip.audioBase64) { if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始朗讀"; } if (st) st.textContent = "未錄到聲音，請重試。"; return; }
-      selfAudioMap[audKey()] = "data:audio/wav;base64," + clip.audioBase64;
-      var wordIdxs = [], payloadTokens = [];
-      slot.tokens.forEach(function (t, i) { if (t.isWord) { wordIdxs.push(i); payloadTokens.push({ clean: t.clean }); } });
       try {
+        var clip = await W.S1Voice.stopRecording();
+        if (!clip || !clip.audioBase64) {
+          if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始朗讀（" + C.slotLabel(si.activeSlot) + "）"; }
+          if (st) st.textContent = "未錄到聲音，請重試。";
+          return;
+        }
+        var ak = audKey();
+        if (selfAudioMap[ak] && selfAudioMap[ak].indexOf("blob:") === 0) {
+          try { URL.revokeObjectURL(selfAudioMap[ak]); } catch (_) {}
+        }
+        selfAudioMap[ak] = clip.blobUrl || ("data:" + (clip.mimeType || "audio/wav") + ";base64," + clip.audioBase64);
+        if (clip.tooQuiet) {
+          renderReadPanel();
+          if (st) st.textContent = "⚠️ 錄音音量極微（咪高峰可能已靜音或距離太遠），請檢查耳機／咪高峰靜音掣後再試一次！";
+          var bQuiet = document.getElementById("s1-si-rec-st");
+          if (bQuiet) bQuiet.textContent = "⚠️ 錄音音量極微（咪高峰可能已靜音或距離太遠），請檢查耳機／咪高峰靜音掣後再試一次！";
+          return;
+        }
+        var wordIdxs = [], payloadTokens = [];
+        slot.tokens.forEach(function (t, i) { if (t.isWord) { wordIdxs.push(i); payloadTokens.push({ clean: t.clean }); } });
         var res = await W.S1UpgradeCore_.apiPost({
           action: "s1_self_intro_grade_audio", token: sess.token,
           lang: si.lang, zhDialect: si.zhDialect,
           audioBase64: clip.audioBase64, mimeType: clip.mimeType, tokens: payloadTokens
         });
-        if (!res || !res.ok) { if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始朗讀"; } if (st) st.textContent = "⚠️ 語音批改暫時繁忙，請再試一次。"; return; }
+        if (!res || !res.ok) {
+          if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始朗讀（" + C.slotLabel(si.activeSlot) + "）"; }
+          if (st) st.textContent = "⚠️ 語音批改暫時繁忙，請再試一次。";
+          return;
+        }
         var statuses = res.wordStatuses || [], tips = res.tipsByIndex || {}, redMap = {}, gCnt = 0, rCnt = 0;
         wordIdxs.forEach(function (tIdx, k) {
           var isGreen = statuses[k] === "green";
@@ -504,12 +565,17 @@
         if (si.penguinOn) C.playPenguinCheer(acc >= 85 ? "sugoi" : "erai"); else C.playChime("stamp");
         renderAll();
         C.pushToCloud("passage_read_" + si.lang + "_" + si.activeSlot, gCnt);
-      } catch (_) { if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始朗讀"; } if (st) st.textContent = "⚠️ 網絡逾時，請再試一次。"; }
+      } catch (_) {
+        if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始朗讀（" + C.slotLabel(si.activeSlot) + "）"; }
+        if (st) st.textContent = "⚠️ 網絡逾時，請再試一次。";
+      } finally {
+        recBusyLock = false;
+      }
       return;
     }
     var ok = await W.S1Voice.startRecording(function (sec) {
       if (btn) btn.textContent = "⏹ 讀完按此批改 (" + sec + "s)";
-      if (sec >= 95) togglePassageRec();
+      if (sec >= 95 && si.recMode === "passage" && !recBusyLock) togglePassageRec();
     }, function (err) { if (st) st.textContent = err; });
     if (ok) {
       si.recMode = "passage";
@@ -519,28 +585,40 @@
   }
 
   async function reviseForSchool() {
-    var sess = requireLogin("請先登入學生帳戶以使用名校針對性微調改稿及儲存 A/B 版本。");
+    var sess = requireLogin("請先登入學生帳戶以使用心儀中學個人化差距診斷及儲存 A/B 版本。");
     if (!sess) return;
     var sk = si.polishSlot, sObj = si.schoolSlots[sk], sLang = sObj[si.lang], baseTxt = si.base[si.lang].scriptText;
     var btn = document.getElementById("s1-si-polish-btn"), st = document.getElementById("s1-si-polish-st");
     var sklIn = document.getElementById("s1-si-skl-in");
+    var perIn = document.getElementById("s1-si-personal-in");
     if (sklIn) sObj.schoolName = sklIn.value.trim();
-    if (btn) { btn.disabled = true; btn.textContent = "⏳ 正在微調並存入「中學 " + sk + "」…"; }
-    if (st) st.textContent = "正在以通用原稿為底本，精準扣連「" + (sObj.schoolName || ("心儀中學 " + sk)) + "」特色…";
+    if (perIn) sObj.personalHighlights = perIn.value.trim();
+    if (!sObj.schoolName) {
+      if (st) st.textContent = "⚠️ 請先在上方第 1 項輸入或點選你報考的心儀中學名稱，以便 AI 分析你的原稿與該校之間的差距！";
+      if (sklIn) sklIn.focus();
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ 正在診斷與「" + C.shortSchool(sObj.schoolName) + "」的差距並度身升級…"; }
+    if (st) st.textContent = "正在逐句比對你的通用原稿與「" + sObj.schoolName + "」面試要求，分析差距並生成個人化強化建議…";
     try {
       var res = await W.S1UpgradeCore_.apiPost({
         action: "s1_self_intro_revise", token: sess.token,
         lang: si.lang, zhDialect: si.zhDialect,
-        scriptText: baseTxt, targetSchool: sObj.schoolName || ("心儀中學 " + sk),
+        scriptText: baseTxt, targetSchool: sObj.schoolName,
+        personalHighlights: sObj.personalHighlights || "",
         schoolFocus: (sObj.focusTags || []).join("；")
       });
-      if (btn) { btn.disabled = false; btn.textContent = "✨ 重新微調並更新「中學 " + sk + "」"; }
+      if (btn) { btn.disabled = false; btn.textContent = "🔍 重新診斷差距並更新「中學 " + sk + "」"; }
       if (!res || !res.ok || !res.refinedScript) {
-        if (st) st.textContent = "⚠️ " + ((res && res.message) || "微調暫時繁忙，請再試一次。");
+        if (st) st.textContent = "⚠️ " + ((res && res.message) || "診斷暫時繁忙，請再試一次。");
         return;
       }
       sLang.scriptText = res.refinedScript;
       sLang.polishMeta = {
+        schoolExpectationZh: res.schoolExpectationZh || "",
+        matchedStrengths: res.matchedStrengths || [],
+        identifiedGaps: res.identifiedGaps || [],
+        individualActionNoteZh: res.individualActionNoteZh || "",
         keyUpgrades: res.keyUpgrades || [],
         schoolFitNoteZh: res.schoolFitNoteZh || "",
         predictedFollowUp: res.predictedFollowUp || "",
@@ -548,21 +626,28 @@
       };
       C.tokenizeData(sLang, si.lang);
       renderAll();
-      C.pushToCloud("school_polish_" + sk + "_" + si.lang);
+      C.pushToCloud("school_gap_polish_" + sk + "_" + si.lang);
     } catch (_) {
-      if (btn) { btn.disabled = false; btn.textContent = "✨ 重新微調並更新「中學 " + sk + "」"; }
+      if (btn) { btn.disabled = false; btn.textContent = "🔍 重新診斷差距並更新「中學 " + sk + "」"; }
       if (st) st.textContent = "⚠️ 網絡逾時，請再試一次。";
     }
   }
 
   async function drillWord(word, btnId) {
+    if (recBusyLock) return;
     var btn = document.getElementById(btnId), slot = C.curSlot(), modeKey = "word:" + btnId;
     if (W.S1Voice.isRecording() && si.recMode === modeKey) {
+      recBusyLock = true;
       si.recMode = null;
       if (btn) { btn.disabled = true; btn.textContent = "⏳ 驗證中…"; }
-      var clip = await W.S1Voice.stopRecording();
-      if (!clip || !clip.audioBase64) { if (btn) { btn.disabled = false; btn.textContent = "🎙️ 讀出過關"; } return; }
       try {
+        var clip = await W.S1Voice.stopRecording();
+        if (!clip || !clip.audioBase64 || clip.tooQuiet) {
+          var qTip = document.getElementById(btnId + "-tip");
+          if (qTip && clip && clip.tooQuiet) qTip.textContent = "⚠️ 音量極微，請檢查咪高峰靜音掣後再試一次。";
+          if (btn) { btn.disabled = false; btn.textContent = "🎙️ 讀出過關"; }
+          return;
+        }
         var res = await W.S1UpgradeCore_.apiPost({
           action: "s1_self_intro_verify_word", lang: si.lang, zhDialect: si.zhDialect,
           audioBase64: clip.audioBase64, mimeType: clip.mimeType, target: word
@@ -580,13 +665,16 @@
         }
         var tipEl = document.getElementById(btnId + "-tip");
         if (tipEl && res && res.tip) tipEl.textContent = "💡 " + res.tip + (res.transcript ? "（聽到：" + res.transcript + "）" : "");
-      } catch (_) {}
+      } catch (_) {
+      } finally {
+        recBusyLock = false;
+      }
       if (btn) { btn.disabled = false; btn.textContent = "🎙️ 再試一次"; }
       return;
     }
     var ok = await W.S1Voice.startRecording(function (sec) {
       if (btn) btn.textContent = "⏹ 讀完按此 (" + sec + "s)";
-      if (sec >= 6) drillWord(word, btnId);
+      if (sec >= 6 && si.recMode === modeKey && !recBusyLock) drillWord(word, btnId);
     }, function (err) { alert(err); });
     if (ok) { si.recMode = modeKey; if (btn) btn.textContent = "⏹ 讀完按此 (0s)"; }
   }
@@ -679,8 +767,9 @@
     togglePassageRec: togglePassageRec,
     drillWord: drillWord,
     handleOcrFile: handleOcrFile,
-    setSchoolInput: function (v) { si.schoolSlots[si.polishSlot].schoolName = v; },
-    pickSchool: function (s) { si.schoolSlots[si.polishSlot].schoolName = s; renderPolishPanel(); },
+    setSchoolInput: function (v) { si.schoolSlots[si.polishSlot].schoolName = v; C.saveLocal(); },
+    setPersonalInput: function (v) { si.schoolSlots[si.polishSlot].personalHighlights = v; C.saveLocal(); },
+    pickSchool: function (s) { si.schoolSlots[si.polishSlot].schoolName = s; C.saveLocal(); renderPolishPanel(); },
     toggleFocus: function (f) {
       var arr = si.schoolSlots[si.polishSlot].focusTags;
       var i = arr.indexOf(f);
