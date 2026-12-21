@@ -8,6 +8,7 @@
   var si = C.si, esc = C.esc;
   var inspectedIdx = -1;
   var selfAudioMap = {};
+  var attemptAudioMap = {};
   var justStampedInfo = null;
 
   function ttsLang() { return si.lang === "zh" ? si.zhDialect : "en"; }
@@ -232,23 +233,44 @@
           '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.setTab(\'stamps\')">💮 查看印章護照 →</button>' +
         '</div>'
       : "";
+    var histArr = Array.isArray(slot.readHistory) ? slot.readHistory.slice().reverse() : [];
+    var histHtml = histArr.length
+      ? '<details class="s1-notes-acc" style="margin-top:0.85rem;">' +
+          '<summary style="font-size:0.85rem;">📜 過往朗讀紀錄（已保留共 ' + histArr.length + ' 次練習紀錄）</summary>' +
+          '<div class="s1-notes-body" style="padding-top:0.55rem;">' +
+            histArr.map(function (h) {
+              var hAud = attemptAudioMap[h.id] || "";
+              var rList = Array.isArray(h.redWords) ? h.redWords : [];
+              return '<div class="s1-att-card" style="margin-bottom:0.5rem;">' +
+                '<div class="s1-att-head"><span>🎙️ 第 #' + esc(h.attemptNum || 1) + ' 次朗讀 · ' + esc(h.tsHkt || "") + '</span>' +
+                '<span class="s1-score-pill">準確率 ' + esc(h.accPct) + '%（🟢 ' + esc(h.greenCnt) + ' · 🔴 ' + esc(h.redCnt) + '）</span></div>' +
+                (hAud ? '<audio controls style="width:100%;height:32px;margin:0.35rem 0;" src="' + esc(hAud) + '"></audio>' : '') +
+                (h.coachNote ? '<div style="font-size:0.82rem;color:#0F172A;margin-top:0.2rem;"><strong>回饋：</strong>' + esc(h.coachNote) + '</div>' : '') +
+                (rList.length ? '<div style="font-size:0.78rem;color:#991B1B;margin-top:0.2rem;"><strong>當次待練字：</strong>' + esc(rList.join(", ")) + '</div>' : '') +
+              '</div>';
+            }).join("") +
+          '</div>' +
+        '</details>'
+      : "";
     box.innerHTML = vBar + celebHtml +
       '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">' +
         '<div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">' +
           '<button type="button" class="s1-rec-btn" id="s1-si-rec-btn" onclick="S1SelfIntro.togglePassageRec()">🎙️ 開始朗讀（' + esc(C.slotLabel(si.activeSlot)) + '）</button>' +
+          '<button type="button" class="action-btn-sm" id="s1-si-cancel-rec-btn" style="display:none;border-color:#FCA5A5;color:#B91C1C;font-weight:700;" onclick="S1SelfIntro.cancelActiveRec()">✖ 取消重來</button>' +
           '<button type="button" class="tts-btn" onclick="S1SelfIntro.playFullModel(this)">' + modelLbl + '</button>' +
-          '<button type="button" class="action-btn-sm" onclick="S1Voice.stopAudio()">⏹ 停止</button>' +
+          '<button type="button" class="action-btn-sm" onclick="S1Voice.stopAudio()">⏹ 停止示範</button>' +
           '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.setTab(\'polish\')">🏫 管理 A/B 中學版本</button>' +
           '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.setTab(\'edit\')">✍️ 修改此版本文字</button>' +
         '</div>' +
-        '<div style="font-size:0.8rem;font-weight:700;display:flex;gap:0.55rem;flex-wrap:wrap;">' +
+        '<div id="s1-si-word-stats" style="font-size:0.8rem;font-weight:700;display:flex;gap:0.55rem;flex-wrap:wrap;">' +
           '<span style="color:#15803D;">🟢 清晰: ' + gCnt + '</span><span style="color:#B91C1C;">🔴 待練: ' + rCnt + '</span><span style="color:#0369A1;">📖 共 ' + words.length + ' 字</span>' +
         '</div>' +
       '</div>' +
-      '<div id="s1-si-rec-st" style="font-size:0.82rem;color:#334155;font-weight:600;margin-bottom:0.5rem;">點擊任何字詞即可聽示範發音；上方可隨時一鍵切換「通用原稿」或「中學 A / 中學 B」專屬版本練習。</div>' +
+      '<div id="s1-si-cd-banner" class="s1-cd-banner" style="display:none;"></div>' +
+      '<div id="s1-si-rec-st" style="font-size:0.82rem;color:#334155;font-weight:600;margin-bottom:0.5rem;">點擊「🎙️ 開始朗讀」後會清空版面舊紅綠底色並倒數 3、2、1（過往每次練習紀錄均會自動保留）；讀完請按停止掣或停頓 5 秒自動完成。</div>' +
       '<audio controls style="' + (audUrl ? "display:block;" : "display:none;") + 'width:100%;height:34px;margin-bottom:0.55rem;" src="' + esc(audUrl) + '"></audio>' +
       (slot.coachNote ? '<div style="background:#ECFDF5;border:1px solid #86EFAC;border-radius:9px;padding:0.58rem 0.85rem;font-size:0.84rem;color:#065F46;margin-bottom:0.65rem;"><strong>👩‍🏫 發音教練回饋：</strong>' + esc(slot.coachNote) + '</div>' : '') +
-      inspHtml + '<div class="s1-si-board">' + boardHtml + '</div>' + fuHtml;
+      inspHtml + '<div class="s1-si-board">' + boardHtml + '</div>' + fuHtml + histHtml;
   }
 
   function renderPolishPanel() {
@@ -323,7 +345,6 @@
             '<button type="button" class="tts-btn" onclick="S1SelfIntro.playRaw(' + esc(JSON.stringify(sLang.scriptText)) + ',this)">🔊 聽此版本示範</button>' +
             '<button type="button" class="primary-btn" style="background:#0F766E;padding:0.4rem 0.85rem;font-size:0.82rem;" onclick="S1SelfIntro.selectActiveSlot(\'' + sk + '\',\'read\')">🎙️ 切換至「中學 ' + sk + '」朗讀練習 →</button>' +
             '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.selectActiveSlot(\'' + sk + '\',\'edit\')">✍️ 手動改字</button>' +
-            '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.clearSchoolSlot(\'' + sk + '\')">🗑️ 清空此槽</button>' +
           '</div>' +
         '</div>' +
         schoolExpHtml +
@@ -348,7 +369,7 @@
         '</div>' +
         '<div style="margin-top:0.65rem;">' +
           '<label style="font-size:0.8rem;font-weight:700;color:#334155;display:block;margin-bottom:0.28rem;">1. 輸入或點選你報考的「心儀中學 ' + sk + '」名稱（全港任何中學皆可）：</label>' +
-          '<input type="text" class="search-input" id="s1-si-skl-in" style="width:100%;" placeholder="請輸入或點選心儀中學，例如：聖公會林護紀念中學 / 荃灣官立中學 / 英華書院…" value="' + esc(sObj.schoolName) + '" oninput="S1SelfIntro.setSchoolInput(this.value)" />' +
+          '<input type="text" class="search-input" id="s1-si-skl-in" style="width:100%;" placeholder="請輸入或點選心儀中學，例如：荃灣公立何傳耀紀念中學 / 可風中學 / 英華女學校 / 林護…" value="' + esc(sObj.schoolName) + '" oninput="S1SelfIntro.setSchoolInput(this.value)" />' +
           '<div class="s1-skl-chips">' + sklChips + '</div>' +
         '</div>' +
         '<div style="margin-top:0.75rem;">' +
@@ -392,8 +413,9 @@
       '<div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.6rem;">' +
         '<button type="button" class="primary-btn" style="background:#0F766E;" onclick="S1SelfIntro.saveScript(\'read\')">💾 儲存至「' + esc(C.slotLabel(si.activeSlot)) + '」並前往朗讀 →</button>' +
         (si.activeSlot === "base" ? '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.saveScript(\'polish\')">🏫 儲存通用原稿並設定 A/B 心儀中學 →</button>' : '') +
-        '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.clearDraft()">🗑️ 清空輸入框</button>' +
-      '</div>';
+        (slot.scriptText ? '<button type="button" class="action-btn-sm" onclick="S1SelfIntro.restoreDraft()">↩️ 還原已存內容</button>' : '') +
+      '</div>' +
+      '<div id="s1-si-edit-msg" style="font-size:0.8rem;color:#0F766E;font-weight:600;margin-top:0.35rem;"></div>';
   }
 
   function renderRedPanel() {
@@ -502,85 +524,255 @@
   C.setRenderAll(renderAll);
 
   var recBusyLock = false;
+  var prevReadSnapshot = null;
 
-  async function togglePassageRec() {
+  function uncolourBoardForFreshSpeech(slot) {
+    prevReadSnapshot = {
+      tokens: (slot.tokens || []).map(function (t) { return { status: t.status, tip: t.tip }; }),
+      coachNote: slot.coachNote || "",
+      justStamped: justStampedInfo
+    };
+    (slot.tokens || []).forEach(function (t) {
+      if (t.isWord) { t.status = "neutral"; t.tip = ""; }
+    });
+    slot.coachNote = "";
+    justStampedInfo = null;
+    inspectedIdx = -1;
+    renderReadPanel();
+  }
+
+  function restorePreSpeechSnapshot(slot) {
+    if (!prevReadSnapshot) return;
+    (slot.tokens || []).forEach(function (t, i) {
+      if (prevReadSnapshot.tokens[i]) {
+        t.status = prevReadSnapshot.tokens[i].status;
+        t.tip = prevReadSnapshot.tokens[i].tip;
+      }
+    });
+    slot.coachNote = prevReadSnapshot.coachNote || "";
+    justStampedInfo = prevReadSnapshot.justStamped || null;
+    prevReadSnapshot = null;
+    renderReadPanel();
+  }
+
+  function cancelActiveRec(customMsg) {
+    si.recMode = null;
+    W.S1Voice.cancelRecording();
+    var slot = C.curSlot();
+    restorePreSpeechSnapshot(slot);
+    var st = document.getElementById("s1-si-rec-st");
+    if (st && customMsg) st.textContent = customMsg;
+  }
+
+  async function finalizePassageRec() {
     if (recBusyLock) return;
-    var sess = requireLogin("請先登入學生帳戶以使用 AI 逐字語音批改及雲端進度同步。");
+    var sess = W.S1UpgradeCore_ && W.S1UpgradeCore_.getSession ? W.S1UpgradeCore_.getSession() : null;
     if (!sess) return;
-    var slot = C.curSlot(), btn = document.getElementById("s1-si-rec-btn"), st = document.getElementById("s1-si-rec-st");
-    if (W.S1Voice.isRecording() && si.recMode === "passage") {
-      recBusyLock = true;
-      si.recMode = null;
-      if (btn) { btn.classList.remove("recording"); btn.disabled = true; btn.textContent = "⏳ AI 逐字辨識批改中…"; }
-      if (st) st.textContent = "正在逐字分析清晰度（綠字／紅字）…";
-      try {
-        var clip = await W.S1Voice.stopRecording();
-        if (!clip || !clip.audioBase64) {
-          if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始朗讀（" + C.slotLabel(si.activeSlot) + "）"; }
-          if (st) st.textContent = "未錄到聲音，請重試。";
-          return;
-        }
-        var ak = audKey();
-        if (selfAudioMap[ak] && selfAudioMap[ak].indexOf("blob:") === 0) {
-          try { URL.revokeObjectURL(selfAudioMap[ak]); } catch (_) {}
-        }
-        selfAudioMap[ak] = clip.blobUrl || ("data:" + (clip.mimeType || "audio/wav") + ";base64," + clip.audioBase64);
-        if (clip.tooQuiet) {
-          renderReadPanel();
-          if (st) st.textContent = "⚠️ 錄音音量極微（咪高峰可能已靜音或距離太遠），請檢查耳機／咪高峰靜音掣後再試一次！";
-          var bQuiet = document.getElementById("s1-si-rec-st");
-          if (bQuiet) bQuiet.textContent = "⚠️ 錄音音量極微（咪高峰可能已靜音或距離太遠），請檢查耳機／咪高峰靜音掣後再試一次！";
-          return;
-        }
-        var wordIdxs = [], payloadTokens = [];
-        slot.tokens.forEach(function (t, i) { if (t.isWord) { wordIdxs.push(i); payloadTokens.push({ clean: t.clean }); } });
-        var res = await W.S1UpgradeCore_.apiPost({
-          action: "s1_self_intro_grade_audio", token: sess.token,
-          lang: si.lang, zhDialect: si.zhDialect,
-          audioBase64: clip.audioBase64, mimeType: clip.mimeType, tokens: payloadTokens
-        });
-        if (!res || !res.ok) {
-          if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始朗讀（" + C.slotLabel(si.activeSlot) + "）"; }
-          if (st) st.textContent = "⚠️ 語音批改暫時繁忙，請再試一次。";
-          return;
-        }
-        var statuses = res.wordStatuses || [], tips = res.tipsByIndex || {}, redMap = {}, gCnt = 0, rCnt = 0;
-        wordIdxs.forEach(function (tIdx, k) {
-          var isGreen = statuses[k] === "green";
-          slot.tokens[tIdx].status = isGreen ? "green" : "red";
-          slot.tokens[tIdx].tip = tips[String(k)] || (isGreen ? (si.lang === "zh" ? "咬字清晰自然！" : "Clear & natural!") : (si.lang === "zh" ? "留意聲母及尾音咬字。" : "Watch vowel & ending sound."));
-          if (isGreen) gCnt++; else { rCnt++; if (!redMap[slot.tokens[tIdx].raw]) redMap[slot.tokens[tIdx].raw] = slot.tokens[tIdx].tip; }
-        });
-        slot.redWords = (Array.isArray(res.redDrills) && res.redDrills.length)
-          ? res.redDrills.filter(function (x) { return x && x.word; }).slice(0, 24)
-          : Object.keys(redMap).slice(0, 24).map(function (w) { return { word: w, tip: redMap[w] }; });
-        var acc = Math.round((gCnt / Math.max(1, wordIdxs.length)) * 100);
+    var slot = C.curSlot();
+    var btn = document.getElementById("s1-si-rec-btn");
+    var cancelBtn = document.getElementById("s1-si-cancel-rec-btn");
+    var cdBox = document.getElementById("s1-si-cd-banner");
+    var st = document.getElementById("s1-si-rec-st");
+
+    recBusyLock = true;
+    si.recMode = null;
+    if (cancelBtn) cancelBtn.style.display = "none";
+    if (cdBox) cdBox.style.display = "none";
+    if (btn) { btn.classList.remove("recording"); btn.disabled = true; btn.textContent = "⏳ AI 逐字辨識批改中…"; }
+    if (st) st.textContent = "正在逐字分析清晰度（綠字／紅字）…";
+
+    try {
+      var clip = await W.S1Voice.stopRecording();
+      if (!clip || !clip.audioBase64) {
+        restorePreSpeechSnapshot(slot);
+        var st0 = document.getElementById("s1-si-rec-st");
+        if (st0) st0.textContent = "未錄到聲音，請重試。";
+        return;
+      }
+      var ak = audKey();
+      var clipUrl = clip.blobUrl || ("data:" + (clip.mimeType || "audio/wav") + ";base64," + clip.audioBase64);
+      selfAudioMap[ak] = clipUrl;
+      if (clip.tooQuiet) {
+        restorePreSpeechSnapshot(slot);
+        var bQuiet = document.getElementById("s1-si-rec-st");
+        if (bQuiet) bQuiet.textContent = "⚠️ 錄音音量極微（咪高峰可能已靜音或距離太遠），請檢查耳機／咪高峰靜音掣後再試一次！";
+        return;
+      }
+
+      var wordIdxs = [], payloadTokens = [];
+      slot.tokens.forEach(function (t, i) { if (t.isWord) { wordIdxs.push(i); payloadTokens.push({ clean: t.clean }); } });
+      var res = await W.S1UpgradeCore_.apiPost({
+        action: "s1_self_intro_grade_audio", token: sess.token,
+        lang: si.lang, zhDialect: si.zhDialect,
+        audioBase64: clip.audioBase64, mimeType: clip.mimeType, tokens: payloadTokens
+      });
+      if (!res || !res.ok) {
+        restorePreSpeechSnapshot(slot);
+        var stBusy = document.getElementById("s1-si-rec-st");
+        if (stBusy) stBusy.textContent = "⚠️ 語音批改暫時繁忙，請再試一次。";
+        return;
+      }
+
+      prevReadSnapshot = null;
+      var statuses = res.wordStatuses || [], tips = res.tipsByIndex || {}, redMap = {}, gCnt = 0, rCnt = 0;
+      wordIdxs.forEach(function (tIdx, k) {
+        var isGreen = statuses[k] === "green";
+        slot.tokens[tIdx].status = isGreen ? "green" : "red";
+        slot.tokens[tIdx].tip = tips[String(k)] || (isGreen ? (si.lang === "zh" ? "咬字清晰自然！" : "Clear & natural!") : (si.lang === "zh" ? "留意聲母及尾音咬字。" : "Watch vowel & ending sound."));
+        if (isGreen) gCnt++; else { rCnt++; if (!redMap[slot.tokens[tIdx].raw]) redMap[slot.tokens[tIdx].raw] = slot.tokens[tIdx].tip; }
+      });
+
+      var acc = Math.round((gCnt / Math.max(1, wordIdxs.length)) * 100);
+      var minWordsForFullAttempt = wordIdxs.length >= 25 ? Math.min(12, Math.ceil(wordIdxs.length * 0.25)) : Math.max(1, Math.ceil(wordIdxs.length * 0.4));
+      var isFullAttempt = gCnt >= minWordsForFullAttempt;
+
+      var attemptDrills = (Array.isArray(res.redDrills) && res.redDrills.length)
+        ? res.redDrills.filter(function (x) { return x && x.word; }).slice(0, 24)
+        : Object.keys(redMap).slice(0, 24).map(function (w) { return { word: w, tip: redMap[w] }; });
+      if (!Array.isArray(slot.readHistory)) slot.readHistory = [];
+      var recEntryId = "sir-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+      var nextAttNum = Math.max((slot.totalReads || 0) + 1, slot.readHistory.length + 1);
+      attemptAudioMap[recEntryId] = clipUrl;
+      slot.readHistory.push({
+        id: recEntryId,
+        attemptNum: nextAttNum,
+        tsHkt: C.nowHktStr ? C.nowHktStr() : new Date().toISOString().slice(0, 19).replace("T", " "),
+        slotKey: si.activeSlot,
+        lang: si.lang,
+        accPct: acc,
+        greenCnt: gCnt,
+        redCnt: rCnt,
+        isFullAttempt: isFullAttempt,
+        redWords: attemptDrills.slice(0, 12).map(function (x) { return typeof x === "string" ? x : x.word; }),
+        coachNote: res.coachNote || ("準確率 " + acc + "%（🟢 " + gCnt + " · 🔴 " + rCnt + "）")
+      });
+      if (slot.readHistory.length > 60) slot.readHistory = slot.readHistory.slice(-60);
+
+      if (isFullAttempt) {
+        slot.redWords = attemptDrills;
         var today = C.todayHkt(), hadToday = Boolean(si.stampsByDate[today]), prevAcc = (si.stampsByDate[today] && si.stampsByDate[today].acc) || 0;
         si.stampsByDate[today] = { acc: Math.max(prevAcc, acc), ts: Date.now() };
-        slot.totalReads = (slot.totalReads || 0) + 1;
-        slot.lastAccPct = acc;
+        slot.totalReads = Math.max((slot.totalReads || 0) + 1, slot.readHistory.length);
+        slot.lastAccPct = Math.max(Number(slot.lastAccPct || 0), acc);
         si.lastReadDate = today;
         justStampedInfo = { num: Object.keys(si.stampsByDate).length, acc: acc, isNew: !hadToday };
         slot.coachNote = res.coachNote || ("是次準確率 " + acc + "%（🟢 " + gCnt + " 字清晰 · 🔴 " + rCnt + " 字待微調）。");
         if (si.penguinOn) C.playPenguinCheer(acc >= 85 ? "sugoi" : "erai"); else C.playChime("stamp");
         renderAll();
         C.pushToCloud("passage_read_" + si.lang + "_" + si.activeSlot, gCnt);
-      } catch (_) {
-        if (btn) { btn.disabled = false; btn.textContent = "🎙️ 開始朗讀（" + C.slotLabel(si.activeSlot) + "）"; }
-        if (st) st.textContent = "⚠️ 網絡逾時，請再試一次。";
-      } finally {
-        recBusyLock = false;
+      } else {
+        justStampedInfo = null;
+        slot.coachNote = (res.coachNote ? (res.coachNote + " ") : "") + "（提示：剛才只錄到開頭 " + gCnt + " 個清晰字詞，紀錄已保留於下方「過往朗讀紀錄」；讀完完整一篇即可獲蓋今日自信印章！）";
+        renderAll();
+        C.pushToCloud("partial_read_" + si.lang + "_" + si.activeSlot, gCnt);
       }
+    } catch (_) {
+      restorePreSpeechSnapshot(slot);
+      var stErr = document.getElementById("s1-si-rec-st");
+      if (stErr) stErr.textContent = "⚠️ 網絡逾時，請再試一次。";
+    } finally {
+      recBusyLock = false;
+    }
+  }
+
+  async function togglePassageRec() {
+    if (recBusyLock) return;
+    var sess = requireLogin("請先登入學生帳戶以使用 AI 逐字語音批改及雲端進度同步。");
+    if (!sess) return;
+    var slot = C.curSlot();
+
+    if (W.S1Voice.isRecording() && si.recMode === "passage") {
+      // If still in 3-2-1 countdown, tapping button cancels cleanly
+      if (W.S1Voice.isCountingDown && W.S1Voice.isCountingDown()) {
+        cancelActiveRec("已取消倒數；準備好時再按「🎙️ 開始朗讀」。");
+        return;
+      }
+      // 950ms anti-ghost-tap guard right after "Speak Now!" on iPad touchscreens
+      if (W.S1Voice.getLiveElapsedMs && W.S1Voice.getLiveElapsedMs() < 950) {
+        return;
+      }
+      await finalizePassageRec();
       return;
     }
-    var ok = await W.S1Voice.startRecording(function (sec) {
-      if (btn) btn.textContent = "⏹ 讀完按此批改 (" + sec + "s)";
-      if (sec >= 95 && si.recMode === "passage" && !recBusyLock) togglePassageRec();
-    }, function (err) { if (st) st.textContent = err; });
-    if (ok) {
-      si.recMode = "passage";
-      if (btn) { btn.classList.add("recording"); btn.textContent = "⏹ 讀完按此批改 (0s)"; }
-      if (st) st.textContent = "🔴 錄音中… 請自然流暢朗讀下方講稿，讀完再按紅色按鈕。";
+
+    // 1. Immediately clear all previous green/red colours so every reading starts completely fresh!
+    uncolourBoardForFreshSpeech(slot);
+    si.recMode = "passage";
+
+    var btn = document.getElementById("s1-si-rec-btn");
+    var cancelBtn = document.getElementById("s1-si-cancel-rec-btn");
+    var cdBox = document.getElementById("s1-si-cd-banner");
+    var st = document.getElementById("s1-si-rec-st");
+
+    if (btn) { btn.classList.add("recording"); btn.textContent = "⏳ 準備咪高峰…"; }
+    if (cancelBtn) cancelBtn.style.display = "inline-flex";
+    if (st) st.textContent = "已清空上次紅綠標記，請準備跟隨 3、2、1 倒數後開口朗讀…";
+
+    var ok = await W.S1Voice.startRecording(
+      function (sec, info) {
+        var bNow = document.getElementById("s1-si-rec-btn");
+        var stNow = document.getElementById("s1-si-rec-st");
+        var cdNow = document.getElementById("s1-si-cd-banner");
+        if (bNow) bNow.textContent = "⏹ 讀完按此提交批改 (" + sec + "s)";
+        if (cdNow && sec >= 1 && cdNow.getAttribute("data-phase") === "go") {
+          cdNow.style.display = "none";
+        }
+        if (stNow) {
+          if (info && info.hasDetectedSpeech && info.idleSec >= 1.8) {
+            var rem = Math.max(1, Math.ceil((info.idleLimitSec || 5) - info.idleSec));
+            stNow.innerHTML = '⏳ 偵測到停頓（再靜音 <strong>' + rem + ' 秒</strong>即自動提交批改；如未讀完請繼續開口朗讀）…';
+          } else {
+            stNow.innerHTML = '<span class="s1-live-dot"></span> 🔴 錄音中 (<strong>' + sec + 's</strong>)… 請自然朗讀下方無色講稿，<strong>讀完按紅色按鈕</strong>（或停頓 5 秒自動完成）。';
+          }
+        }
+      },
+      function (err) {
+        si.recMode = null;
+        restorePreSpeechSnapshot(slot);
+        var stE = document.getElementById("s1-si-rec-st");
+        if (stE) stE.textContent = err;
+      },
+      {
+        countdownSec: 3,
+        idleTimeoutSec: 5,
+        playPips: si.sfxOn,
+        onCountdown: function (n) {
+          var bCd = document.getElementById("s1-si-rec-btn");
+          var cdEl = document.getElementById("s1-si-cd-banner");
+          var stCd = document.getElementById("s1-si-rec-st");
+          if (n > 0) {
+            if (bCd) bCd.textContent = "⏳ 倒數 " + n + "… (按此取消)";
+            if (cdEl) {
+              cdEl.setAttribute("data-phase", "count");
+              cdEl.className = "s1-cd-banner counting";
+              cdEl.style.display = "flex";
+              cdEl.innerHTML = '<span class="s1-cd-num">' + n + '</span><div><strong>準備開口朗讀…</strong><div style="font-size:0.8rem;color:#475569;">講稿已重置為無色，倒數完即開始收音</div></div>';
+            }
+            if (stCd) stCd.textContent = "⏳ 倒數 " + n + "… 請吸一口氣準備開口！";
+          } else {
+            if (bCd) bCd.textContent = "⏹ 讀完按此提交批改 (0s)";
+            if (cdEl) {
+              cdEl.setAttribute("data-phase", "go");
+              cdEl.className = "s1-cd-banner go";
+              cdEl.style.display = "flex";
+              cdEl.innerHTML = '<span class="s1-cd-num go">🎙️</span><div><strong>請開始朗讀！ Speak Now!</strong><div style="font-size:0.8rem;color:#065F46;">讀完請按上方紅色按鈕，或停頓 5 秒自動完成</div></div>';
+            }
+          }
+        },
+        onIdleEnd: function (reason) {
+          if (si.recMode !== "passage" || recBusyLock) return;
+          if (reason === "no_speech_idle") {
+            cancelActiveRec("⏸ 連續靜音未偵測到朗讀聲音，已自動停止錄音；準備好時再按「🎙️ 開始朗讀」即可！");
+          } else {
+            finalizePassageRec();
+          }
+        }
+      }
+    );
+
+    if (!ok && si.recMode === "passage") {
+      si.recMode = null;
+      restorePreSpeechSnapshot(slot);
     }
   }
 
@@ -672,11 +864,34 @@
       if (btn) { btn.disabled = false; btn.textContent = "🎙️ 再試一次"; }
       return;
     }
-    var ok = await W.S1Voice.startRecording(function (sec) {
-      if (btn) btn.textContent = "⏹ 讀完按此 (" + sec + "s)";
-      if (sec >= 6 && si.recMode === modeKey && !recBusyLock) drillWord(word, btnId);
-    }, function (err) { alert(err); });
-    if (ok) { si.recMode = modeKey; if (btn) btn.textContent = "⏹ 讀完按此 (0s)"; }
+    var ok = await W.S1Voice.startRecording(
+      function (sec) {
+        var bNow = document.getElementById(btnId);
+        if (bNow) bNow.textContent = "⏹ 讀完按此 (" + sec + "s)";
+      },
+      function (err) { alert(err); },
+      {
+        countdownSec: 3,
+        idleTimeoutSec: 3,
+        playPips: si.sfxOn,
+        onCountdown: function (n) {
+          var bCd = document.getElementById(btnId);
+          if (bCd) bCd.textContent = n > 0 ? ("⏳ 準備 " + n + "…") : "🎙️ 請讀出此字 (⏹ 停止)";
+        },
+        onIdleEnd: function (reason) {
+          if (si.recMode !== modeKey || recBusyLock) return;
+          if (reason === "no_speech_idle") {
+            si.recMode = null;
+            W.S1Voice.cancelRecording();
+            var bCancel = document.getElementById(btnId);
+            if (bCancel) { bCancel.disabled = false; bCancel.textContent = "🎙️ 讀出過關"; }
+          } else {
+            drillWord(word, btnId);
+          }
+        }
+      }
+    );
+    if (ok) { si.recMode = modeKey; }
   }
 
   function handleOcrFile(file) {
@@ -730,13 +945,8 @@
       si.tab = "polish";
       renderAll();
     },
-    clearSchoolSlot: function (slotKey) {
-      if (!/^(A|B)$/.test(slotKey)) return;
-      var sLang = si.schoolSlots[slotKey][si.lang];
-      sLang.scriptText = ""; sLang.tokens = []; sLang.redWords = []; sLang.polishMeta = null;
-      if (si.activeSlot === slotKey) si.activeSlot = "base";
-      renderAll();
-      C.pushToCloud("clear_slot_" + slotKey + "_" + si.lang);
+    clearSchoolSlot: function () {
+      // Non-destructive policy: never delete saved scripts or reading records
     },
     setLang: function (l) { W.S1Voice.stopAudio(); si.lang = l === "zh" ? "zh" : "en"; inspectedIdx = -1; renderAll(); },
     setDialect: function (d) { W.S1Voice.stopAudio(); si.zhDialect = d === "cmn" ? "cmn" : "yue"; renderAll(); },
@@ -765,6 +975,7 @@
     playRaw: function (txt, btn) { W.S1Voice.playCloudTts({ text: txt, langMode: ttsLang(), voiceRole: "model", btn: btn }); },
     playFullModel: function (btn) { W.S1Voice.playCloudTts({ text: C.curSlot().scriptText, langMode: ttsLang(), voiceRole: "model", btn: btn }); },
     togglePassageRec: togglePassageRec,
+    cancelActiveRec: cancelActiveRec,
     drillWord: drillWord,
     handleOcrFile: handleOcrFile,
     setSchoolInput: function (v) { si.schoolSlots[si.polishSlot].schoolName = v; C.saveLocal(); },
@@ -791,16 +1002,23 @@
     },
     saveScript: function (nextTab) {
       var ta = document.getElementById("s1-si-ta"), slot = C.curSlot();
-      slot.scriptText = (ta ? ta.value : "").trim();
+      var nextTxt = (ta ? ta.value : "").trim();
+      if (!nextTxt) {
+        var msgEl = document.getElementById("s1-si-edit-msg");
+        if (msgEl) { msgEl.style.color = "#B45309"; msgEl.textContent = "⚠️ 為保護你已儲存的講稿與練習紀錄，系統不會以空白內容覆蓋舊稿；請輸入講稿內容後再按儲存。"; }
+        if (ta && slot.scriptText) { ta.value = slot.scriptText; W.S1SelfIntro.updateWc(); }
+        return;
+      }
+      slot.scriptText = nextTxt;
       inspectedIdx = -1;
       C.tokenizeData(slot, si.lang);
       si.tab = nextTab || "read";
       renderAll();
       C.pushToCloud("script_save_" + si.lang + "_" + si.activeSlot);
     },
-    clearDraft: function () {
-      var ta = document.getElementById("s1-si-ta");
-      if (ta) { ta.value = ""; W.S1SelfIntro.updateWc(); ta.focus(); }
+    restoreDraft: function () {
+      var ta = document.getElementById("s1-si-ta"), slot = C.curSlot();
+      if (ta && slot.scriptText) { ta.value = slot.scriptText; W.S1SelfIntro.updateWc(); ta.focus(); }
     }
   };
 })(window);

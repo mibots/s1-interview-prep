@@ -86,6 +86,16 @@
     var aud = document.getElementById(aiId + "-aud");
 
     if (W.S1Voice.isRecording() && activeRecBox === aiId) {
+      if (W.S1Voice.isCountingDown && W.S1Voice.isCountingDown()) {
+        activeRecBox = null;
+        W.S1Voice.cancelRecording();
+        if (btn) { btn.classList.remove("recording"); btn.textContent = "🎙️ 開始錄音作答"; }
+        if (st) st.textContent = "已取消倒數；準備好時再按「🎙️ 開始錄音作答」。";
+        return;
+      }
+      if (W.S1Voice.getLiveElapsedMs && W.S1Voice.getLiveElapsedMs() < 900) {
+        return;
+      }
       micBusyLock = true;
       activeRecBox = null;
       if (btn) {
@@ -129,18 +139,53 @@
       return;
     }
 
-    var ok = await W.S1Voice.startRecording(function (sec) {
-      if (st) st.textContent = "🔴 錄音中 (" + sec + "s)… 講完請按紅色按鈕提交批改！";
-      if (sec >= 75 && activeRecBox === aiId && !micBusyLock) toggleMic(qid, subject, aiId);
-    }, function (errMsg) {
-      if (st) st.textContent = errMsg;
-    });
-    if (ok) {
-      activeRecBox = aiId;
-      if (btn) {
-        btn.classList.add("recording");
-        btn.textContent = "⏹ 完成錄音並交由 AI 批改";
+    activeRecBox = aiId;
+    if (btn) { btn.classList.add("recording"); btn.textContent = "⏳ 準備咪高峰…"; }
+    var ok = await W.S1Voice.startRecording(
+      function (sec, info) {
+        if (btn) btn.textContent = "⏹ 講完按此交由 AI 批改 (" + sec + "s)";
+        if (st) {
+          if (info && info.hasDetectedSpeech && info.idleSec >= 1.8) {
+            var rem = Math.max(1, Math.ceil((info.idleLimitSec || 5) - info.idleSec));
+            st.textContent = "⏳ 偵測到停頓（再靜音 " + rem + " 秒自動提交批改；如未講完請繼續作答）…";
+          } else {
+            st.textContent = "🔴 錄音中 (" + sec + "s)… 講完請按紅色按鈕（或停頓 5 秒自動提交批改）！";
+          }
+        }
+      },
+      function (errMsg) {
+        activeRecBox = null;
+        if (btn) { btn.classList.remove("recording"); btn.textContent = "🎙️ 開始錄音作答"; }
+        if (st) st.textContent = errMsg;
+      },
+      {
+        countdownSec: 3,
+        idleTimeoutSec: 5,
+        onCountdown: function (n) {
+          if (n > 0) {
+            if (btn) btn.textContent = "⏳ 倒數 " + n + "… (按此取消)";
+            if (st) st.textContent = "⏳ 準備開始作答：倒數 " + n + "…";
+          } else {
+            if (btn) btn.textContent = "⏹ 講完按此交由 AI 批改 (0s)";
+            if (st) st.textContent = "🎙️ 請開始作答！講完請按紅色按鈕，或停頓 5 秒自動完成。";
+          }
+        },
+        onIdleEnd: function (reason) {
+          if (activeRecBox !== aiId || micBusyLock) return;
+          if (reason === "no_speech_idle") {
+            activeRecBox = null;
+            W.S1Voice.cancelRecording();
+            if (btn) { btn.classList.remove("recording"); btn.textContent = "🎙️ 開始錄音作答"; }
+            if (st) st.textContent = "⏸ 未偵測到作答聲音，已自動停止；準備好時再按「🎙️ 開始錄音作答」。";
+          } else {
+            toggleMic(qid, subject, aiId);
+          }
+        }
       }
+    );
+    if (!ok && activeRecBox === aiId) {
+      activeRecBox = null;
+      if (btn) { btn.classList.remove("recording"); btn.textContent = "🎙️ 開始錄音作答"; }
     }
   }
 
@@ -281,12 +326,32 @@
           (sZh ? '<div style="margin-top:0.35rem;background:#FFF;padding:0.4rem 0.55rem;border-radius:6px;"><strong>🇭🇰 ZH：</strong>' + esc(sZh) + '</div>' : '') +
         '</details>';
       }).join("");
+      var allReadHist = [].concat(
+        slots.baseHistoryEn || [],
+        slots.baseHistoryZh || [],
+        (slots.A && slots.A.en && slots.A.en.readHistory) || [],
+        (slots.A && slots.A.zh && slots.A.zh.readHistory) || [],
+        (slots.B && slots.B.en && slots.B.en.readHistory) || [],
+        (slots.B && slots.B.zh && slots.B.zh.readHistory) || []
+      ).sort(function (a, b) { return String(b.tsHkt || "").localeCompare(String(a.tsHkt || "")); });
+      var readHistHtml = allReadHist.length
+        ? '<details style="margin-top:0.38rem;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:7px;padding:0.35rem 0.65rem;font-size:0.8rem;">' +
+            '<summary style="cursor:pointer;font-weight:700;color:#334155;">📜 過往每次朗讀紀錄（共 ' + allReadHist.length + ' 筆保留紀錄）</summary>' +
+            allReadHist.map(function (h) {
+              return '<div style="margin-top:0.3rem;padding:0.35rem 0.5rem;background:#FFF;border:1px solid #E2E8F0;border-radius:6px;">' +
+                '<strong>' + esc(h.tsHkt || "") + '</strong> · [' + esc((h.lang || "en").toUpperCase()) + ' / ' + esc(h.slotKey || "base") + '] 準確率 <strong>' + esc(h.accPct) + '%</strong>（🟢 ' + esc(h.greenCnt) + ' · 🔴 ' + esc(h.redCnt) + '）' +
+                (h.coachNote ? '<div style="color:#475569;margin-top:0.12rem;">' + esc(h.coachNote) + '</div>' : '') +
+              '</div>';
+            }).join("") +
+          '</details>'
+        : "";
       return '<div class="s1-att-card" style="border-left-color:#0F766E;border-color:#99F6E4;">' +
         '<div class="s1-att-head"><span>🪪 <strong>' + esc(p.studentId) + '</strong>' + (p.targetSchool ? ' · 🏫 心儀中學：<strong style="color:#0369A1;">' + esc(p.targetSchool) + '</strong>' : '') + ' · 最後更新：' + esc(p.updatedAt || p.lastReadDate || "—") + '</span>' +
         '<span class="s1-score-pill">💮 ' + esc(p.stampCount || 0) + ' 日印章 ｜ EN 朗讀 ' + esc(p.totalReadsEn || 0) + ' 次 (' + esc(p.accEnPct || 0) + '%) ｜ ZH 朗讀 ' + esc(p.totalReadsZh || 0) + ' 次 (' + esc(p.accZhPct || 0) + '%)</span></div>' +
         (p.scriptEn ? '<div style="font-size:0.83rem;background:#F8FAFC;padding:0.45rem 0.65rem;border-radius:7px;margin-bottom:0.32rem;"><strong>📌 🇬🇧 英文通用原稿 (' + esc(p.wordCountEn || 0) + ' 字)：</strong>' + esc(p.scriptEn) + '</div>' : '') +
         (p.scriptZh ? '<div style="font-size:0.83rem;background:#FFF1F2;padding:0.45rem 0.65rem;border-radius:7px;margin-bottom:0.32rem;"><strong>📌 🇭🇰 中文通用原稿 (' + esc(p.charCountZh || 0) + ' 字)：</strong>' + esc(p.scriptZh) + '</div>' : '') +
         abcHtml +
+        readHistHtml +
         ((rEn.length || rZh.length) ? '<div style="font-size:0.8rem;color:#991B1B;margin-top:0.3rem;"><strong>🔴 待練紅字：</strong>' + (rEn.length ? 'EN: ' + esc(rEn.join(", ")) + ' ' : '') + (rZh.length ? '｜ ZH: ' + esc(rZh.join("、")) : '') + '</div>' : '') +
       '</div>';
     }).join("") : '<div class="empty-state" style="padding:1.2rem;">暫無學生儲存自我介紹講稿或打卡紀錄。</div>';

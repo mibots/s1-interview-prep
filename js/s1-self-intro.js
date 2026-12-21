@@ -27,9 +27,11 @@
   ];
 
   var SCHOOL_PRESETS = [
+    "荃灣公立何傳耀紀念中學 (Tsuen Wan Public Ho Chuen Yiu Memorial College)",
+    "可風中學 (Ho Fung College)",
+    "英華女學校 (Ying Wa Girls' School)",
     "聖公會林護紀念中學 (S.K.H. Lam Woo Memorial Secondary School)",
     "荃灣官立中學 (Tsuen Wan Government Secondary School)",
-    "可風中學 (Ho Fung College)",
     "仁濟醫院林百欣中學 (YCH Lim Por Yen Secondary School)",
     "英華書院 (Ying Wa College)",
     "聖保羅男女中學 (St. Paul's Co-educational College)",
@@ -50,7 +52,7 @@
   ];
 
   function makeLangData() {
-    return { scriptText: "", tokens: [], redWords: [], totalReads: 0, lastAccPct: 0, coachNote: "", polishMeta: null };
+    return { scriptText: "", tokens: [], redWords: [], totalReads: 0, lastAccPct: 0, coachNote: "", polishMeta: null, readHistory: [] };
   }
 
   function makeSchoolSlots() {
@@ -170,20 +172,64 @@
     });
   }
 
+  function nowHktStr() {
+    try {
+      var p = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Hong_Kong",
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      }).formatToParts(new Date());
+      var m = {}; p.forEach(function (x) { m[x.type] = x.value; });
+      if (m.year) return m.year + "-" + m.month + "-" + m.day + " " + m.hour + ":" + m.minute + ":" + m.second;
+    } catch (_) {}
+    return new Date(Date.now() + 8 * 3600000).toISOString().replace("T", " ").slice(0, 19);
+  }
+
+  function mergeReadHistory(existingArr, incomingArr) {
+    var map = {};
+    var out = [];
+    [].concat(existingArr || [], incomingArr || []).forEach(function (item) {
+      if (!item || typeof item !== "object") return;
+      var key = String(item.id || item.tsHkt || "");
+      if (!key) return;
+      if (!map[key]) {
+        map[key] = true;
+        out.push(item);
+      }
+    });
+    out.sort(function (a, b) { return String(a.tsHkt || "").localeCompare(String(b.tsHkt || "")); });
+    return out.slice(-60);
+  }
+
   function packLang(d) {
-    return { scriptText: d.scriptText || "", redWords: d.redWords || [], totalReads: d.totalReads || 0, lastAccPct: d.lastAccPct || 0, polishMeta: d.polishMeta || null };
+    return {
+      scriptText: d.scriptText || "",
+      redWords: d.redWords || [],
+      totalReads: d.totalReads || 0,
+      lastAccPct: d.lastAccPct || 0,
+      polishMeta: d.polishMeta || null,
+      readHistory: Array.isArray(d.readHistory) ? d.readHistory.slice(-60) : []
+    };
   }
   function unpackLang(src, dst) {
     if (!src) return;
-    dst.scriptText = String(src.scriptText || src.script || "");
-    dst.redWords = Array.isArray(src.redWords) ? src.redWords.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; }) : [];
-    dst.totalReads = Number(src.totalReads || 0);
-    dst.lastAccPct = Number(src.lastAccPct || 0);
-    dst.polishMeta = src.polishMeta || null;
+    if (src.scriptText || src.script) dst.scriptText = String(src.scriptText || src.script || dst.scriptText || "");
+    if (Array.isArray(src.redWords) && (src.redWords.length || !dst.redWords.length)) {
+      dst.redWords = src.redWords.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; });
+    }
+    dst.totalReads = Math.max(Number(dst.totalReads || 0), Number(src.totalReads || 0));
+    dst.lastAccPct = Math.max(Number(dst.lastAccPct || 0), Number(src.lastAccPct || 0));
+    if (src.polishMeta) dst.polishMeta = src.polishMeta;
+    dst.readHistory = mergeReadHistory(dst.readHistory, src.readHistory);
   }
 
   function serializeSchoolSlots() {
-    var out = { activeSlot: si.activeSlot, polishSlot: si.polishSlot };
+    var out = {
+      activeSlot: si.activeSlot,
+      polishSlot: si.polishSlot,
+      baseHistoryEn: Array.isArray(si.base.en.readHistory) ? si.base.en.readHistory.slice(-60) : [],
+      baseHistoryZh: Array.isArray(si.base.zh.readHistory) ? si.base.zh.readHistory.slice(-60) : []
+    };
     SLOT_KEYS.forEach(function (sk) {
       var s = si.schoolSlots[sk];
       out[sk] = {
@@ -201,6 +247,8 @@
     if (!raw || typeof raw !== "object") return;
     if (raw.activeSlot && /^(base|A|B)$/.test(raw.activeSlot)) si.activeSlot = raw.activeSlot;
     if (raw.polishSlot && /^(A|B)$/.test(raw.polishSlot)) si.polishSlot = raw.polishSlot;
+    if (Array.isArray(raw.baseHistoryEn)) si.base.en.readHistory = mergeReadHistory(si.base.en.readHistory, raw.baseHistoryEn);
+    if (Array.isArray(raw.baseHistoryZh)) si.base.zh.readHistory = mergeReadHistory(si.base.zh.readHistory, raw.baseHistoryZh);
     SLOT_KEYS.forEach(function (sk) {
       var incoming = raw[sk];
       if (!incoming) return;
@@ -248,42 +296,57 @@
     tokenizeAll();
   }
 
+  var cloudSyncPromise = null;
+
   async function syncFromCloud() {
+    if (si.recMode || (W.S1Voice && W.S1Voice.isRecording && W.S1Voice.isRecording())) return;
     loadLocal();
     renderAll();
     var sess = W.S1UpgradeCore_ && W.S1UpgradeCore_.getSession ? W.S1UpgradeCore_.getSession() : null;
     if (!sess || !sess.token) return;
-    try {
-      var res = await W.S1UpgradeCore_.apiPost({ action: "s1_self_intro_load", token: sess.token });
-      if (res && res.ok && res.found && res.profile) {
-        var p = res.profile;
-        if (p.scriptEn) si.base.en.scriptText = p.scriptEn;
-        if (p.scriptZh) si.base.zh.scriptText = p.scriptZh;
-        if (Array.isArray(p.redWordsEn)) si.base.en.redWords = p.redWordsEn.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; });
-        if (Array.isArray(p.redWordsZh)) si.base.zh.redWords = p.redWordsZh.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; });
-        si.base.en.totalReads = Math.max(si.base.en.totalReads, Number(p.totalReadsEn || 0));
-        si.base.zh.totalReads = Math.max(si.base.zh.totalReads, Number(p.totalReadsZh || 0));
-        si.base.en.lastAccPct = Number(p.accEnPct || si.base.en.lastAccPct || 0);
-        si.base.zh.lastAccPct = Number(p.accZhPct || si.base.zh.lastAccPct || 0);
-        if (p.schoolSlots && typeof p.schoolSlots === "object") hydrateSchoolSlots(p.schoolSlots);
-        else if (p.targetSchool && !si.schoolSlots.A.schoolName) si.schoolSlots.A.schoolName = p.targetSchool;
-        var incSt = p.stampsByDate || {};
-        Object.keys(incSt).forEach(function (dt) {
-          var cur = si.stampsByDate[dt], incA = Number((incSt[dt] && incSt[dt].acc) || 0);
-          si.stampsByDate[dt] = { acc: cur ? Math.max(Number(cur.acc || 0), incA) : incA, ts: (incSt[dt] && incSt[dt].ts) || (cur && cur.ts) || 0 };
-        });
-        si.lastReadDate = p.lastReadDate || si.lastReadDate;
-        tokenizeAll();
-        saveLocal();
-        renderAll();
-      }
-    } catch (_) {}
+    var pSync = (async function () {
+      try {
+        var res = await W.S1UpgradeCore_.apiPost({ action: "s1_self_intro_load", token: sess.token });
+        if (si.recMode || (W.S1Voice && W.S1Voice.isRecording && W.S1Voice.isRecording())) return;
+        if (res && res.ok && res.found && res.profile) {
+          var p = res.profile;
+          if (p.scriptEn) si.base.en.scriptText = p.scriptEn;
+          if (p.scriptZh) si.base.zh.scriptText = p.scriptZh;
+          if (Array.isArray(p.redWordsEn) && (p.redWordsEn.length || !si.base.en.redWords.length)) {
+            si.base.en.redWords = p.redWordsEn.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; });
+          }
+          if (Array.isArray(p.redWordsZh) && (p.redWordsZh.length || !si.base.zh.redWords.length)) {
+            si.base.zh.redWords = p.redWordsZh.map(function (x) { return typeof x === "string" ? { word: x, tip: "" } : x; });
+          }
+          si.base.en.totalReads = Math.max(Number(si.base.en.totalReads || 0), Number(p.totalReadsEn || 0));
+          si.base.zh.totalReads = Math.max(Number(si.base.zh.totalReads || 0), Number(p.totalReadsZh || 0));
+          si.base.en.lastAccPct = Math.max(Number(si.base.en.lastAccPct || 0), Number(p.accEnPct || 0));
+          si.base.zh.lastAccPct = Math.max(Number(si.base.zh.lastAccPct || 0), Number(p.accZhPct || 0));
+          if (p.schoolSlots && typeof p.schoolSlots === "object") hydrateSchoolSlots(p.schoolSlots);
+          else if (p.targetSchool && !si.schoolSlots.A.schoolName) si.schoolSlots.A.schoolName = p.targetSchool;
+          var incSt = p.stampsByDate || {};
+          Object.keys(incSt).forEach(function (dt) {
+            var cur = si.stampsByDate[dt], incA = Number((incSt[dt] && incSt[dt].acc) || 0);
+            si.stampsByDate[dt] = { acc: cur ? Math.max(Number(cur.acc || 0), incA) : incA, ts: (incSt[dt] && incSt[dt].ts) || (cur && cur.ts) || 0 };
+          });
+          si.lastReadDate = p.lastReadDate || si.lastReadDate;
+          tokenizeAll();
+          saveLocal();
+          renderAll();
+        }
+      } catch (_) {}
+    })();
+    cloudSyncPromise = pSync;
+    try { await pSync; } finally { if (cloudSyncPromise === pSync) cloudSyncPromise = null; }
   }
 
   async function pushToCloud(eventType, greenCnt) {
     saveLocal();
     var sess = W.S1UpgradeCore_ && W.S1UpgradeCore_.getSession ? W.S1UpgradeCore_.getSession() : null;
     if (!sess || !sess.token) return;
+    if (cloudSyncPromise) {
+      try { await cloudSyncPromise; } catch (_) {}
+    }
     try {
       await W.S1UpgradeCore_.apiPost({
         action: "s1_self_intro_save",
@@ -369,7 +432,7 @@
     shortSchool: shortSchool, slotLabel: slotLabel,
     totalReadsLang: totalReadsLang, bestAccLang: bestAccLang,
     ACADEMIC_MEDALS: ACADEMIC_MEDALS, computeStampStats: computeStampStats,
-    esc: esc, todayHkt: todayHkt,
+    esc: esc, todayHkt: todayHkt, nowHktStr: nowHktStr, mergeReadHistory: mergeReadHistory,
     QUOTES: QUOTES, TIERS: TIERS, SCHOOL_PRESETS: SCHOOL_PRESETS, FOCUS_TAGS: FOCUS_TAGS,
     PENGUIN_KEY: PENGUIN_KEY, SFX_KEY: SFX_KEY,
     playChime: playChime, playPenguinCheer: playPenguinCheer,

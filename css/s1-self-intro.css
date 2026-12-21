@@ -132,6 +132,41 @@
 }
 .s1-si-inspector.open { display: flex; }
 
+/* 3-2-1 Speaking Countdown Banner & Live Pulse Dot */
+.s1-cd-banner {
+  align-items: center; gap: 0.8rem; border-radius: 12px;
+  padding: 0.68rem 1rem; margin-bottom: 0.65rem;
+  transition: all 0.18s ease;
+}
+.s1-cd-banner.counting {
+  background: linear-gradient(90deg, #EFF6FF 0%, #F0F9FF 100%);
+  border: 1.5px solid #38BDF8; color: #0C4A6E;
+}
+.s1-cd-banner.go {
+  background: linear-gradient(90deg, #ECFDF5 0%, #DCFCE7 100%);
+  border: 1.5px solid #22C55E; color: #065F46;
+}
+.s1-cd-num {
+  width: 46px; height: 46px; border-radius: 999px;
+  background: #0284C7; color: #FFFFFF;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.45rem; font-weight: 800; flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(2, 132, 199, 0.25);
+  animation: fadeIn 0.16s ease-out;
+}
+.s1-cd-num.go {
+  background: #16A34A; box-shadow: 0 3px 8px rgba(22, 163, 74, 0.28);
+}
+@keyframes s1RecPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.82); }
+}
+.s1-live-dot {
+  display: inline-block; width: 9px; height: 9px; border-radius: 999px;
+  background: #DC2626; margin-right: 4px; vertical-align: middle;
+  animation: s1RecPulse 1s infinite ease-in-out;
+}
+
 /* Multi-School Version Switcher (Base + School A / B / C) */
 .s1-ver-bar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;

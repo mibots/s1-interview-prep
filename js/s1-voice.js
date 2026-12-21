@@ -846,8 +846,39 @@
     }
   }
 
-  async function startRecording(onTick, onError) {
+  function playCountdownPip(isGo) {
+    var ctx = ensureSharedPlayCtx();
+    if (!ctx) return;
+    if (ctx.state === "suspended") {
+      try { ctx.resume().catch(function () {}); } catch (_) {}
+    }
+    try {
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = isGo ? "triangle" : "sine";
+      osc.frequency.value = isGo ? 880 : 493.88;
+      var t0 = ctx.currentTime + 0.005;
+      var dur = isGo ? 0.14 : 0.085;
+      g.gain.setValueAtTime(0.001, t0);
+      g.gain.exponentialRampToValueAtTime(isGo ? 0.16 : 0.11, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.01);
+    } catch (_) {}
+  }
+
+  async function startRecording(onTick, onError, recOpts) {
     if (startingRec) return false;
+    var opts = recOpts || {};
+    var countdownSec = (opts.countdownSec !== undefined) ? Math.max(0, Math.floor(Number(opts.countdownSec) || 0)) : 3;
+    var idleTimeoutSec = (opts.idleTimeoutSec !== undefined) ? Math.max(0, Number(opts.idleTimeoutSec) || 0) : 5;
+    var noSpeechTimeoutSec = (opts.noSpeechTimeoutSec !== undefined) ? Math.max(0, Number(opts.noSpeechTimeoutSec) || 0) : (idleTimeoutSec > 0 ? Math.max(6.5, idleTimeoutSec + 1.5) : 0);
+    var playPips = opts.playPips !== false;
+    var onCountdown = typeof opts.onCountdown === "function" ? opts.onCountdown : null;
+    var onIdleEnd = typeof opts.onIdleEnd === "function" ? opts.onIdleEnd : null;
+
     stopAudio();
     unlockAudio();
     if (stoppingPromise) {
@@ -875,6 +906,7 @@
       var AudioCtx = window.AudioContext || window.webkitAudioContext;
       var src = null, proc = null, muteGain = null;
       var pcmChunks = [];
+      var ambientRmsSamples = [];
       var recState = {
         stream: stream,
         ctx: null,
@@ -887,6 +919,18 @@
         mr: null,
         mrChunks: [],
         mrMime: "",
+        capturingLive: false,
+        countingDown: countdownSec > 0,
+        cancelled: false,
+        ambientFloorRms: 0.008,
+        speechRmsThresh: 0.022,
+        speechPeakThresh: 0.06,
+        lastFrameRms: 0,
+        voiceFrames: 0,
+        hasDetectedSpeech: false,
+        lastVoiceAt: Date.now(),
+        idleTriggered: false,
+        cdTimer: null,
         startedAt: Date.now(),
         timer: null
       };
@@ -904,16 +948,37 @@
 
         proc.onaudioprocess = function (e) {
           var chan = e.inputBuffer.getChannelData(0);
-          var copy = new Float32Array(chan.length);
-          var localPeak = recState.peakAmp;
-          for (var i = 0; i < chan.length; i++) {
+          var n = chan.length;
+          if (!n) return;
+          var sumSq = 0;
+          var blockPeak = 0;
+          for (var i = 0; i < n; i++) {
             var v = chan[i];
-            copy[i] = v;
+            sumSq += v * v;
             var av = v < 0 ? -v : v;
-            if (av > localPeak) localPeak = av;
+            if (av > blockPeak) blockPeak = av;
           }
-          recState.peakAmp = localPeak;
+          var blockRms = Math.sqrt(sumSq / n);
+          recState.lastFrameRms = blockRms;
+
+          if (!recState.capturingLive) {
+            // Calibrate room ambient noise floor during 3-2-1 countdown
+            if (ambientRmsSamples.length < 40) ambientRmsSamples.push(blockRms);
+            return;
+          }
+
+          var copy = new Float32Array(n);
+          copy.set(chan);
+          if (blockPeak > recState.peakAmp) recState.peakAmp = blockPeak;
           pcmChunks.push(copy);
+
+          if (blockRms >= recState.speechRmsThresh || blockPeak >= recState.speechPeakThresh) {
+            recState.voiceFrames++;
+            if (recState.voiceFrames >= 3) {
+              recState.hasDetectedSpeech = true;
+              recState.lastVoiceAt = Date.now();
+            }
+          }
         };
 
         src.connect(proc);
@@ -924,8 +989,55 @@
         recState.muteGain = muteGain;
       }
 
-      // Engine 2: Parallel MediaRecorder backup on the exact same single MediaStream
       var mrMime = pickMediaRecorderMime();
+      if (!recState.proc && mrMime === null) {
+        throw new Error("NoRecorderEngine");
+      }
+
+      activeRec = recState;
+      startingRec = false;
+
+      // Run 3 -> 2 -> 1 countdown AFTER mic hardware is ready (so zero permission popup interrupts countdown!)
+      if (countdownSec > 0) {
+        for (var c = countdownSec; c >= 1; c--) {
+          if (recState.cancelled || activeRec !== recState) return false;
+          if (onCountdown) onCountdown(c);
+          if (playPips) playCountdownPip(false);
+          await new Promise(function (resolve) {
+            recState.cdTimer = setTimeout(resolve, 780);
+          });
+        }
+        if (recState.cancelled || activeRec !== recState) return false;
+        if (playPips) playCountdownPip(true);
+        // Brief 95ms guard so the "Go" pip never bleeds into the first recorded PCM frame
+        await new Promise(function (resolve) {
+          recState.cdTimer = setTimeout(resolve, 95);
+        });
+        if (recState.cancelled || activeRec !== recState) return false;
+      }
+
+      // Compute adaptive ambient floor from quiet countdown frames
+      if (ambientRmsSamples.length > 0) {
+        var sorted = ambientRmsSamples.slice().sort(function (a, b) { return a - b; });
+        var qIdx = Math.min(sorted.length - 1, Math.floor(sorted.length * 0.4));
+        var floor = Math.max(0.003, Math.min(0.042, sorted[qIdx]));
+        recState.ambientFloorRms = floor;
+        recState.speechRmsThresh = Math.max(0.016, Math.min(0.072, floor * 2.35 + 0.007));
+        recState.speechPeakThresh = Math.max(0.045, Math.min(0.175, floor * 3.8 + 0.018));
+      }
+
+      // Start live capture right at "0 / Speak Now!"
+      pcmChunks.length = 0;
+      recState.peakAmp = 0;
+      recState.voiceFrames = 0;
+      recState.hasDetectedSpeech = false;
+      recState.countingDown = false;
+      recState.startedAt = Date.now();
+      recState.lastVoiceAt = Date.now();
+      recState.capturingLive = true;
+      if (onCountdown) onCountdown(0);
+
+      // Engine 2: Start parallel MediaRecorder backup right at live capture start
       if (mrMime !== null) {
         try {
           var mr = mrMime ? new window.MediaRecorder(stream, { mimeType: mrMime }) : new window.MediaRecorder(stream);
@@ -940,18 +1052,42 @@
         }
       }
 
-      if (!recState.proc && !recState.mr) {
-        throw new Error("NoRecorderEngine");
-      }
-
-      recState.startedAt = Date.now();
       recState.timer = setInterval(function () {
-        var sec = Math.floor((Date.now() - recState.startedAt) / 1000);
-        if (onTick) onTick(sec);
-      }, 250);
+        if (activeRec !== recState || !recState.capturingLive) return;
+        var now = Date.now();
+        var elapsedMs = now - recState.startedAt;
+        var sec = Math.floor(elapsedMs / 1000);
+        var refTs = recState.hasDetectedSpeech ? recState.lastVoiceAt : recState.startedAt;
+        var idleSec = Math.max(0, (now - refTs) / 1000);
+        if (onTick) {
+          onTick(sec, {
+            elapsedMs: elapsedMs,
+            idleSec: idleSec,
+            hasDetectedSpeech: recState.hasDetectedSpeech,
+            liveRms: recState.lastFrameRms,
+            ambientRms: recState.ambientFloorRms,
+            idleLimitSec: idleTimeoutSec
+          });
+        }
+        if (!recState.idleTriggered && onIdleEnd) {
+          if (idleTimeoutSec > 0 && recState.hasDetectedSpeech && idleSec >= idleTimeoutSec) {
+            recState.idleTriggered = true;
+            onIdleEnd("speech_finished_idle");
+            return;
+          }
+          if (noSpeechTimeoutSec > 0 && !recState.hasDetectedSpeech && idleSec >= noSpeechTimeoutSec) {
+            recState.idleTriggered = true;
+            onIdleEnd("no_speech_idle");
+            return;
+          }
+          // 5-minute unattended safety ceiling only (never cuts off normal speeches)
+          if (sec >= 300) {
+            recState.idleTriggered = true;
+            onIdleEnd("safety_max_duration");
+          }
+        }
+      }, 200);
 
-      activeRec = recState;
-      startingRec = false;
       return true;
     } catch (err) {
       startingRec = false;
@@ -987,6 +1123,9 @@
   }
 
   async function teardownRecorderHardware(r) {
+    r.cancelled = true;
+    r.capturingLive = false;
+    if (r.cdTimer) clearTimeout(r.cdTimer);
     clearInterval(r.timer);
     await finalizeMediaRecorder(r);
     try { if (r.proc) { r.proc.onaudioprocess = null; r.proc.disconnect(); } } catch (_) {}
@@ -1133,6 +1272,10 @@
     stopRecording: stopRecording,
     cancelRecording: cancelRecording,
     isRecording: function () { return Boolean(activeRec); },
+    isCountingDown: function () { return Boolean(activeRec && activeRec.countingDown); },
+    getLiveElapsedMs: function () {
+      return (activeRec && activeRec.capturingLive) ? Math.max(0, Date.now() - activeRec.startedAt) : 0;
+    },
     getDiagnostics: function () {
       return {
         htmlAudioUnlocked: htmlAudioUnlocked,
