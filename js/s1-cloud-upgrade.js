@@ -208,14 +208,25 @@
         '<button type="button" class="tts-btn" onclick="S1Upgrade.speakRaw(this,' + esc(JSON.stringify(a.followUpQuestion)) + ')">🔊 聽追問</button>' +
         '<button type="button" class="action-btn-sm" onclick="S1Upgrade.setFollowUp(\'' + esc(qid) + '\',' + esc(JSON.stringify(a.followUpQuestion)) + ')">🎙️ 即場回答呢條追問</button></div></div>'
       : "";
+    var enhHtml = a.enhancedReply
+      ? '<div style="font-size:0.84rem;color:#0F172A;background:#F0FDFA;border:1px solid #99F6E4;border-left:4px solid #0F766E;padding:0.48rem 0.68rem;border-radius:7px;margin-top:0.38rem;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.25rem;">' +
+            '<strong style="color:#0F766E;">按你的作答優化版本（Enhanced Reply）：</strong>' +
+            '<button type="button" class="tts-btn" style="padding:0.18rem 0.55rem;font-size:0.75rem;" onclick="S1Upgrade.speakRaw(this,' + esc(JSON.stringify(a.enhancedReply)) + ',null,\'answer\')">🔊 聽優化示範</button>' +
+          '</div>' +
+          '<div style="line-height:1.58;">' + esc(a.enhancedReply) + '</div>' +
+          (a.enhancedReplyNotes ? '<div style="font-size:0.77rem;color:#475569;margin-top:0.26rem;">修改重點：' + esc(String(a.enhancedReplyNotes).replace(/`/g, "")) + '</div>' : '') +
+        '</div>'
+      : "";
     return '<div class="s1-att-card">' +
       '<div class="s1-att-head"><span>第 #' + esc(a.attemptNumber) + ' 次作答 · ' + esc(a.timestamp || "剛剛") + '</span>' +
       '<span class="s1-score-pill">總分 ' + esc(sc.total) + ' / 15（內容 ' + esc(sc.content) + '·結構 ' + esc(sc.structure) + '·表達 ' + esc(sc.delivery) + '）</span></div>' +
-      (a.methodsDetected ? '<div style="font-size:0.77rem;color:#1D4ED8;font-weight:700;margin-bottom:0.3rem;">✨ 識別技巧：' + esc(a.methodsDetected) + '</div>' : '') +
+      (a.methodsDetected ? '<div style="font-size:0.77rem;color:#1D4ED8;font-weight:700;margin-bottom:0.3rem;">識別結構：' + esc(a.methodsDetected) + '</div>' : '') +
       '<div style="font-size:0.83rem;background:#F8FAFC;padding:0.42rem 0.62rem;border-radius:7px;margin-bottom:0.38rem;"><strong>你的作答：</strong>' + esc(a.transcript || "（未偵測到清晰語音）") + '</div>' +
-      '<div style="font-size:0.87rem;color:#0F172A;margin-bottom:0.3rem;"><strong>👩‍🏫 AI 考官專屬評語：</strong>' + esc(a.uniqueComment) + '</div>' +
-      (a.strengths ? '<div style="font-size:0.82rem;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;padding:0.38rem 0.62rem;border-radius:7px;margin-top:0.32rem;"><strong>👍 答得好的亮點：</strong>' + esc(a.strengths) + '</div>' : '') +
-      (a.roomToImprove ? '<div style="font-size:0.83rem;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;border-left:4px solid #EA580C;padding:0.44rem 0.65rem;border-radius:7px;margin-top:0.35rem;"><strong>🔍 錯處診斷與個人化升級建議：</strong>' + esc(a.roomToImprove) + '</div>' : '') +
+      '<div style="font-size:0.85rem;color:#0F172A;margin-bottom:0.3rem;"><strong>診斷評語：</strong>' + esc(a.uniqueComment) + '</div>' +
+      (a.strengths ? '<div style="font-size:0.82rem;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;padding:0.38rem 0.62rem;border-radius:7px;margin-top:0.32rem;"><strong>表現重點：</strong>' + esc(a.strengths) + '</div>' : '') +
+      (a.roomToImprove ? '<div style="font-size:0.83rem;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;border-left:4px solid #EA580C;padding:0.44rem 0.65rem;border-radius:7px;margin-top:0.35rem;white-space:pre-line;"><strong>問題與修正建議：</strong>' + esc(a.roomToImprove) + '</div>' : '') +
+      enhHtml +
       fu + '</div>';
   }
 
@@ -257,7 +268,7 @@
         '<div id="' + aiId + '-fu" style="display:none;background:#FEF3C7;border:1px solid #FCD34D;padding:0.45rem 0.7rem;border-radius:8px;margin-bottom:0.55rem;font-size:0.82rem;font-weight:600;"></div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.6rem;">' +
           '<button type="button" class="s1-rec-btn" id="' + aiId + '-rec" onclick="S1Upgrade.toggleMic(\'' + esc(qid) + '\',\'' + subject + '\',\'' + aiId + '\')">🎙️ 開始錄音作答</button>' +
-          '<span id="' + aiId + '-st" style="font-size:0.81rem;color:#334155;font-weight:600;">無限次錄音或打字作答，每次均獲全新針對性評語與追問！</span>' +
+          '<span id="' + aiId + '-st" style="font-size:0.81rem;color:#334155;font-weight:600;">錄音或打字作答後，系統會提供精準診斷、按你作答改寫的優化版本及追問。</span>' +
         '</div>' +
         '<audio id="' + aiId + '-aud" controls style="display:none;width:100%;height:34px;margin-bottom:0.5rem;"></audio>' +
         '<textarea class="s1-ai-ta" id="' + aiId + '-ta" placeholder="亦可直接輸入你的口述作答內容或解題步驟，按下方提交…"></textarea>' +

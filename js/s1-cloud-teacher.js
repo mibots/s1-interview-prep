@@ -71,7 +71,7 @@
         var ab = cardEl.parentElement.querySelector(".s1-ai-btn");
         if (ab) ab.textContent = "🎙️ AI 考官練習 (" + U.attemptsByQ[qid].length + ")";
       }
-      if (st) st.textContent = "✅ 已完成第 #" + res.attemptNumber + " 次批改！再答一次考官會自動對比你的進步！";
+      if (st) st.textContent = "已完成第 #" + res.attemptNumber + " 次批改（下方已附按你作答優化的版本）。";
     } catch (_) {
       if (st) st.textContent = "⚠️ 網絡連線逾時，請再試一次。";
     }
@@ -103,7 +103,7 @@
         btn.disabled = true;
         btn.textContent = "⏳ AI 考官批改中…";
       }
-      if (st) st.textContent = "AI 考官正在細聽你的發音與邏輯並撰寫獨特評語…";
+      if (st) st.textContent = "正在分析作答並生成診斷與優化版本…";
       try {
         var clip = await W.S1Voice.stopRecording();
         if (!clip || !clip.audioBase64) {
@@ -197,7 +197,7 @@
       if (st) st.textContent = "請先輸入作答內容，或按上方藍色按鈕錄音作答。";
       return;
     }
-    if (st) st.textContent = "⏳ AI 考官正在批改你的作答並對比過往表現…";
+    if (st) st.textContent = "正在批改並生成按你作答改寫的優化版本…";
     await submitAttemptPayload(qid, subject, aiId, { textAnswer: txt });
     if (ta) ta.value = "";
   }
@@ -296,7 +296,8 @@
       return '<div class="s1-att-card"><div class="s1-att-head"><span>🎓 <strong>' + esc(a.studentId) + '</strong> · [' + esc(a.subject.toUpperCase()) + ' ' + esc(a.questionId) + '] 第 #' + esc(a.attemptNumber) + ' 次 (' + esc(a.timestamp) + ')</span><span class="s1-score-pill">' + esc(a.scoreTotal) + ' / 15</span></div>' +
         '<div style="font-size:0.8rem;color:#64748B;margin-bottom:0.28rem;">題目：' + esc(a.questionPrompt) + '</div>' +
         '<div style="font-size:0.83rem;background:#F8FAFC;padding:0.42rem 0.6rem;border-radius:7px;margin-bottom:0.32rem;"><strong>學生逐字稿：</strong>' + esc(a.transcript) + '</div>' +
-        '<div style="font-size:0.85rem;"><strong>AI 考官獨特評語：</strong>' + esc(a.uniqueComment) + '</div>' +
+        '<div style="font-size:0.84rem;"><strong>診斷評語：</strong>' + esc(a.uniqueComment) + '</div>' +
+        (a.enhancedReply ? '<div style="font-size:0.82rem;background:#F0FDFA;border-left:3px solid #0F766E;padding:0.36rem 0.55rem;border-radius:6px;margin-top:0.25rem;"><strong>優化版本：</strong>' + esc(a.enhancedReply) + '</div>' : '') +
         (a.followUpQuestion ? '<div style="font-size:0.8rem;color:#B45309;margin-top:0.2rem;"><strong>追問：</strong>' + esc(a.followUpQuestion) + '</div>' : '') + '</div>';
     }).join("") || '<div class="empty-state" style="padding:1.5rem;">目前篩選條件下暫無 AI 作答紀錄。</div>';
 
